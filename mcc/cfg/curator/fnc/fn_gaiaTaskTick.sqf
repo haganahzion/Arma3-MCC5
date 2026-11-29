@@ -272,7 +272,21 @@ private _fnc_finish = {
 		// whatever kept its own trigger from firing. Tasks tied to an object (destroy, kill, rescue) are never
 		// completed this way; those are skipped below instead.
 		if (([_task] call BIS_fnc_taskType) == GAIA_TASK_AUTO_TYPE && {!([_task] call BIS_fnc_taskCompleted)}) exitWith {
-			[_task, "SUCCEEDED"] call BIS_fnc_taskSetState;
+			// An MCC objective (mission wizard or Zeus) is finished through its module: the area goes to this side and
+			// the module ends, so MCC marks the task done for good instead of setting it back on its next update
+			private _module = (allMissionObjects GAIA_TASK_MODULE) findIf {
+				private _name = _x getVariable ["taskName", ""];
+				(if (_name isEqualType []) then {_name param [0, ""]} else {_name}) isEqualTo _task
+			};
+			if (_module > -1) then {
+				_module = (allMissionObjects GAIA_TASK_MODULE) select _module;
+				private _old = _module getVariable ["owner", sideUnknown];
+				_module setVariable ["owner", side _group, true];
+				[_module, "ownerChanged", [_module, side _group, _old]] call BIS_fnc_callScriptedEventHandler;
+				_module enableSimulationGlobal false;
+			} else {
+				[_task, "SUCCEEDED"] call BIS_fnc_taskSetState;
+			};
 			_group setVariable ["GAIA_taskHunt", nil, true];
 			_group setVariable ["GAIA_taskHeldSince", nil];
 			_group setVariable ["GAIA_followTask", "", true];

@@ -1,4 +1,5 @@
 Changelog (next):
+	- Clear Area and seek and destroy tasks complete: unconscious and captive enemies no longer hold the area, and 2 or fewer enemies hiding there can't keep it while your side stands in it
 	- Bases refuel, rearm and repair any friendly helicopter, plane or vehicle that lands or parks there (setting: Base Service)
 	- Medical trucks parked at a base are used as supply trucks, and so are trucks put under GAIA
 	- GAIA CAS helicopters and jets circle the fight in their own orbit and height, above the highest ground around it, so they stop crashing into the ground and into each other

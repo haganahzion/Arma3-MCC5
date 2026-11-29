@@ -233,6 +233,8 @@
 #define GAIA_TASK_SKIP_TIME			600
 // Task type that is completed when a GAIA group holds its area clear of able enemies for GAIA_TASK_HOLD_MAX
 #define GAIA_TASK_AUTO_TYPE			"attack"
+// MCC objective module behind mission wizard and Zeus tasks
+#define GAIA_TASK_MODULE			"MCC_ModuleObjective_FCurator"
 
 //------------------------------ Water on the way to a task (MCC_fnc_gaiaTaskTick) ------------------------------
 // Steps (m) along the straight line to the task when looking for water

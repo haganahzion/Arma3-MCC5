@@ -36,6 +36,13 @@
 	NOTHING
 */
 
+// Units that can't fight (unconscious, ACE unconscious, captive) don't hold an area
+#define CAPTURE_ABLE(UNIT) (alive UNIT && {lifeState UNIT != "INCAPACITATED"} && {!captive UNIT} && {!(UNIT getVariable ["ACE_isUnconscious", false])})
+// The holding side keeps the area only with more than this many able men in it; a few stragglers hiding in
+// buildings no longer keep a Clear Area task open forever while the attackers stand in it
+#define CAPTURE_STRAGGLERS 2
+
+
 private ["_logic","_units","_activated","_markerIcon"];
 _logic = param [0,objnull];
 _units = param [1,[]];
@@ -254,17 +261,20 @@ switch _mode do {
 			_sectorScore = _logic getvariable ["sideScore",[0,0,0,0,0,0]];
 			_owner = _logic getvariable ["owner",sideUnknown];
 			_sectorBalance = [0,0,0,0,0,0];
+			private _sideMen = [0,0,0,0,0,0];
 
-			//Calculate side strengths
+			//Calculate side strengths: only men who can still fight
 			{
 				{
-					if ({alive _x} count crew _x > 0) then {
+					private _able = {CAPTURE_ABLE(_x)} count crew _x;
+					if (_able > 0) then {
 						_side = side group _x;
 						if (_side in _sides && !(vehicle _x isKindOf "air")) then {
 							_sideID = _side call bis_fnc_sideID;
 							_balance = _sectorBalance select _sideID;
-							_balance = _balance + (((count crew _x) min 3)/200);
+							_balance = _balance + ((_able min 3)/200);
 							_sectorBalance set [_sideID,_balance];
+							_sideMen set [_sideID, (_sideMen select _sideID) + _able];
 						};
 
 						sleep 0.01;
@@ -292,6 +302,14 @@ switch _mode do {
 			};
 
 			_playersInList = _playersInList - [-1];
+
+			//Stragglers: the holding side with only a few men left loses the area to any other side standing in it
+			private _ownerID = if (_owner in _sides) then {_owner call bis_fnc_sideID} else {-1};
+			if (_ownerID >= 0 && {(_sideMen select _ownerID) <= CAPTURE_STRAGGLERS} && {(_sideMen findIf {_x > 0}) > -1}) then {
+				private _others = +_sectorBalance;
+				_others set [_ownerID, 0];
+				if (([_others, 1] call BIS_fnc_findExtreme) > 0) then {_sectorBalance set [_ownerID, 0]};
+			};
 
 			//Lets find out who is wining
 			_extreme = [_sectorBalance, 1] call BIS_fnc_findExtreme;
