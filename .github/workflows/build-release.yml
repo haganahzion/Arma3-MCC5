@@ -69,3 +69,14 @@ jobs:
           files: ARMA3-MCC5.zip
           body_path: docs/RELEASE_NOTES.md
           make_latest: true
+
+      # Posts this version's changelog to Discord. The webhook URL is the DISCORD_WEBHOOK secret (never in the repo);
+      # the optional DISCORD_PING_ROLE variable is a role ID, "everyone" or "here". A Discord failure never fails
+      # the release.
+      - name: Post changelog to Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_PING_ROLE: ${{ vars.DISCORD_PING_ROLE }}
+          MCC_VERSION: ${{ steps.ver.outputs.version }}
+        run: python3 tools/discord_post.py "$MCC_VERSION"
