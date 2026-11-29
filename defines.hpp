@@ -1,5 +1,5 @@
 #define MCCPATH ""
-#define MCCVersion "(v5.1.9)"
+#define MCCVersion "(v5.2.0)"
 
 
 //--------------------------Dialogs----------------------------------------------------

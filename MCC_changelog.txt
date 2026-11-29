@@ -1,4 +1,4 @@
-Changelog (next):
+Changelog v5.2.0:
 	- Resupply truck: call one from the nearest friendly base (Squad Terminal, or GAIA squad leaders when low on ammo); it stays 5 minutes refilling magazines, healing and servicing vehicles, then drives back
 	- GAIA aircraft out of ammo always fly home to rearm (planes within 2 km of home, any height)
 	- A cleared attack task held by a GAIA squad for 5 minutes is completed

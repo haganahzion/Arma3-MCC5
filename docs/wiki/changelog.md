@@ -3,6 +3,13 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.0
+
+- New resupply truck from your friendly base (Squad Terminal and GAIA squad leaders)
+- Medevac and air evac overhaul: armed helicopter, door gunners, whole squad boards, heal and rearm at base
+- GAIA squads move faster between tasks, cross rivers and finish cleared tasks
+- GAIA aircraft rearm at home, CAS markers clear when the area is clear
+
 ## v5.1.9
 
 - Badly wounded men get a medevac right away with ROS AI Revive
