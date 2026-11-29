@@ -1,7 +1,7 @@
 /*
 	MCC_fnc_squadTerminalRefresh  (players)
 	Shows, hides and highlights the terminal buttons for the current pick mode: the fire support
-	choices while Fire support is open, Here only for medevac and air evac, Cancel while picking.
+	choices while Fire support is open, Here only for medevac, air evac and resupply, Cancel while picking.
 	Params: none
 	Returns: nothing
 */
@@ -29,6 +29,7 @@ private _fnc_mark = {
 
 [MCC_ST_IDC_MEDEVAC, _mode == MCC_ST_MODE_MEDEVAC] call _fnc_mark;
 [MCC_ST_IDC_AIREVAC, _mode == MCC_ST_MODE_AIREVAC] call _fnc_mark;
+[MCC_ST_IDC_RESUPPLY, _mode == MCC_ST_MODE_RESUPPLY] call _fnc_mark;
 
 (_display displayCtrl MCC_ST_IDC_HERE) ctrlShow (_mode in MCC_ST_EVAC_MODES);
 (_display displayCtrl MCC_ST_IDC_CANCEL) ctrlShow (_mode != MCC_ST_MODE_NONE || _fireOpen);

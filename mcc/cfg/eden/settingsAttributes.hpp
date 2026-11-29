@@ -2313,6 +2313,125 @@ class MCC5S_Cat_MCC_Respawn_Squad_Switch
 	};
 };
 
+class MCC5S_Cat_MCC_Resupply_General
+{
+	displayName = "MCC Resupply - General";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_resupply_enabled
+		{
+			displayName = "Resupply Trucks";
+			tooltip = "Squads can call a supply truck from the nearest friendly base. It brings ammo, fuel, repairs and first aid\n(addon default: On)\nCBA setting: MCC_resupply_enabled";
+			property = "MCC5S_MCC_resupply_enabled";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_resupply_stayTime
+		{
+			displayName = "Stay Time (s)";
+			tooltip = "How long the supply truck stays with the squad before it drives back\nEmpty = use addon setting. Number 60 to 1200 (addon default: 300).\nCBA setting: MCC_resupply_stayTime";
+			property = "MCC5S_MCC_resupply_stayTime";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_resupply_maxActive
+		{
+			displayName = "Trucks Per Side";
+			tooltip = "Most supply trucks a side can have out at the same time\nEmpty = use addon setting. Number 1 to 6 (addon default: 2).\nCBA setting: MCC_resupply_maxActive";
+			property = "MCC5S_MCC_resupply_maxActive";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_resupply_cooldown
+		{
+			displayName = "Cooldown (s)";
+			tooltip = "Seconds before the same player or AI group can call another supply truck\nEmpty = use addon setting. Number 0 to 3600 (addon default: 600).\nCBA setting: MCC_resupply_cooldown";
+			property = "MCC5S_MCC_resupply_cooldown";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Resupply_Requests
+{
+	displayName = "MCC Resupply - Requests";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_resupply_gaiaAuto
+		{
+			displayName = "GAIA Leaders Call Trucks";
+			tooltip = "AI leaders of GAIA groups call a supply truck when the group runs low on ammo or fuel and no enemy is close\n(addon default: On)\nCBA setting: MCC_resupply_gaiaAuto";
+			property = "MCC5S_MCC_resupply_gaiaAuto";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Resupply_Trucks
+{
+	displayName = "MCC Resupply - Trucks";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_resupply_truckWest
+		{
+			displayName = "Supply Truck BLUFOR";
+			tooltip = "Truck class. An ammo truck lets players use the normal rearm action\nEmpty = use addon setting. Addon default: B_Truck_01_ammo_F\nCBA setting: MCC_resupply_truckWest";
+			property = "MCC5S_MCC_resupply_truckWest";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_resupply_truckEast
+		{
+			displayName = "Supply Truck OPFOR";
+			tooltip = "Truck class. An ammo truck lets players use the normal rearm action\nEmpty = use addon setting. Addon default: O_Truck_03_ammo_F\nCBA setting: MCC_resupply_truckEast";
+			property = "MCC5S_MCC_resupply_truckEast";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_resupply_truckIndep
+		{
+			displayName = "Supply Truck Independent";
+			tooltip = "Truck class. An ammo truck lets players use the normal rearm action\nEmpty = use addon setting. Addon default: I_Truck_02_ammo_F\nCBA setting: MCC_resupply_truckIndep";
+			property = "MCC5S_MCC_resupply_truckIndep";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+	};
+};
+
 class MCC5S_Cat_MCC_Squad_Terminal
 {
 	displayName = "MCC Squad Terminal";

@@ -145,8 +145,10 @@ private _rtb = [];
 		if (isNil {_grp getVariable "GAIA_airHome"}) then {_grp setVariable ["GAIA_airHome", [_veh] call _fnc_home, false]};
 		private _free = ((units _grp) findIf {isPlayer _x}) < 0 && {!([_grp] call GAIA_fnc_hasLambsWaypoint)};
 		private _onRtb = (_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER;
+		// Armed by its weapon config, not GAIA's portfolio: once the ammo is gone GAIA may stop listing it as able to
+		// attack, and then it would never fly home to rearm
 		private _needs = !([_veh] call GAIA_fnc_airHasAmmo) || {fuel _veh <= GAIA_AIR_MIN_FUEL} || {damage _veh > GAIA_AIR_RTB_DAMAGE};
-		if (_rearm && {_free} && {canMove _veh} && {_onRtb || {_needs && {"DoAttack" in (_grp getVariable ["GAIA_Portfolio", []])}}}) then {
+		if (_rearm && {_free} && {canMove _veh} && {_onRtb || {_needs && {[_veh] call MCC_fnc_isArmedAircraft}}}) then {
 			[_grp, _veh] call _fnc_rtb;
 			if ((_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER) then {_rtb pushBack _grp};
 		};

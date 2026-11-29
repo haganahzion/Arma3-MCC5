@@ -143,9 +143,9 @@
 #define GAIA_AIR_HELI_HEIGHT		60
 // Back to base when damage is above this (also out of ammo or below GAIA_AIR_MIN_FUEL)
 #define GAIA_AIR_RTB_DAMAGE			0.5
-// Serviced within this range of home: helicopters (after landing) and planes (fly over)
+// Serviced within this map distance of home (height doesn't count): helicopters after landing, planes flying over
 #define GAIA_AIR_SERVICE_RANGE_HELI	150
-#define GAIA_AIR_SERVICE_RANGE_PLANE	1500
+#define GAIA_AIR_SERVICE_RANGE_PLANE	2000
 // Home landing spot search: radius and flat area size around where the aircraft was first seen
 #define GAIA_AIR_HOME_SEARCH		500
 #define GAIA_AIR_HOME_CLEARANCE		12
@@ -162,7 +162,7 @@
 
 //------------------------------ Finishing a task (MCC_fnc_gaiaTaskTick) ------------------------------
 // Seconds at the task before the group starts hunting what is left
-#define GAIA_TASK_HUNT_DELAY		60
+#define GAIA_TASK_HUNT_DELAY		20
 // Enemies this close (m) to the task count as still holding it (covers the 100 / 200 m objective areas)
 #define GAIA_TASK_HUNT_RADIUS		220
 // Most enemies revealed to the group at once
@@ -212,3 +212,19 @@
 #define GAIA_TASK_HOLD_MAX			300
 // A skipped task may be tried again by the same group after this many seconds
 #define GAIA_TASK_SKIP_TIME			600
+// Task type that is completed when a GAIA group holds its area clear of able enemies for GAIA_TASK_HOLD_MAX
+#define GAIA_TASK_AUTO_TYPE			"attack"
+
+//------------------------------ Water on the way to a task (MCC_fnc_gaiaTaskTick) ------------------------------
+// Steps (m) along the straight line to the task when looking for water
+#define GAIA_WATER_STEP				20
+// Water deeper than this (m below sea level of the terrain) can't be waded
+#define GAIA_WATER_WADE_DEPTH		1.2
+// How far (m) from the crossing point to look for a bridge
+#define GAIA_WATER_BRIDGE_SEARCH	2000
+// At most this many samples along the line when looking for water (longer steps on long trips)
+#define GAIA_WATER_MAX_SAMPLES		200
+// Swim only across this much deep water (m); more is a bay or the sea
+#define GAIA_WATER_SWIM_MAX			300
+// Enemies the leader knows of within this distance (m) count as contact for a task group
+#define GAIA_TASK_CONTACT_RANGE		600

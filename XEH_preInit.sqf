@@ -10,6 +10,7 @@
 #include "mcc\settings\squadTerminalSettings.sqf"
 #include "mcc\settings\medevacSettings.sqf"
 #include "mcc\settings\insertionSettings.sqf"
+#include "mcc\settings\resupplySettings.sqf"
 #include "mcc\settings\respawnSettings.sqf"
 #include "mcc\settings\classesSettings.sqf"
 #include "mcc\settings\logisticsSettings.sqf"

@@ -1,4 +1,9 @@
 Changelog (next):
+	- Resupply truck: call one from the nearest friendly base (Squad Terminal, or GAIA squad leaders when low on ammo); it stays 5 minutes refilling magazines, healing and servicing vehicles, then drives back
+	- GAIA aircraft out of ammo always fly home to rearm (planes within 2 km of home, any height)
+	- A cleared attack task held by a GAIA squad for 5 minutes is completed
+	- GAIA task squads move on quickly: no waiting in combat mode with nobody around, faster task checks
+	- GAIA task squads cross rivers over the nearest bridge, or swim short stretches when there is none
 	- Medevac: armed helicopter by default with door gunners firing, never locked for friendlies, medics carry badly wounded and the fallen too, everyone healed and rearmed at the base, leaves after 60 s without progress, LZ sized to the rotor
 	- Air evac: the whole squad boards, nobody hops in and out, the helicopter leaves after 60 s without progress
 	- Evacuated and left-behind soldiers leave their squad so the leader doesn't wait; medevaced AI guard the base

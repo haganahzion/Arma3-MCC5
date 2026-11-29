@@ -428,3 +428,32 @@ class supportStatus
 
 	class supportStatusSet {description = "Server: add, update or remove a support call in progress for a side";};
 };
+
+class resupply
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\resupply";
+	#else
+	file = "mcc\fnc\resupply";
+	#endif
+
+	class resupplyCall {description = "Client: ask the server for a supply truck";};
+	class resupplyCleanup {};
+	class resupplyDriveTo {};
+	class resupplyFindSpot {};
+	class resupplyGaiaLoop {};
+	class resupplyGroupNeeds {};
+	class resupplyInit {};
+	class resupplyNearestBase {};
+	class resupplyRequest {description = "Server: send a supply truck from the nearest friendly base";};
+	class resupplyRun {};
+	class resupplySpawnTruck {};
+	class resupplyStation {};
+	class resupplyStatus {};
+	class resupplyTell {};
+	class resupplyTruckClass {};
+	class resupplyUnitLocal {};
+	class resupplyUnitNeeds {};
+	class resupplyVehicleLocal {};
+	class resupplyWeaponMags {};
+};

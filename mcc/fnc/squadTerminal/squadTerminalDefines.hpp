@@ -18,6 +18,7 @@
 #define MCC_ST_IDC_CANCEL			9847
 #define MCC_ST_IDC_CENTER			9848
 #define MCC_ST_IDC_CLOSE			9849
+#define MCC_ST_IDC_RESUPPLY			9850
 
 // Control classes from mcc_squadTerminal.hpp, and the vanilla map
 #define MCC_ST_CLASS_TEXT			"MCC_SquadTerminal_Text"
@@ -64,13 +65,16 @@
 #define MCC_ST_MODE_AUTO			"AUTO"
 #define MCC_ST_MODE_MEDEVAC			"MEDEVAC"
 #define MCC_ST_MODE_AIREVAC			"AIREVAC"
+#define MCC_ST_MODE_RESUPPLY		"RESUPPLY"
 #define MCC_ST_FIRE_MODES			[MCC_ST_MODE_ARTY, MCC_ST_MODE_AIR, MCC_ST_MODE_AUTO]
-#define MCC_ST_EVAC_MODES			[MCC_ST_MODE_MEDEVAC, MCC_ST_MODE_AIREVAC]
+// Calls sent to a point near the squad (the Here button is shown)
+#define MCC_ST_EVAC_MODES			[MCC_ST_MODE_MEDEVAC, MCC_ST_MODE_AIREVAC, MCC_ST_MODE_RESUPPLY]
 
 // Functions from other MCC parts (may be missing in a mission)
 #define MCC_ST_FNC_FIRE				"MCC_fnc_fireSupportCall"
 #define MCC_ST_FNC_MEDEVAC			"MCC_fnc_medevacCall"
 #define MCC_ST_FNC_AIREVAC			"MCC_fnc_airEvacCall"
+#define MCC_ST_FNC_RESUPPLY			"MCC_fnc_resupplyCall"
 #define MCC_ST_FNC_SUFFIX			"GAIA_fnc_sideSuffix"
 
 // Data from other MCC parts
@@ -81,6 +85,7 @@
 #define MCC_ST_SUPPORT_VAR			"MCC_supportActive_"
 #define MCC_ST_SUPPORT_MEDEVAC		"MEDEVAC"
 #define MCC_ST_SUPPORT_AIREVAC		"AIREVAC"
+#define MCC_ST_SUPPORT_RESUPPLY		"RESUPPLY"
 // Most calls listed in the side panel
 #define MCC_ST_SUPPORT_ROWS			5
 
@@ -121,6 +126,9 @@
 #define MCC_ST_ICON_CALLOUT			"\A3\ui_f\data\map\markers\military\warning_CA.paa"
 #define MCC_ST_ICON_BASE			"\A3\ui_f\data\map\markers\nato\b_hq.paa"
 #define MCC_ST_ICON_HEAL			"\A3\ui_f\data\map\vehicleicons\pictureHeal_ca.paa"
+// Resupply call: the rearm task icon, else the truck map icon
+#define MCC_ST_ICON_REARM			"\A3\ui_f\data\igui\cfg\simpleTasks\types\rearm_ca.paa"
+#define MCC_ST_ICON_TRUCK			"\A3\ui_f\data\map\vehicleicons\iconTruck_ca.paa"
 
 // Draw sizes (pixels) and fonts
 #define MCC_ST_SIZE_GROUP			26
@@ -147,6 +155,7 @@
 #define MCC_ST_COLOR_FIRE_CALL		[1, 0.55, 0, 1]
 #define MCC_ST_COLOR_MEDEVAC_CALL	[0.2, 0.85, 0.35, 1]
 #define MCC_ST_COLOR_AIREVAC_CALL	[0.25, 0.6, 1, 1]
+#define MCC_ST_COLOR_RESUPPLY_CALL	[0.9, 0.85, 0.25, 1]
 #define MCC_ST_COLOR_ACCENT			[0.95, 0.62, 0.15, 1]
 #define MCC_ST_COLOR_CURSOR			[1, 1, 1, 1]
 #define MCC_ST_COLOR_BG				[0.04, 0.05, 0.05, 0.94]
@@ -212,6 +221,7 @@
 #define MCC_ST_TXT_AUTO				"Best available"
 #define MCC_ST_TXT_MEDEVAC			"Medevac"
 #define MCC_ST_TXT_AIREVAC			"Air evac"
+#define MCC_ST_TXT_RESUPPLY			"Resupply"
 #define MCC_ST_TXT_HERE				"Here"
 #define MCC_ST_TXT_CANCEL			"Cancel"
 #define MCC_ST_TXT_CENTER			"Center on me"
@@ -220,6 +230,7 @@
 #define MCC_ST_TXT_READY			"Ready. Choose a call on the right."
 #define MCC_ST_TXT_PICK_TARGET		"Click on the map to choose the target. Right click cancels."
 #define MCC_ST_TXT_PICK_PICKUP		"Click on the map to choose the pickup point, or press Here."
+#define MCC_ST_TXT_PICK_RESUPPLY	"Click on the map to choose where the supply truck should go, or press Here."
 #define MCC_ST_TXT_PICK_FIRE		"Choose Artillery, Air or Best available."
 #define MCC_ST_TXT_CANCELLED		"Cancelled."
 #define MCC_ST_TXT_SENT				"%1 requested at grid %2."
@@ -234,6 +245,7 @@
 #define MCC_ST_TXT_CALL_AUTO		"Fire support"
 #define MCC_ST_TXT_CALL_MEDEVAC		"Medevac"
 #define MCC_ST_TXT_CALL_AIREVAC		"Air evac"
+#define MCC_ST_TXT_CALL_RESUPPLY	"Resupply"
 #define MCC_ST_TXT_LEG_SQUAD		"Your squad"
 #define MCC_ST_TXT_LEG_FRIENDLY		"Friendly squads"
 #define MCC_ST_TXT_LEG_ENEMY		"Enemy seen (fades with age)"

@@ -35,6 +35,10 @@ Settings are under **MCC Medevac**: on/off, wounded per trip, search radius, hel
 
 From the Squad Terminal only. A transport helicopter picks up you and your squad: the one of your side with the most seats that still fits the squad, crewed only by a pilot, copilot and up to two door gunners. It lands at the nearest landing zone to the pickup point, waits for the squad to board, and flies you to the destination.
 
+## Resupply truck
+
+From the Squad Terminal (**Resupply**, then click the spot or **Here**), or called by GAIA squad leaders whose men are low on ammo. A supply truck of your side drives from the nearest **MCC 5 Friendly Base** (no base, no truck) to the spot and stays 5 minutes: every friendly soldier within 30 m gets his magazines refilled and is healed, and vehicles within 40 m are rearmed, refuelled and repaired. Then it drives back to the base. Settings are under **MCC Resupply**.
+
 ## Where medevac and air evac fly to
 
 1. the nearest **MCC 5 Friendly Base** of your side,

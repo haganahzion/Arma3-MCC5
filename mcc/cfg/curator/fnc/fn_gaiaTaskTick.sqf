@@ -1,5 +1,5 @@
 /*
-	MCC_fnc_gaiaTaskTick  (server, every 15 s from the task loop and when a fight ends)
+	MCC_fnc_gaiaTaskTick  (server, every 5 s from the task loop and when a fight ends)
 	For a group with GAIA_followTasks: picks the nearest unfinished task of the group's side that has a destination,
 	makes sure an MCC zone covers it (creating one if needed) and points GAIA at that zone.
 	The task comes first. Until the group is at the task (GAIA_TASK_ARRIVE_RADIUS m or inside the task zone) it
@@ -86,22 +86,87 @@ if (_group getVariable ["GAIA_contactEnded", false]) then {_group setVariable ["
 private _dest = _task call _fnc_taskPos;
 private _debug = missionNamespace getVariable ["MCC_GAIA_debug", false];
 
+// An able enemy close to the leader (true positions, used only to decide the group can stop fighting)
+private _fnc_enemyClose = {
+	params ["_group"];
+	private _side = side _group;
+	((leader _group) nearEntities [["CAManBase", "LandVehicle", "StaticWeapon"], GAIA_MARCH_ENGAGE_RADIUS]) findIf {
+		private _crew = if (_x isKindOf "CAManBase") then {[_x]} else {crew _x};
+		alive _x && {(_crew findIf {
+			alive _x
+			&& {((side group _x) getFriend _side) < GAIA_ENEMY_FRIENDSHIP}
+			&& {side group _x != civilian}
+			&& {!captive _x}
+			&& {lifeState _x != "INCAPACITATED"}
+			&& {!(_x getVariable ["ACE_isUnconscious", false])}
+		}) > -1}
+	} > -1
+};
+
+// In contact: an able enemy close by, or any enemy the leader knows of within GAIA_TASK_CONTACT_RANGE
+// (an MG or sniper firing from a few hundred meters counts too)
+private _fnc_inContact = {
+	params ["_group"];
+	([_group] call _fnc_enemyClose) || {((leader _group) targets [true, GAIA_TASK_CONTACT_RANGE]) isNotEqualTo []}
+};
+
 // Send the group to the task: one MOVE waypoint, march order. The order is a patrol with the task as its
 // position, so GAIA's vehicle logic sees the destination and the group isn't counted as busy with a fight.
+// Deep water between a group on foot and its task (a river): AI can't plan a walk across it and just stand there.
+// Returns the position of the nearest bridge to cross first, or [] when there is no water in the way or no bridge.
+// A bridge is a road piece the map marks as a bridge (getRoadInfo). The answer is kept per task position so the
+// scan runs once, not on every new march order.
+private _fnc_waterRoute = {
+	params ["_group", "_dest"];
+	if (vehicle leader _group != leader _group) exitWith {[]};
+	private _cache = _group getVariable ["GAIA_marchBridgeCache", []];
+	if ((_cache param [0, []]) isEqualTo _dest) exitWith {_cache param [1, []]};
+	private _from = getPosATL leader _group;
+	private _dist = _from distance2D _dest;
+	private _dir = _from getDir _dest;
+	private _step = GAIA_WATER_STEP max (_dist / GAIA_WATER_MAX_SAMPLES);
+	private _crossing = [];
+	for "_d" from _step to _dist step _step do {
+		private _p = _from getPos [_d, _dir];
+		if (surfaceIsWater _p && {(getTerrainHeightASL _p) < -GAIA_WATER_WADE_DEPTH}) exitWith {_crossing = _p};
+	};
+	private _result = [];
+	if (_crossing isNotEqualTo []) then {
+		private _bridges = (_crossing nearRoads GAIA_WATER_BRIDGE_SEARCH) select {(getRoadInfo _x) param [8, false]};
+		if (_bridges isNotEqualTo []) then {
+			private _best = [_bridges, [_from, _dest], {(_input0 select 0) distance2D _x + ((_input0 select 1) distance2D _x)}, "ASCEND"] call BIS_fnc_sortBy;
+			_result = getPosATL (_best select 0);
+		};
+	};
+	_group setVariable ["GAIA_marchBridgeCache", [_dest, _result]];
+	_result
+};
+
 private _fnc_march = {
 	params ["_group", "_dest"];
 	[_group] call GAIA_fnc_removeWaypoints;
+	// Over the bridge first when a river is in the way
+	private _bridge = [_group, _dest] call _fnc_waterRoute;
+	_group setVariable ["GAIA_marchBridge", _bridge];
+	if (_bridge isNotEqualTo []) then {
+		private _wpB = _group addWaypoint [_bridge, 0];
+		_wpB setWaypointType "MOVE";
+		_wpB setWaypointCompletionRadius GAIA_MARCH_WP_RADIUS;
+		if (missionNamespace getVariable ["MCC_GAIA_debug", false]) then {diag_log format ["GAIA tasks: %1 crosses the water at the bridge %2", _group, _bridge]};
+	};
 	private _wp = _group addWaypoint [_dest, 0];
 	_wp setWaypointType "MOVE";
 	_wp setWaypointBehaviour (["UNCHANGED", GAIA_MARCH_BEHAVIOUR] select (behaviour leader _group != "COMBAT"));
 	_wp setWaypointCombatMode GAIA_MARCH_COMBAT_MODE;
 	_wp setWaypointSpeed GAIA_MARCH_SPEED;
 	_wp setWaypointCompletionRadius GAIA_MARCH_WP_RADIUS;
-	_group setCurrentWaypoint _wp;
+	// Start with the bridge when there is one, else with the task
+	_group setCurrentWaypoint ([_wp, (waypoints _group) select ((count waypoints _group) - 2)] select (_bridge isNotEqualTo []));
 	_group setVariable ["GAIA_Order", "DoPatrol", false];
 	_group setVariable ["GAIA_OrderTime", time, false];
 	_group setVariable ["GAIA_OrderPosition", _dest, false];
-	_group setVariable ["GAIA_marchProgress", [time, (leader _group) distance2D _dest]];
+	// Progress is measured toward the bridge first when there is one
+	_group setVariable ["GAIA_marchProgress", [time, (leader _group) distance2D ([_dest, _bridge] select (_bridge isNotEqualTo []))]];
 	_group setVariable ["GAIA_taskMarch", true, true];
 };
 
@@ -142,6 +207,24 @@ if ((_group getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORD
 
 private _marching = _group getVariable ["GAIA_taskMarch", false];
 
+// AI stay in COMBAT for minutes after a fight even with nobody around, and crawl while they do. A marching group on
+// foot with no contact for GAIA_MARCH_CALM_TIME goes back to AWARE and gets on with its task.
+if (_marching && {vehicle _leader == _leader} && {behaviour _leader == "COMBAT"}) then {
+	if ([_group] call _fnc_inContact) then {
+		_group setVariable ["GAIA_calmSince", nil];
+	} else {
+		private _calm = _group getVariable ["GAIA_calmSince", -1];
+		if (_calm < 0) then {
+			_group setVariable ["GAIA_calmSince", time];
+		} else {
+			if ((time - _calm) > GAIA_MARCH_CALM_TIME) then {
+				[_group, "setBehaviour", GAIA_MARCH_BEHAVIOUR] call GAIA_fnc_groupSet;
+				_group setVariable ["GAIA_calmSince", nil];
+			};
+		};
+	};
+};
+
 // At the task and the task is still open after a while: finish it. Tasks complete only when the objective area
 // is empty of enemies (a capture sector, or an "enemy not present" trigger), and GAIA only attacks enemies it has
 // spotted, so a few men left in the buildings kept the group waiting there for good. Every enemy still inside the
@@ -153,7 +236,7 @@ private _fnc_finish = {
 	if (_since < 0) exitWith {_group setVariable ["GAIA_taskArrived", time]};
 	if ((time - _since) < GAIA_TASK_HUNT_DELAY) exitWith {};
 	// Still fighting: GAIA's own attack orders handle that
-	if (behaviour (leader _group) == "COMBAT" && {!(_group getVariable ["GAIA_taskHunt", false])}) exitWith {};
+	if (behaviour (leader _group) == "COMBAT" && {!(_group getVariable ["GAIA_taskHunt", false])} && {[_group] call _fnc_inContact}) exitWith {};
 
 	private _side = side _group;
 	private _enemies = (_dest nearEntities [["CAManBase", "LandVehicle", "StaticWeapon"], GAIA_TASK_HUNT_RADIUS]) select {
@@ -183,6 +266,17 @@ private _fnc_finish = {
 		_group setVariable ["GAIA_taskHeldSince", nil];
 	};
 	if (_enemies isEqualTo [] && {(time - (_group getVariable ["GAIA_taskHeldSince", time])) > GAIA_TASK_HOLD_MAX}) exitWith {
+		// An attack task (clear or capture an area) the group has held empty of able enemies all that time is done,
+		// whatever kept its own trigger from firing. Tasks tied to an object (destroy, kill, rescue) are never
+		// completed this way; those are skipped below instead.
+		if (([_task] call BIS_fnc_taskType) == GAIA_TASK_AUTO_TYPE && {!([_task] call BIS_fnc_taskCompleted)}) exitWith {
+			[_task, "SUCCEEDED"] call BIS_fnc_taskSetState;
+			_group setVariable ["GAIA_taskHunt", nil, true];
+			_group setVariable ["GAIA_taskHeldSince", nil];
+			_group setVariable ["GAIA_followTask", "", true];
+			[_group] call GAIA_fnc_removeWaypoints;
+			if (_debug) then {diag_log format ["GAIA tasks: %1 held the cleared area of task %2, task completed", _group, _task]};
+		};
 		private _skip = _group getVariable ["GAIA_taskSkipped", []];
 		_skip pushBack [_task, time];
 		_group setVariable ["GAIA_taskSkipped", _skip];
@@ -256,7 +350,16 @@ if (!_wpOk) exitWith {
 
 // Marching on foot but getting no closer: new path. Not while getting into a ride, driving (GAIA_fnc_vehicleTick
 // handles stuck vehicles) or fighting close enemies.
-private _dist = _leader distance2D _dest;
+// Heading for a bridge first: measure progress toward the bridge until the group is on it, then toward the task
+private _bridgeGoal = _group getVariable ["GAIA_marchBridge", []];
+if (_bridgeGoal isNotEqualTo [] && {(_leader distance2D _bridgeGoal) <= GAIA_MARCH_WP_RADIUS}) then {
+	_bridgeGoal = [];
+	_group setVariable ["GAIA_marchBridge", [], false];
+	// Across now: a new march order to this task goes straight there
+	_group setVariable ["GAIA_marchBridgeCache", [_dest, []]];
+	_group setVariable ["GAIA_marchProgress", [time, _leader distance2D _dest]];
+};
+private _dist = _leader distance2D ([_dest, _bridgeGoal] select (_bridgeGoal isNotEqualTo []));
 (_group getVariable ["GAIA_marchProgress", [time, _dist]]) params ["_since", "_lastDist"];
 if (_dist < _lastDist - GAIA_MARCH_PROGRESS) exitWith {
 	_group setVariable ["GAIA_marchProgress", [time, _dist]];
@@ -270,5 +373,22 @@ if (_busy) exitWith {_group setVariable ["GAIA_marchProgress", [time, _dist]]};
 if (time - _since > GAIA_MARCH_STUCK_TIME) then {
 	[_group, _dest] call _fnc_march;
 	{if (!isPlayer _x && {local _x}) then {_x doFollow leader _group}} forEach (units _group);
+	// Still no bridge to use and a short stretch of deep water in the way (a river, not a bay or the sea): order
+	// every man straight at the task, AI swim across like that
+	if ((_group getVariable ["GAIA_marchBridge", []]) isEqualTo [] && {vehicle _leader == _leader}) then {
+		private _from = getPosATL _leader;
+		private _total = _from distance2D _dest;
+		private _step = GAIA_WATER_STEP max (_total / GAIA_WATER_MAX_SAMPLES);
+		private _deep = 0;
+		for "_d" from _step to _total step _step do {
+			private _p = _from getPos [_d, _from getDir _dest];
+			if (surfaceIsWater _p && {(getTerrainHeightASL _p) < -GAIA_WATER_WADE_DEPTH}) then {_deep = _deep + _step};
+		};
+		private _wet = _deep > 0 && {_deep <= GAIA_WATER_SWIM_MAX};
+		if (_wet) then {
+			{if (!isPlayer _x && {local _x}) then {_x doMove _dest}} forEach (units _group);
+			if (_debug) then {diag_log format ["GAIA tasks: %1 has water in the way and no bridge, swimming across", _group]};
+		};
+	};
 	if (_debug) then {diag_log format ["GAIA tasks: %1 stuck on the way to task %2, new path", _group, _task]};
 };

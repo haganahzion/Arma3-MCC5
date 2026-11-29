@@ -82,6 +82,8 @@ Use it to let friendly AI squads play a Mission Wizard mission next to you.
 
 Once a group has been at its task for a minute and isn't fighting, it makes sure the task gets finished: every enemy still inside the objective area (unconscious and surrendered ones don't count) is shown to the group and it searches and destroys them; with the area empty it moves into the objective and holds it until the task completes, then moves on to the next task.
 
+Squads following tasks don't hang around: when nobody is in contact they drop out of combat mode and keep moving, and a river between them and the task is crossed over the nearest bridge (or swum when it is a short stretch with no bridge). A cleared attack task (clear or capture an area) that the squad has held for 5 minutes is marked done.
+
 ## Vehicles
 
 With **Smart Vehicle Use** on (default), GAIA groups use vehicles like this:

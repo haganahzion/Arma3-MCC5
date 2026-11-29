@@ -53,7 +53,8 @@ params [["_groups", [], [[]]], ["_mode", 0, [0]], ["_vehicles", true, [true]]];
 if (isNil "MCC_gaiaTaskLoop") then {
 	MCC_gaiaTaskLoop = [] spawn {
 		while {true} do {
-			sleep 15;
+			// Every few seconds, so a group moves on to its next task soon after one is done
+			sleep 5;
 			{
 				if (_x getVariable ["GAIA_followTasks", false]) then {[_x] call MCC_fnc_gaiaTaskTick};
 			} forEach allGroups;

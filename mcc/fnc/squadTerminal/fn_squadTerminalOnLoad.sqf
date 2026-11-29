@@ -121,11 +121,13 @@ _y = _y + _buttonH + _gapH;
 
 [MCC_ST_IDC_MEDEVAC, [_innerX, _y, _innerW, _buttonH], MCC_ST_TXT_MEDEVAC, MCC_ST_MODE_MEDEVAC] call _fnc_button;
 _y = _y + _buttonH + _gapH;
-[MCC_ST_IDC_AIREVAC, [_innerX, _y, _innerW, _buttonH], MCC_ST_TXT_AIREVAC, MCC_ST_MODE_AIREVAC] call _fnc_button;
+// Air evac and Resupply share a row, so the panel keeps its height
+private _halfW = (_innerW - _gapW) / 2;
+[MCC_ST_IDC_AIREVAC, [_innerX, _y, _halfW, _buttonH], MCC_ST_TXT_AIREVAC, MCC_ST_MODE_AIREVAC] call _fnc_button;
+[MCC_ST_IDC_RESUPPLY, [_innerX + _halfW + _gapW, _y, _halfW, _buttonH], MCC_ST_TXT_RESUPPLY, MCC_ST_MODE_RESUPPLY] call _fnc_button;
 _y = _y + _buttonH + _gapH;
 
 // Shown while choosing a point on the map
-private _halfW = (_innerW - _gapW) / 2;
 [MCC_ST_IDC_HERE, [_innerX, _y, _halfW, _buttonH], MCC_ST_TXT_HERE, MCC_ST_BTN_HERE, MCC_ST_TXT_TIP_HERE] call _fnc_button;
 [MCC_ST_IDC_CANCEL, [_innerX + _halfW + _gapW, _y, _halfW, _buttonH], MCC_ST_TXT_CANCEL, MCC_ST_BTN_CANCEL] call _fnc_button;
 _y = _y + _buttonH + _sectionH;

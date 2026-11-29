@@ -36,7 +36,12 @@ switch (true) do {
 			[MCC_ST_TXT_CANCELLED] call MCC_fnc_squadTerminalStatus;
 		} else {
 			[_action, _isFire] call _fnc_setMode;
-			[[MCC_ST_TXT_PICK_PICKUP, MCC_ST_TXT_PICK_TARGET] select _isFire, MCC_ST_COLOR_ACCENT] call MCC_fnc_squadTerminalStatus;
+			private _hint = switch (true) do {
+				case _isFire: {MCC_ST_TXT_PICK_TARGET};
+				case (_action == MCC_ST_MODE_RESUPPLY): {MCC_ST_TXT_PICK_RESUPPLY};
+				default {MCC_ST_TXT_PICK_PICKUP};
+			};
+			[_hint, MCC_ST_COLOR_ACCENT] call MCC_fnc_squadTerminalStatus;
 		};
 	};
 	case (_action == MCC_ST_BTN_HERE): {

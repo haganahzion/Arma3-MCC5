@@ -35,6 +35,11 @@ if (_iconFire == "") then {_iconFire = MCC_ST_ICON_CURSOR};
 private _iconPickup = getText (configFile >> "CfgMarkers" >> "mil_pickup" >> "icon");
 if (_iconPickup == "") then {_iconPickup = MCC_ST_ICON_PICKUP};
 private _iconHeal = [_iconPickup, MCC_ST_ICON_HEAL] select (fileExists MCC_ST_ICON_HEAL);
+private _iconResupply = switch (true) do {
+	case (fileExists MCC_ST_ICON_REARM): {MCC_ST_ICON_REARM};
+	case (fileExists MCC_ST_ICON_TRUCK): {MCC_ST_ICON_TRUCK};
+	default {_iconPickup};
+};
 private _suffix = if (isNil MCC_ST_FNC_SUFFIX) then {""} else {[_side] call GAIA_fnc_sideSuffix};
 
 // Friendly groups: [leader, icon, label, colour]; own squad: [leader, icon, label, members]
@@ -138,6 +143,7 @@ if (_suffix != "") then {
 			private _style = switch (_type) do {
 				case MCC_ST_SUPPORT_MEDEVAC: {[_iconHeal, MCC_ST_COLOR_MEDEVAC_CALL]};
 				case MCC_ST_SUPPORT_AIREVAC: {[_iconPickup, MCC_ST_COLOR_AIREVAC_CALL]};
+				case MCC_ST_SUPPORT_RESUPPLY: {[_iconResupply, MCC_ST_COLOR_RESUPPLY_CALL]};
 				default {[_iconFire, MCC_ST_COLOR_FIRE_CALL]};
 			};
 			_style params ["_icon", "_color"];

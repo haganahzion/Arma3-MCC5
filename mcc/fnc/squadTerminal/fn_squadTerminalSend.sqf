@@ -4,6 +4,7 @@
 		fire support  [_pos, "ARTY" | "AIR" | "AUTO"] call MCC_fnc_fireSupportCall
 		medevac       [_pos] call MCC_fnc_medevacCall
 		air evac      [_pos] call MCC_fnc_airEvacCall
+		resupply      [_pos] call MCC_fnc_resupplyCall
 	A function that is not in the mission, or that returns false, is reported on the status line.
 	Params:
 		0: STRING - pick mode (MCC_ST_MODE_*)
@@ -27,6 +28,7 @@ private _call = switch (_mode) do {
 	case MCC_ST_MODE_AUTO: {[MCC_ST_FNC_FIRE, [_target, _mode], MCC_ST_TXT_CALL_AUTO]};
 	case MCC_ST_MODE_MEDEVAC: {[MCC_ST_FNC_MEDEVAC, [_target], MCC_ST_TXT_CALL_MEDEVAC]};
 	case MCC_ST_MODE_AIREVAC: {[MCC_ST_FNC_AIREVAC, [_target], MCC_ST_TXT_CALL_AIREVAC]};
+	case MCC_ST_MODE_RESUPPLY: {[MCC_ST_FNC_RESUPPLY, [_target], MCC_ST_TXT_CALL_RESUPPLY]};
 	default {[]};
 };
 if (_call isEqualTo []) exitWith {false};
