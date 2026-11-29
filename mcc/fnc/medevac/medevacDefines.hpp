@@ -303,3 +303,5 @@
 // seconds. Badly wounded men who are awake are not ROS's job (it only treats downed men), so they don't wait.
 #define MEDEVAC_ROS_GRACE			90
 #define MEDEVAC_VAR_DOWN_SINCE		"MCC_medevacDownSince"
+// A pool transport helicopter counts this many meters closer than other aircraft when picking one
+#define MEDEVAC_POOL_BONUS			1000

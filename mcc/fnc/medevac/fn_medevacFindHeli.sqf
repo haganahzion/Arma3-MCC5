@@ -70,7 +70,10 @@ private _candidates = [];
 			}
 		}
 	) then {
-		private _score = (_heli distance2D _pos) - ([0, MEDEVAC_ARMED_BONUS] select ([_heli] call _fnc_isArmed));
+		// Transports waiting in the pool (MCC_transportPool, set by GAIA_fnc_autoAir) go before other aircraft
+		private _score = (_heli distance2D _pos)
+			- ([0, MEDEVAC_ARMED_BONUS] select ([_heli] call _fnc_isArmed))
+			- ([0, MEDEVAC_POOL_BONUS] select (_heli getVariable ["MCC_transportPool", false]));
 		_candidates pushBack [_score, _heli];
 	};
 } forEach (vehicles select {_x isKindOf "Helicopter"});

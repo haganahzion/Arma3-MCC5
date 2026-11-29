@@ -251,3 +251,5 @@
 #define GAIA_AIR_HOLD_VAR			"GAIA_airHolding"
 // Seconds between two checks of aircraft on a fight for friendlies coming close (GAIA_fnc_airSafetyTick)
 #define GAIA_AIR_SAFETY_INTERVAL	5
+// Helicopters with at least this many passenger seats are transports: never auto-adopted, kept for medevac/air evac
+#define GAIA_AUTO_AIR_TRANSPORT_SEATS	4

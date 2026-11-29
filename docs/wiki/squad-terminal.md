@@ -62,7 +62,11 @@ Settings are under **MCC Insertion**: parachute class, jump height, safe descent
 
 ## Aircraft and GAIA
 
-AI-crewed aircraft with no orders of their own, flying or parked, join GAIA automatically after about 20 seconds (**Aircraft Join GAIA**, on by default), so they fly air support for their side. Aircraft flown by players, aircraft with waypoints or a task (give a parked aircraft a waypoint, or the opt-out below, to keep it waiting), transports carrying other troops, UAVs, and MCC's own CAS, evac, medevac and insertion flights are left alone. Mission makers can keep any group out with `_group setVariable ["MCC_noAutoGAIA", true, true];`.
+AI-crewed combat aircraft (attack helicopters and planes) with no orders of their own, placed in Eden or Zeus, flying or parked, join GAIA automatically after about 20 seconds (**Aircraft Join GAIA**, on by default), so they fly CAS for their side.
+
+Transport helicopters (4 or more passenger seats, e.g. a Blackhawk or CH-53) never join GAIA: they stay where they were placed, on the ground or hovering, and wait in the pool for medevac and air evac calls, which use them first.
+
+Also left alone: aircraft flown by players, aircraft with waypoints or a task (give a parked aircraft a waypoint, or the opt-out below, to keep it waiting), transports carrying other troops, UAVs, and MCC's own CAS, evac, medevac and insertion flights are left alone. Mission makers can keep any group out with `_group setVariable ["MCC_noAutoGAIA", true, true];`.
 
 ## Nothing is spawned by default
 
