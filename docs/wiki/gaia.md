@@ -82,7 +82,7 @@ Use it to let friendly AI squads play a Mission Wizard mission next to you.
 
 Once a group has been at its task for a minute and isn't fighting, it makes sure the task gets finished: every enemy still inside the objective area (unconscious and surrendered ones don't count) is shown to the group and it searches and destroys them; with the area empty it moves into the objective and holds it until the task completes, then moves on to the next task.
 
-Squads following tasks don't hang around: when nobody is in contact they drop out of combat mode and keep moving, and a river between them and the task is crossed over the nearest bridge (or swum when it is a short stretch with no bridge). A cleared attack task (clear or capture an area) that the squad has held for 5 minutes is marked done.
+Squads following tasks don't hang around: when nobody is in contact they drop out of combat mode and keep moving, and a river between them and the task is crossed over the nearest bridge (or swum when it is a short stretch with no bridge). A cleared attack task (clear or capture an area, or seek and destroy) that the squad has held for 5 minutes is marked done, and it stays done.
 
 ## Vehicles
 
@@ -124,7 +124,7 @@ In a big battle GAIA handles the most dangerous fights first. Each enemy contact
 
 ## Air support
 
-GAIA's own armed helicopters and planes (any aircraft in a GAIA group, for example ones placed in Zeus and given to GAIA) fly support for their side. Each one takes the highest priority fight in range (**Helicopter Range**, 4000 m; planes 2.5 times as far), attacks it, and gets told about every enemy its side has spotted there, so a squad's contact report turns into a gun run. A fight gets one aircraft, two when it is armor or friendlies are badly outnumbered. Helicopters stay away from AA. Aircraft with guided missiles prefer armor; gun and rocket aircraft prefer infantry and soft vehicles. Helicopters drop to about 60 m on an attack run so they can see their targets. Aircraft with a player aboard are left alone. Turn it off with **Air Support** in CBA settings.
+GAIA's own armed helicopters and planes (any aircraft in a GAIA group, for example ones placed in Zeus and given to GAIA) fly support for their side. Each one takes the highest priority fight in range (**Helicopter Range**, 4000 m; planes 2.5 times as far), attacks it, and gets told about every enemy its side has spotted there, so a squad's contact report turns into a gun run. A fight gets one aircraft, two when it is armor or friendlies are badly outnumbered. Helicopters stay away from AA. Aircraft with guided missiles prefer armor; gun and rocket aircraft prefer infantry and soft vehicles. On an attack they circle the fight instead of hovering over it or diving onto it: helicopters about 450 m out at about 90 m, planes about 1.2 km out at about 400 m. Every extra aircraft on the same fight gets a wider and higher circle, so two aircraft never share an orbit and don't fly into each other. They also stay above the highest ground around the fight (helicopters at least 60 m over it, planes 250 m), so hills and ridges don't catch them. Normal GAIA air attack orders fly the same way. Aircraft with a player aboard are left alone. Turn it off with **Air Support** in CBA settings.
 
 With **Return To Base** on (default), an aircraft that runs out of ammo, gets low on fuel or is badly damaged flies back to where GAIA first saw it. Helicopters land, planes fly over; then it is rearmed, refuelled and repaired and goes back to supporting its side.
 

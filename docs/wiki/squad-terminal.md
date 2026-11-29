@@ -21,7 +21,7 @@ Buttons:
 
 ## Medevac
 
-A helicopter your side already has in the mission (placed in Eden or Zeus, e.g. a Blackhawk) flies in, lands as close to the wounded as it can (a bush or a single tree doesn't stop it; with no landing zone within 300 m you get "Medevac not possible, no landing zone"), and two medics get out. They look for wounded friendlies within 150 m: unconscious ones are carried to the helicopter, wounded ones walk to it. Up to two wounded per trip. Treatment starts in flight, and the patients are dropped off healed and rearmed at the destination. The helicopter then flies back to where it started and is left there. With no free helicopter you get "No helicopter available for medevac": MCC doesn't create one unless **Spawn Helicopters When None** is on. If the helicopter has no crew, a pilot, copilot, gunners and two medics are put in it for the trip.
+A helicopter your side already has in the mission (placed in Eden or Zeus, e.g. a Blackhawk) flies in, lands as close to the wounded as it can (a bush or a single tree doesn't stop it; with no landing zone within 300 m you get "Medevac not possible, no landing zone"), and two medics get out. They look for wounded friendlies within 150 m: unconscious ones are carried to the helicopter, wounded ones walk to it. Up to two wounded per trip. Treatment starts in flight, and the patients are dropped off healed and rearmed at the destination. A healed player's screen is cleared too (blur, blood, dirt and debris). The helicopter then flies back to where it started and is left there. With no free helicopter you get "No helicopter available for medevac": MCC doesn't create one unless **Spawn Helicopters When None** is on. If the helicopter has no crew, a pilot, copilot, gunners and two medics are put in it for the trip.
 
 Who can call one:
 
@@ -37,7 +37,7 @@ From the Squad Terminal only. One of your side's helicopters already in the miss
 
 ## Resupply truck
 
-From the Squad Terminal (**Resupply**, then click the spot or **Here**), or called by GAIA squad leaders whose men are low on ammo. A supply truck your side has parked at its nearest base (ammo trucks first) drives from there (no base or no truck, no resupply; **Spawn Trucks When None** turns spawning back on) to the spot and stays 5 minutes: every friendly soldier within 30 m gets his magazines refilled and is healed, and vehicles within 40 m are rearmed, refuelled and repaired. Then it drives back to where it was parked. Settings are under **MCC Resupply**.
+From the Squad Terminal (**Resupply**, then click the spot or **Here**), or called by GAIA squad leaders whose men are low on ammo. A supply truck your side has parked at its nearest base (ammo trucks first) drives from there (no base or no truck, no resupply; **Spawn Trucks When None** turns spawning back on) to the spot and stays 5 minutes: every friendly soldier within 30 m gets his magazines refilled and is healed, and vehicles within 40 m are rearmed, refuelled and repaired. Then it drives back to where it was parked. Ammo, fuel, repair and medical trucks are all used, and so is a truck you put under GAIA: it leaves GAIA for the trip and goes back to it after. Settings are under **MCC Resupply**.
 
 ## Where medevac and air evac fly to
 
@@ -47,7 +47,11 @@ From the Squad Terminal (**Resupply**, then click the spot or **Here**), or call
 
 ## Base modules
 
-There is one per side: **MCC 5 BLUFOR Base**, **MCC 5 OPFOR Base** and **MCC 5 Independent Base** (Eden, Modules, MCC). Place one where that side's base is and set its **Radius** (or drag the circle around it). Its area shows as a circle around the module in Eden. That side's medevac and air evac fly there, its supply trucks start from there, and the Squad Terminal shows it. Each side can have several bases; the nearest one is used. The older single "MCC 5 Friendly Base" module still works in missions that already use it.
+There is one per side: **MCC 5 BLUFOR Base**, **MCC 5 OPFOR Base** and **MCC 5 Independent Base** (Eden, Modules, MCC). Place one where that side's base is and set its **Radius** (or drag the circle around it). Its area shows as a circle around the module in Eden, and the circle follows the Radius you type in. That side's medevac and air evac fly there, its supply trucks start from there, and the Squad Terminal shows it. Each side can have several bases; the nearest one is used. The older single "MCC 5 Friendly Base" module still works in missions that already use it.
+
+## Base service
+
+A friendly helicopter, plane, truck or tank that lands or parks inside a base and stands still for 10 seconds is refueled, rearmed and repaired, once per stop. Players aboard get a message. Fly or drive off and come back to be serviced again. Turn it off with **Base Service** under **MCC Resupply**.
 
 ## Reinforcements and insertion
 

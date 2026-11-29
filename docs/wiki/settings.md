@@ -226,6 +226,17 @@ Long class list defaults are not repeated here. Hover over the setting in Eden o
 | Return To Base | GAIA aircraft out of ammo, low on fuel or badly damaged fly back to where they started (helicopters land), get rearmed, refuelled and repaired there, then fly support again | On | `MCC_GAIA_AIR_REARM` |
 | Pilot Callouts | Pilots and gunners of armed aircraft see where friendly squads have spotted enemies: red markers are urgent (armor, AA, troops in a hard fight), yellow ones less urgent. Also in Zeus remote control | On | `MCC_airCallouts` |
 
+### MCC Resupply
+
+| Setting | What it does | Default | CBA variable |
+|---|---|---|---|
+| Resupply Trucks | Squads can call a supply truck from the nearest friendly base. It brings ammo, fuel, repairs and first aid | On | `MCC_resupply_enabled` |
+| Base Service | Helicopters, planes and vehicles that land or park at a friendly base and stand still for a few seconds get refueled, rearmed and repaired | On | `MCC_resupply_baseService` |
+| Stay Time (s) | How long the supply truck stays with the squad before it drives back. Range 60 to 1200. | 300 | `MCC_resupply_stayTime` |
+| Trucks Per Side | Most supply trucks a side can have out at the same time. Range 1 to 6. | 2 | `MCC_resupply_maxActive` |
+| Cooldown (s) | Seconds before the same player or AI group can call another supply truck. Range 0 to 3600. | 600 | `MCC_resupply_cooldown` |
+| GAIA Leaders Call Trucks | AI leaders of GAIA groups call a supply truck when the group runs low on ammo or fuel and no enemy is close | On | `MCC_resupply_gaiaAuto` |
+
 ### MCC General
 
 | Setting | What it does | Default | CBA variable |

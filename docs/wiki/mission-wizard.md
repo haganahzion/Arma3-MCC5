@@ -75,7 +75,7 @@ Objective types:
 | Destroy Radar/Radio | Destroy a radar or a radio tower | It is destroyed | - |
 | Acquire Intel | Pick up an intel item (files, photos, laptop, phone or suitcase) from a small table | The item is picked up | The item is destroyed |
 | Download Intel | Hack a data terminal and download the data | The download is done | The terminal is destroyed |
-| Capture Area | Clear an enemy camp, or a building in CQB | No enemy left within 100 m (50 m in CQB), checked after 30 s | - |
+| Capture Area | Clear an enemy camp, or a building in CQB | Your side holds the area: more of your men in it than enemies who can still fight. Unconscious and captive enemies don't count, and once 2 or fewer enemies are left they can't hold it while your side is in it | - |
 | Disarm IED | Find and disarm a large IED device (60 s disarm time) | Disarmed and not set off | The device is destroyed |
 
 In open terrain, most objectives come with a camp or outpost composition. In CQB the objective goes in or next to a building.
