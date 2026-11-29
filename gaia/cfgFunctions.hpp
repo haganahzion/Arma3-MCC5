@@ -41,6 +41,7 @@ class GAIA
         class groupMaintenance {};
         class airVehicleCmd {};
         class autoAir {};
+        class isTransportHeli {};
         class autoAirSig {};
         class autoAirWatch {};
         class groupReveal {};

@@ -84,16 +84,9 @@ private _fnc_zoneFor = {
 private _debug = missionNamespace getVariable ["MCC_GAIA_debug", false];
 private _added = 0;
 
-// Transport helicopters (GAIA_AUTO_AIR_TRANSPORT_SEATS or more passenger seats) are not GAIA's: they stay where they
-// were placed and wait in the pool for medevac and air evac calls. Flagged MCC_transportPool for those systems.
-private _fnc_isTransport = {
-	params ["_veh"];
-	private _flag = _veh getVariable "MCC_transportPool";
-	if (!isNil "_flag") exitWith {_flag};
-	private _transport = (_veh isKindOf "Helicopter") && {(count (fullCrew [_veh, "cargo", true])) >= GAIA_AUTO_AIR_TRANSPORT_SEATS};
-	_veh setVariable ["MCC_transportPool", _transport, true];
-	_transport
-};
+// Transport helicopters are not adopted: they stay where they were placed and wait in the pool for medevac and air
+// evac calls (GAIA_fnc_isTransportHeli)
+private _fnc_isTransport = {[_this select 0] call GAIA_fnc_isTransportHeli};
 
 {
 	private _grp = _x;

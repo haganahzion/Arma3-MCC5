@@ -27,6 +27,8 @@ alive leader _grp
 && {_veh isKindOf "Air"}
 && {alive _veh}
 && {!(_veh getVariable ["MCC_medevacCrew", false])}
+// Transport helicopters wait for medevac, air evac and transport calls; they never fly CAS
+&& {!([_veh] call GAIA_fnc_isTransportHeli)}
 && {canFire _veh}
 && {[_veh] call GAIA_fnc_airHasAmmo}
 && {fuel _veh > GAIA_AIR_MIN_FUEL}

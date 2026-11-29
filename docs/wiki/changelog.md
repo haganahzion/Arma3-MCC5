@@ -3,6 +3,10 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.2
+
+- Transport helicopters stay where they were placed until a medevac, air evac or transport call, even under GAIA
+
 ## v5.2.1
 
 - Fixed GAIA squads not going to their tasks

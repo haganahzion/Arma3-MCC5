@@ -253,3 +253,5 @@
 #define GAIA_AIR_SAFETY_INTERVAL	5
 // Helicopters with at least this many passenger seats are transports: never auto-adopted, kept for medevac/air evac
 #define GAIA_AUTO_AIR_TRANSPORT_SEATS	4
+// A transport helicopter further than this (m) from where it was placed flies back there when it has no job
+#define GAIA_TRANSPORT_HOME_RADIUS	150

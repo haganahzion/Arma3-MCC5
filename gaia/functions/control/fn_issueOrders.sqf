@@ -118,9 +118,35 @@ private _sideGroups		= [_side] call GAIA_fnc_getGroups;
 //So are task-following groups still on their way to the task (GAIA_taskMarch, set by MCC_fnc_gaiaTaskTick):
 //they get no attack, clear, transport or timeout orders until they are there.
 //Aircraft flying air support or heading back to rearm (GAIA_fnc_airSupport) are left alone too; that function re-checks them every cycle.
+//So are transport helicopters (GAIA_fnc_isTransportHeli) unless they are moving troops: they wait where they were
+//placed for medevac, air evac and transport calls instead of being sent on attacks or patrols.
 private _lambsGroups	= _allSideGroups select {
 	([_x] call GAIA_fnc_hasLambsWaypoint) || {_x getVariable ["GAIA_taskMarch", false]} || {_x getVariable ["GAIA_taskHunt", false]} || {(_x getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]}
+	|| {((_x getVariable ["GAIA_Order", ""]) != "DoTransport") && {[vehicle leader _x] call GAIA_fnc_isTransportHeli}}
 };
+
+//A transport helicopter GAIA had already sent somewhere else (attack, patrol) drops that order and flies back to
+//where it was placed (GAIA_airHome), landing there, to wait for its next call
+{
+	private _grp = _x;
+	private _veh = vehicle leader _grp;
+	private _order = _grp getVariable ["GAIA_Order", ""];
+	if (
+		_order != ""
+		&& {!(_order in ["DoTransport", GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER])}
+		&& {((units _grp) findIf {isPlayer _x}) < 0}
+		&& {[_veh] call GAIA_fnc_isTransportHeli}
+	) then {
+		[_grp] call GAIA_fnc_removeWaypoints;
+		_grp setVariable ["GAIA_Order", "", false];
+		private _home = (_grp getVariable ["GAIA_airHome", []]) param [0, []];
+		if (_home isNotEqualTo [] && {(_veh distance2D _home) > GAIA_TRANSPORT_HOME_RADIUS}) then {
+			private _wp = _grp addWaypoint [_home, 0];
+			_wp setWaypointType "MOVE";
+			_wp setWaypointStatements ["true", "if (local this) then {(vehicle this) land 'LAND'}"];
+		};
+	};
+} forEach _sideGroups;
 
 //Groups given to a CA in this call (see _GroupHasOrdersThisRound)
 private _pickedThisCall = [];
