@@ -3,6 +3,15 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.3
+
+- GAIA CAS helicopters and jets circle the fight in their own orbit and height, above the highest ground around it, so they stop crashing into the ground and into each other
+- Bases refuel, rearm and repair any friendly helicopter, plane or vehicle that lands or parks there (setting: Base Service)
+- Medical trucks and trucks under GAIA parked at a base are used for resupply
+- Clear Area and seek and destroy tasks can be completed: unconscious, captive or a few hiding enemies no longer hold the area
+- Base modules: changing the Radius resizes the circle around the module in Eden
+- Medevac heal also clears your screen (blur, blood, dirt and debris)
+
 ## v5.2.2
 
 - Transport helicopters stay where they were placed until a medevac, air evac or transport call, even under GAIA

@@ -1,4 +1,4 @@
-Changelog (next):
+Changelog v5.2.3:
 	- Clear Area and seek and destroy tasks complete: unconscious and captive enemies no longer hold the area, and 2 or fewer enemies hiding there can't keep it while your side stands in it
 	- Bases refuel, rearm and repair any friendly helicopter, plane or vehicle that lands or parks there (setting: Base Service)
 	- Medical trucks parked at a base are used as supply trucks, and so are trucks put under GAIA
