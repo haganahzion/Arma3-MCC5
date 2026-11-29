@@ -1,3 +1,7 @@
+Changelog (next):
+	- Base modules: changing the Radius resizes the circle around the module in Eden
+	- Medevac heal also clears your screen (blur, blood, dirt and debris)
+
 Changelog v5.2.2:
 	- Transport helicopters stay where they were placed until a medevac, air evac or transport call, even under GAIA
 

@@ -1,6 +1,7 @@
 /*
 	MCC_fnc_medevacHealLocal
 	Runs where the patient is local: fully heals and wakes up the unit (ACE3 medical, MCC medic system, vanilla).
+	When the patient is the player, his screen is cleared too: blur, blood, dirt and debris left from his wounds.
 	Only accepts calls from the server or from this machine.
 	Params:
 		0: OBJECT - patient
@@ -36,4 +37,30 @@ if (_unit getVariable ["ROS_incapacitated", false]) then {
 	_unit setVariable ["ROS_incapacitated", false, true];
 	if (MEDEVAC_ROS_LOADED) then {[_unit] call ROS_fnc_ResetPostRev};
 	_unit setCaptive false;
+};
+
+// The player's screen: blur, blood splatter and the dirt and debris from nearby blasts can stay after the heal.
+// Switch every post process effect off and empty the overlay layers; ACE turns its own effects back on from the
+// healed state.
+if (_unit isEqualTo player && {hasInterface}) then {
+	for "_i" from 0 to MEDEVAC_PP_LAST_HANDLE do {
+		_i ppEffectEnable false;
+		_i ppEffectCommit 0;
+	};
+	{
+		private _layer = toLowerANSI _x;
+		if ((MEDEVAC_SCREEN_LAYER_WORDS findIf {_x in _layer}) > -1) then {
+			(_x call BIS_fnc_rscLayer) cutText ["", "PLAIN", 0];
+		};
+	} forEach allCutLayers;
+	{
+		private _display = uiNamespace getVariable [_x, displayNull];
+		if (!isNull _display) then {
+			{_x ctrlSetFade 1; _x ctrlCommit 0} forEach allControls _display;
+		};
+	} forEach ["RscHealthTextures", "RscDirtEffect"];
+	if (!isNil "ace_medical_feedback_fnc_handleEffects") then {
+		[false, 0] call ace_medical_feedback_fnc_effectUnconscious;
+		[true] call ace_medical_feedback_fnc_handleEffects;
+	};
 };

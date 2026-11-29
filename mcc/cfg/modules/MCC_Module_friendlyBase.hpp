@@ -1,3 +1,8 @@
+// Radius attribute: saved on the module like any module attribute, and in Eden it also resizes the circle drawn
+// around the module. 150 is the default (MEDEVAC_BASE_DEFAULT_RADIUS): a mission that kept 150 but drew a bigger circle
+// keeps its circle when it is opened, until the Radius is changed in this Eden session.
+#define MCC_BASE_RADIUS_EXPR "_this setVariable ['%s',_value,true]; if (is3DEN && {_value isEqualType 0} && {_value > 0} && {_value != 150 || {!isNil {_this getVariable 'MCC_baseRadiusShown'}}}) then {_this set3DENAttribute ['size2',[_value,_value]]; _this set3DENAttribute ['size3',[_value,_value,-1]]; _this setVariable ['MCC_baseRadiusShown',_value]};"
+
 // Kept for missions made before the per-side base modules; hidden from the editor list
 class MCC_Module_friendlyBase : Module_F
 {
@@ -42,7 +47,8 @@ class MCC_Module_friendlyBase : Module_F
 		class baseRadius : Edit
 		{
 			displayName = "Radius (m)";
-			description = "Landing zones are searched inside this radius. Left on 150, the area drawn around the module is used.";
+			description = "Landing zones are searched inside this radius. The circle around the module follows it.";
+			expression = MCC_BASE_RADIUS_EXPR;
 			typeName = "NUMBER";
 			defaultValue = "150";
 			property = "MCC_ModuleFriendlyBase_radius";
@@ -75,7 +81,8 @@ class MCC_Module_baseBLUFOR : MCC_Module_friendlyBase
 		class baseRadius : Edit
 		{
 			displayName = "Radius (m)";
-			description = "Landing zones and the supply truck spawn are searched inside this radius. Left on 150, the area drawn around the module is used.";
+			description = "Landing zones and the supply truck spawn are searched inside this radius. The circle around the module follows it.";
+			expression = MCC_BASE_RADIUS_EXPR;
 			typeName = "NUMBER";
 			defaultValue = "150";
 			property = "MCC_ModuleBaseBLUFOR_radius";

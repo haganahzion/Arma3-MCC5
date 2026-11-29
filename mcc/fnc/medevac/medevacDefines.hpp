@@ -14,6 +14,11 @@
 #define MEDEVAC_SET_HELI			"MCC_medevac_heli"
 #define MEDEVAC_SET_AIREVAC_HELI	"MCC_airEvac_heli"
 
+// Highest post process handle switched off when a healed player's screen is cleared
+#define MEDEVAC_PP_LAST_HANDLE		5000
+// Screen layers cleared then (blood, dirt and debris overlays), matched by name
+#define MEDEVAC_SCREEN_LAYER_WORDS	["health", "blood", "dirt", "debris", "wound"]
+
 // Defaults when a setting is missing
 #define MEDEVAC_DEF_MAX_WOUNDED		2
 #define MEDEVAC_DEF_RADIUS			150
