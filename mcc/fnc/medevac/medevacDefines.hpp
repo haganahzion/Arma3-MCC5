@@ -305,3 +305,7 @@
 #define MEDEVAC_VAR_DOWN_SINCE		"MCC_medevacDownSince"
 // A pool transport helicopter counts this many meters closer than other aircraft when picking one
 #define MEDEVAC_POOL_BONUS			1000
+// A base helipad is free when no aircraft or vehicle is within this many meters of it
+#define MEDEVAC_PAD_FREE_RADIUS		8
+// A reserved pad is given up when its helicopter is further away than this (it left again)
+#define MEDEVAC_PAD_HOLD_DIST		3000

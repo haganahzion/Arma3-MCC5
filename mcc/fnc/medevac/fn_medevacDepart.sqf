@@ -38,7 +38,9 @@ if (MEDEVAC_HELI_OK(_heli)) then {
 			if (_bases isNotEqualTo []) then {
 				_bases sort true;
 				(_bases select 0 select 1) params ["_basePos", "_baseRadius"];
-				private _lz = [_basePos, _baseRadius max MEDEVAC_LZ_STEP, [_heli] call MCC_fnc_medevacClearance] call MCC_fnc_medevacFindLZ;
+				// A free helipad in the base first, else a clear spot in it
+				private _lz = [_basePos, _baseRadius, _heli] call MCC_fnc_medevacBasePad;
+				if (_lz isEqualTo []) then {_lz = [_basePos, _baseRadius max MEDEVAC_LZ_STEP, [_heli] call MCC_fnc_medevacClearance] call MCC_fnc_medevacFindLZ};
 				_target = if (_lz isEqualTo []) then {[_basePos select 0, _basePos select 1, 0]} else {_lz};
 				_land = true;
 			};

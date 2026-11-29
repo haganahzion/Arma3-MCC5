@@ -55,7 +55,7 @@ try {
 
 	private _lz = [_pos, MEDEVAC_LZ_MAX_SEARCH, _clear] call MCC_fnc_medevacFindLZ;
 	if (_lz isEqualTo []) then {throw AIREVAC_MSG_NO_LZ};
-	([_lz, _side, _clear] call MCC_fnc_medevacDestination) params ["_destPos", "_destHasPad"];
+	([_lz, _side, _clear, _existing] call MCC_fnc_medevacDestination) params ["_destPos", "_destHasPad"];
 
 	private _heli = if (isNull _existing) then {
 		private _spawn = [_lz, _destPos, _side] call MCC_fnc_medevacSpawnPos;

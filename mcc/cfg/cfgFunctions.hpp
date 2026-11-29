@@ -371,6 +371,7 @@ class medevac
 	class medevacRearmLocal {description = "Local: give back the pickup loadout with full magazines.";};
 	class medevacStatus {description = "Server: medevac / air evac step for MCC_fnc_supportStatusSet.";};
 	class medevacStoreLoadouts {description = "Server: remember the loadouts of everyone aboard at pickup.";};
+	class medevacBasePad {description = "A free helipad inside a base, the first landing spot at a base.";};
 	class medevacCrewHeli {description = "Server: fill empty crew seats (pilot, copilot, gunners, medics) and set the crew up.";};
 	class medevacFindHeli {description = "Server: pick a free helicopter of the side already in the mission.";};
 	class medevacPrepareHeli {description = "Server: put a crewed helicopter on the job (locks, enemy get-in, damage watcher).";};

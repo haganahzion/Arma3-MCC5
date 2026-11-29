@@ -1,7 +1,7 @@
 /*
 	MCC_fnc_medevacDestination
 	Server: where a medevac or air evac takes its passengers. In order:
-	1. the nearest friendly base of the side (MCC 5 BLUFOR / OPFOR / Independent Base modules or MCC_fnc_medevacAddBase),
+	1. the nearest friendly base of the side (MCC 5 BLUFOR / OPFOR / Independent Base modules or MCC_fnc_medevacAddBase): a free helipad in it first,
 	2. the nearest helipad with no enemy within 800 m and at least 1 km from the pickup,
 	3. a safe spot about 2.5 km from the pickup, away from the enemies and toward friendly forces.
 	Call from scheduled code.
@@ -9,19 +9,22 @@
 		0: ARRAY - pickup position
 		1: SIDE  - side
 		2: NUMBER - (optional) clear radius the helicopter needs (MCC_fnc_medevacClearance)
+		3: OBJECT - (optional) the helicopter, so a base helipad is kept for it
 	Returns: ARRAY - [landing position, BOOL a helipad is already there]
 	Example: ([_lz, west] call MCC_fnc_medevacDestination) params ["_destPos", "_hasPad"];
 */
 #include "medevacDefines.hpp"
 
-params [["_pickup", [], [[]]], ["_side", sideUnknown, [west]], ["_clear", MEDEVAC_LZ_CLEAR, [0]]];
+params [["_pickup", [], [[]]], ["_side", sideUnknown, [west]], ["_clear", MEDEVAC_LZ_CLEAR, [0]], ["_heli", objNull, [objNull]]];
 
-//1. Friendly bases
+//1. Friendly bases: a free helipad inside the base first, else a clear spot in it
 private _bases = (missionNamespace getVariable [MEDEVAC_BASES_VAR, []]) select {(_x select 2) == _side};
 if (_bases isNotEqualTo []) exitWith {
 	private _sorted = _bases apply {[(_x select 0) distance2D _pickup, _x]};
 	_sorted sort true;
 	(_sorted select 0 select 1) params ["_basePos", "_baseRadius"];
+	private _pad = [_basePos, _baseRadius, _heli] call MCC_fnc_medevacBasePad;
+	if (_pad isNotEqualTo []) exitWith {[_pad, true]};
 	private _lz = [_basePos, _baseRadius max MEDEVAC_LZ_STEP, _clear] call MCC_fnc_medevacFindLZ;
 	if (_lz isEqualTo []) then {[[_basePos select 0, _basePos select 1, 0], false]} else {[_lz, false]}
 };
