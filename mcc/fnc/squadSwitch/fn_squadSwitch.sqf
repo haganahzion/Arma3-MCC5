@@ -33,6 +33,11 @@ private _fnc_canTake = {
 	&& {lifeState _this != "INCAPACITATED"}
 	&& {!(_this getVariable ["ACE_isUnconscious", false])}
 	&& {isNull (_this getVariable ["bis_fnc_moduleRemoteControl_owner", objNull])}
+	// ROS AI Revive: downed men, and medics in the middle of a drag or revive
+	&& {!(_this getVariable ["ROS_incapacitated", false])}
+	&& {!(_this getVariable ["ROS_reviving", false])}
+	&& {!(_this getVariable ["dragging", false])}
+	&& {!(_this getVariable ["dragged", false])}
 };
 
 // Nearest first. With the leader option on, anyone who doesn't lead a group goes ahead of the leaders.

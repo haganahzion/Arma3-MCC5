@@ -31,6 +31,7 @@ private _list = [];
 		&& {isNull attachedTo _x}
 		&& {!(_x getVariable [MEDEVAC_VAR_CREW, false])}
 		&& {!(_x getVariable [MEDEVAC_VAR_ASSIGNED, false])}
+		&& {!(MEDEVAC_ROS_BUSY(_x))}
 	) then {
 		_list pushBack [((MEDEVAC_STATE_UNCONSCIOUS - _state) * 100000) + (_x distance2D _first), _x];
 	};

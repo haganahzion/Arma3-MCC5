@@ -1,3 +1,6 @@
+Changelog (next):
+	- Works with ROS AI Revive: medevac and GAIA leave men to ROS medics first, medevac clears ROS's captive state, Squad Switch avoids ROS medics mid-revive
+
 Changelog v5.1.7:
 	- Squad Terminal (single player): map of friendlies and known enemies, fire support, medevac and air evac calls
 	- Medevac: medical helicopter, medics carry the wounded aboard, treatment in flight; GAIA leaders call it too

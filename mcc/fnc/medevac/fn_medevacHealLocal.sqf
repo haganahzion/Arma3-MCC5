@@ -28,3 +28,12 @@ if (!isNil {_unit getVariable "MCC_medicBleeding"}) then {_unit setVariable ["MC
 
 if (!MEDEVAC_ACE_MEDICAL && {lifeState _unit == "INCAPACITATED"}) then {_unit setUnconscious false};
 _unit setDamage 0;
+
+// ROS AI Revive made the man captive while he was down (enemies ignore captives). Hand him back to ROS's own
+// reset so its state, markers and leader are tidied, and make sure he isn't left captive either way.
+if (_unit getVariable ["ROS_incapacitated", false]) then {
+	if (lifeState _unit == "INCAPACITATED") then {_unit setUnconscious false};
+	_unit setVariable ["ROS_incapacitated", false, true];
+	if (MEDEVAC_ROS_LOADED) then {[_unit] call ROS_fnc_ResetPostRev};
+	_unit setCaptive false;
+};

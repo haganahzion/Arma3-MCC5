@@ -202,3 +202,12 @@
 #define MEDEVAC_MSG_ASK				"Request medevac? Press Y for yes, N for no"
 #define MEDEVAC_MSG_REQUESTED		"Medevac requested."
 #define MEDEVAC_MSG_NOT_REQUESTED	"Medevac not requested."
+
+//------------------------------ ROS AI Revive compatibility ------------------------------
+// ROS AI Revive downs AI with setUnconscious + setCaptive and its own medics drag and revive them.
+#define MEDEVAC_ROS_LOADED			(!isNil "ROS_fnc_ResetPostRev")
+// A ROS medic is on the way, dragging or reviving this unit: leave it to ROS
+#define MEDEVAC_ROS_BUSY(UNIT)		(alive (UNIT getVariable ["assignedMedic", objNull]) || {UNIT getVariable ["dragged", false]} || {UNIT getVariable ["ROS_reviving", false]})
+// With ROS loaded, GAIA leaders only call a medevac for a man ROS hasn't revived after this many seconds
+#define MEDEVAC_ROS_GRACE			90
+#define MEDEVAC_VAR_DOWN_SINCE		"MCC_medevacDownSince"

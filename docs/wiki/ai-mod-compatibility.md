@@ -43,6 +43,17 @@ With HBQ active, GAIA leaves stuck vehicles and route recovery to HBQ:
 
 GAIA still picks rides, dismounts and remounts.
 
+## ROS AI Revive
+
+Works alongside MCC. ROS medics get the first go at downed men:
+
+- medevac never takes a man a ROS medic is on the way to, dragging or reviving,
+- GAIA squad leaders only call a medevac for a man ROS hasn't revived after 90 seconds,
+- a man the medevac heals is handed back to ROS's own reset, so he isn't left "captive" (ROS makes downed men captive, which enemies ignore),
+- Squad Switch never puts you into a downed man or a ROS medic in the middle of a drag or revive.
+
+Use one revive system at a time: turn the MCC medic system off when you run ROS AI Revive.
+
 ## Auto, On, Off
 
 Two CBA settings in **MCC GAIA > AI Mod Compatibility** let you override detection. They are also in MCC 5 Mission Settings.
