@@ -126,11 +126,11 @@ With **Return To Base** on (default), an aircraft that runs out of ammo, gets lo
 
 ## Pilot callouts
 
-Players flying or gunning in an armed aircraft see where their side's squads have spotted the enemy (**Pilot Callouts**, on by default):
+Players flying or gunning in an armed aircraft see where their side's squads need CAS (**Pilot Callouts**, on by default). A fight only gets a marker while a friendly squad is in contact there; when the squad stops fighting or the enemy is gone the marker goes away, and if they need CAS there again a new marker and callout come up.
 
 - a marker on each enemy position, in the world and on the map, with what it is and how far away it is (for example `ARMOR 1.4 km`); an arrow at the screen edge points to markers that are off screen,
-- **red** is urgent: armor, AA, or friendly troops in a hard fight; **yellow** is any other spotted enemy,
-- a new urgent callout is also read out in chat with its grid.
+- **red** is urgent: armor, AA or a strong enemy force; **yellow** is any other enemy a squad is fighting,
+- chat tells you when a squad needs CAS (with the grid), when a request turns urgent, and when CAS is no longer needed.
 
 It also works for a pilot you are remote controlling in Zeus. Markers update every 10 seconds and follow what the AI squads of your side can see.
 

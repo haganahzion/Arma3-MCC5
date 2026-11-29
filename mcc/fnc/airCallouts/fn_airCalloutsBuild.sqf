@@ -1,11 +1,13 @@
 /*
 	MCC_fnc_airCalloutsBuild  (server, scheduled)
-	Turns what a side's squads have spotted into callouts for its pilots.
+	Turns the fights where a side's squads need CAS into callouts for its pilots.
 	When GAIA runs this side its target data is used as it is. Otherwise the same GAIA target scan
 	runs here on its own (what the side's AI groups can see), without any GAIA orders.
-	Fights are ranked with GAIA_fnc_prioritizeCAs and marked:
-		red    - armor or AA, or friendlies in contact with a strong enemy (MCC_CALLOUT_RED_POINTS)
-		yellow - every other spotted enemy group
+	Only fights where a friendly squad is in contact count (a leader in combat within
+	MCC_CALLOUT_CONTACT_RANGE); once the squad stops fighting there or the enemy is gone, the callout
+	is dropped. Fights are ranked with GAIA_fnc_prioritizeCAs and marked:
+		red    - armor or AA, or a strong enemy (MCC_CALLOUT_RED_POINTS)
+		yellow - any other enemy our squads are fighting
 	The list is only broadcast when it changed.
 	Params:
 		0: SIDE
@@ -42,12 +44,15 @@ if (_caList isNotEqualTo []) then {
 	{
 		private _caPos = _x;
 		(_info getOrDefault [_caPos, [0, "Infantry", 0, 0]]) params ["", "_class", "_enemy"];
-		private _contact = (_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1;
-		private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
-			(_class in MCC_CALLOUT_RED_CLASSES) || {_contact && {_enemy >= MCC_CALLOUT_RED_POINTS}}
-		);
-		_callouts pushBack [[round (_caPos select 0), round (_caPos select 1), 0], _urgency, _class, round _enemy];
-	} forEach (_sorted select [0, MCC_CALLOUT_MAX]);
+		// No friendly squad fighting there: nobody needs CAS on it
+		if ((_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1) then {
+			private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
+				(_class in MCC_CALLOUT_RED_CLASSES) || {_enemy >= MCC_CALLOUT_RED_POINTS}
+			);
+			_callouts pushBack [[round (_caPos select 0), round (_caPos select 1), 0], _urgency, _class, round _enemy];
+		};
+	} forEach _sorted;
+	_callouts resize ((count _callouts) min MCC_CALLOUT_MAX);
 };
 
 private _var = MCC_CALLOUT_VAR + _suffix;

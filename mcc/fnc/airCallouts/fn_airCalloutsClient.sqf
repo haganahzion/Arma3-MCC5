@@ -53,9 +53,10 @@ addMissionEventHandler ["Map", {
 	}];
 }];
 
-// Chat: read out each new urgent callout once while you fly
+// Chat while you fly: a new CAS request, a request that turned urgent, and CAS no longer needed.
+// The same fight can move a little between updates, so anything within MCC_CALLOUT_SAME_SPOT counts as the same one.
 [] spawn {
-	private _told = [];
+	private _before = [];
 	while {true} do {
 		sleep (MCC_CALLOUT_INTERVAL / 2);
 		// Squad leaders tell the server what their group sees: the server can't read what
@@ -64,14 +65,36 @@ addMissionEventHandler ["Map", {
 			[group player] call GAIA_fnc_reportTargets;
 		};
 		private _list = call MCC_fnc_airCalloutsActive;
-		private _now = (_list select {(_x select 1) == MCC_CALLOUT_URGENT}) apply {_x select 0};
+		private _labels = localNamespace getVariable "MCC_airCalloutLabels";
 		{
 			_x params ["_pos", "_urgency", "_class"];
-			if (_urgency == MCC_CALLOUT_URGENT && {!(_pos in _told)}) then {
-				private _label = (localNamespace getVariable "MCC_airCalloutLabels") getOrDefault [_class, "ENEMY"];
-				systemChat format ["Ground team: urgent, %1 at grid %2", toLower _label, mapGridPosition _pos];
+			private _i = _before findIf {((_x select 0) distance2D _pos) < MCC_CALLOUT_SAME_SPOT};
+			private _what = toLower (_labels getOrDefault [_class, "ENEMY"]);
+			private _grid = mapGridPosition _pos;
+			switch (true) do {
+				case (_i < 0): {
+					systemChat format ["Ground team: %1CAS needed, %2 at grid %3", ["", "urgent, "] select (_urgency == MCC_CALLOUT_URGENT), _what, _grid];
+				};
+				case (_urgency == MCC_CALLOUT_URGENT && {((_before select _i) select 1) != MCC_CALLOUT_URGENT}): {
+					systemChat format ["Ground team: CAS now urgent, %1 at grid %2", _what, _grid];
+				};
 			};
 		} forEach _list;
-		_told = _now;
+		// Gone from the list while you're still crew of an armed aircraft: that squad doesn't need CAS any more.
+		// Not when you got out, then the list is just empty because nothing is shown.
+		private _unit = call MCC_fnc_airCalloutsUnit;
+		private _veh = vehicle _unit;
+		private _crew = _veh != _unit
+			&& {(toLower ((assignedVehicleRole _unit) param [0, ""])) in ["driver", "turret"]}
+			&& {[_veh] call MCC_fnc_isArmedAircraft};
+		if (_crew) then {
+			{
+				private _old = _x select 0;
+				if ((_list findIf {((_x select 0) distance2D _old) < MCC_CALLOUT_SAME_SPOT}) < 0) then {
+					systemChat format ["Ground team: CAS no longer needed at grid %1", mapGridPosition _old];
+				};
+			} forEach _before;
+		};
+		_before = [[], _list] select _crew;
 	};
 };

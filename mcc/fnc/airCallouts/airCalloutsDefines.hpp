@@ -13,6 +13,8 @@
 #define MCC_CALLOUT_RED_POINTS		40
 // Friendly leaders in combat this close (m) count as being in contact
 #define MCC_CALLOUT_CONTACT_RANGE	600
+// Callouts closer than this (m) between two updates are the same fight
+#define MCC_CALLOUT_SAME_SPOT		250
 // CA classes that are always urgent
 #define MCC_CALLOUT_RED_CLASSES		["Tank","MechanizedInfantry","AA"]
 
