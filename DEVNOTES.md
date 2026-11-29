@@ -29,6 +29,11 @@ Say clearly in replies that changes are untested in game.
 - Release: bump `VERSION`, then push a commit whose message contains `[release]`. `.github/workflows/build-release.yml`
   builds, zips `@mcc_sandbox_a3` as `ARMA3-MCC5.zip`, and publishes release `ARMA3-MCC5-v<VERSION>` with
   `docs/RELEASE_NOTES.md` as the body (marked latest). Tags can't be pushed from the session; the workflow creates them.
+- Discord: after the release, `tools/discord_post.py` posts the version's `MCC_changelog.txt` block to #changelog
+  (webhook in the `DISCORD_WEBHOOK` secret). Major updates also get `[ping]` in the release commit message, which
+  pings @everyone; minor and medium updates leave it out and ping nobody. Major means a new system or feature
+  players will notice (a new module, a new terminal, an overhaul of a whole system), or a fix for something that
+  broke play for everyone. Bug fixes, tuning and small additions are not major.
   Keep `config.cpp` CfgPatches `version` and `definesMod.hpp` `MCCVersion` in step with `VERSION`.
 - Steam Workshop: item id `3840123393` (https://steamcommunity.com/sharedfiles/filedetails/?id=3840123393), CBA_A3 set
   as required item. Update: build into `Documents\MCC5-workshop\@mcc_sandbox_a3`, sign the PBO with
