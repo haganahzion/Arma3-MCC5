@@ -2,7 +2,7 @@
 	MCC_fnc_squadTerminalDraw  (players, Draw handler of the terminal map, every frame)
 	Draws only from the lists MCC_fnc_squadTerminalBuild keeps; the only per frame work is reading the
 	live position of friendly leaders and squad members.
-	Order: bases, enemies, callouts, friendly groups, own squad, then the pick cursor on top.
+	Order: bases, enemies, callouts, support calls in progress, friendly groups, own squad, then the pick cursor on top.
 	Params:
 		0: CONTROL - map
 	Returns: nothing
@@ -28,6 +28,11 @@ if (isNull _map) exitWith {};
 	_x params ["_pos", "_label"];
 	_map drawIcon [MCC_ST_ICON_CALLOUT, MCC_ST_COLOR_CALLOUT, _pos, MCC_ST_SIZE_CALLOUT, MCC_ST_SIZE_CALLOUT, 0, _label, 1, MCC_ST_MAP_TEXT, MCC_ST_FONT_MEDIUM, "right"];
 } forEach (uiNamespace getVariable [MCC_ST_UI_CALLOUTS, []]);
+
+{
+	_x params ["_pos", "_icon", "_color", "_label"];
+	_map drawIcon [_icon, _color, _pos, MCC_ST_SIZE_SUPPORT, MCC_ST_SIZE_SUPPORT, 0, _label, 1, MCC_ST_MAP_TEXT, MCC_ST_FONT_BOLD, "right"];
+} forEach (uiNamespace getVariable [MCC_ST_UI_SUPPORT, []]);
 
 {
 	_x params ["_leader", "_icon", "_label", "_color"];

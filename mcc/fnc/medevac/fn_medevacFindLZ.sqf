@@ -1,7 +1,9 @@
 /*
 	MCC_fnc_medevacFindLZ
-	Finds a flat clear landing spot, searching outward in rings from a center. Bushes and small trees are
-	ignored and one tree is allowed; buildings, walls, rocks, vehicles and other landing pads block a spot.
+	Finds a flat clear landing spot for the whole rotor disc, searching outward in rings from a center.
+	Within the clear radius there may be no buildings, walls, fences, towers, power lines, trees, rocks,
+	placed buildings, vehicles or other medevac pads, and the ground must be flat; bushes and small clutter
+	are ignored. Use MCC_fnc_medevacClearance for the helicopter's clear radius.
 	Call from scheduled code (it pauses briefly between rings).
 	Params:
 		0: ARRAY  - center position
@@ -26,9 +28,8 @@ private _fnc_isClear = {
 	if (surfaceIsWater _pos) exitWith {false};
 	if ((_pos isFlatEmpty [-1, -1, MEDEVAC_LZ_MAX_GRADIENT, _clear, 0, false, objNull]) isEqualTo []) exitWith {false};
 	if ((nearestTerrainObjects [_pos, MEDEVAC_LZ_HARD_TYPES, _clear, false, true]) isNotEqualTo []) exitWith {false};
-	if ((count (nearestTerrainObjects [_pos, ["TREE"], _clear, false, true])) > MEDEVAC_LZ_MAX_TREES) exitWith {false};
 	//Editor placed buildings and walls (terrain objects were checked above)
-	if (((nearestObjects [_pos, MEDEVAC_LZ_OBJECT_TYPES, _clear, true]) select {!(_x isKindOf "HeliH")}) isNotEqualTo []) exitWith {false};
+	if (((nearestObjects [_pos, MEDEVAC_LZ_OBJECT_TYPES, _clear, true]) select {!(_x isKindOf "HeliH") && {!(_x getVariable [MEDEVAC_VAR_CREW, false])}}) isNotEqualTo []) exitWith {false};
 	if ((_pos nearEntities [MEDEVAC_LZ_VEHICLE_TYPES, _clear]) isNotEqualTo []) exitWith {false};
 	if ((_otherPads findIf {!isNull _x && {(_x distance2D _pos) < MEDEVAC_LZ_PAD_GAP}}) >= 0) exitWith {false};
 	true

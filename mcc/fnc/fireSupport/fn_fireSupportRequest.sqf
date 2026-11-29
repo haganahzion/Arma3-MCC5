@@ -82,6 +82,7 @@ private _fnc_inRange = {
 	(_guns findIf {_pos inRangeOfArtillery [[_x], (getArtilleryAmmo [_x]) select 0]}) > -1
 };
 
+private _artyGroup = grpNull;
 private _fnc_arty = {
 	private _done = "";
 	{
@@ -108,6 +109,7 @@ private _fnc_arty = {
 				_grp setVariable [GAIA_FIRE_REQUEST_VAR, nil, false];
 			} else {
 				_done = [MCC_FS_REPLY_MORTAR, MCC_FS_REPLY_ARTY] select _isArty;
+				_artyGroup = _grp;
 			};
 		};
 		if (_done != "") exitWith {};
@@ -174,6 +176,7 @@ private _fnc_pilots = {
 private _reply = MCC_FS_REPLY_NONE;
 private _name = "";
 private _tryAir = _type in [MCC_FS_TYPE_AIR, MCC_FS_TYPE_AUTO];
+private _airGroup = grpNull;
 
 if (_type in [MCC_FS_TYPE_ARTY, MCC_FS_TYPE_AUTO]) then {
 	if (_dangerClose) then {
@@ -185,10 +188,10 @@ if (_type in [MCC_FS_TYPE_ARTY, MCC_FS_TYPE_AUTO]) then {
 };
 
 if (_tryAir) then {
-	private _air = call _fnc_air;
-	if (!isNull _air) then {
+	_airGroup = call _fnc_air;
+	if (!isNull _airGroup) then {
 		_reply = MCC_FS_REPLY_AIR;
-		_name = getText (configOf (vehicle leader _air) >> "displayName");
+		_name = getText (configOf (vehicle leader _airGroup) >> "displayName");
 		if (_name == "") then {_name = MCC_FS_AIR_NAME_DEFAULT};
 	} else {
 		if (call _fnc_pilots) then {_reply = MCC_FS_REPLY_PILOT} else {
@@ -196,6 +199,17 @@ if (_tryAir) then {
 			if (_dangerClose && {_type == MCC_FS_TYPE_AUTO}) then {_reply = MCC_FS_REPLY_DANGER};
 		};
 	};
+};
+
+// Live status for the players until the request is over (MCC_fnc_fireSupportTick ends every one of them)
+if (_reply in [MCC_FS_REPLY_ARTY, MCC_FS_REPLY_MORTAR]) then {
+	[_side, MCC_FS_KIND_ARTY, _pos, _artyGroup, time + GAIA_FIRE_REQUEST_TIME] call MCC_fnc_fireSupportTrack;
+};
+if (_reply == MCC_FS_REPLY_AIR) then {
+	[_side, MCC_FS_KIND_AIR, _pos, _airGroup, time + GAIA_AIR_FORCED_TIME] call MCC_fnc_fireSupportTrack;
+};
+if (_reply == MCC_FS_REPLY_PILOT) then {
+	[_side, MCC_FS_KIND_PILOT, _pos, grpNull, time + MCC_FS_CALLOUT_TIME] call MCC_fnc_fireSupportTrack;
 };
 
 // The wait only starts when something was sent

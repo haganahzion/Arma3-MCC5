@@ -37,3 +37,31 @@
 #define MCC_FS_SERVER_OWNERS		[0, 2]
 // Name used for an aircraft whose config has no display name
 #define MCC_FS_AIR_NAME_DEFAULT		"Air support"
+
+// Live status of accepted requests (MCC_fnc_supportStatusSet): kinds tracked by MCC_fnc_fireSupportTick
+#define MCC_FS_KIND_ARTY			"ARTY"
+#define MCC_FS_KIND_AIR				"AIR"
+#define MCC_FS_KIND_PILOT			"PILOT"
+// Status types and texts shown to players ("" ends the entry)
+#define MCC_FS_STATUS_TYPE_ARTY		"ARTY"
+#define MCC_FS_STATUS_TYPE_CAS		"CAS"
+#define MCC_FS_STATUS_FIRING		"Firing"
+#define MCC_FS_STATUS_EN_ROUTE		"En route"
+#define MCC_FS_STATUS_ON_STATION	"On station"
+#define MCC_FS_STATUS_WAITING		"Waiting for a pilot"
+// An aircraft this close (m, 2D) to the target is on station
+#define MCC_FS_ON_STATION_RANGE		1000
+// Seconds between two checks of the active requests
+#define MCC_FS_TICK_INTERVAL		5
+// Prefix of request ids
+#define MCC_FS_ID_PREFIX			"fs_"
+// localNamespace: active requests (id -> [side, kind, position, group, until, status]) and the id counter
+#define MCC_FS_ACTIVE_VAR			"MCC_fireSupportActive"
+#define MCC_FS_COUNTER_VAR			"MCC_fireSupportCounter"
+#define MCC_FS_LOOP_VAR				"MCC_fireSupportLoop"
+// An area counts as clear when no able enemy is this close (m); the same size as a GAIA fight area
+#define MCC_FS_CLEAR_RADIUS_DEFAULT	200
+// Hostile below this friendship value
+#define MCC_FS_ENEMY_FRIENDSHIP		0.6
+// Kinds of objects looked at around a target
+#define MCC_FS_CLEAR_KINDS			["CAManBase", "LandVehicle", "Air", "Ship", "StaticWeapon"]

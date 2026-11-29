@@ -10,6 +10,8 @@
 		yellow - any other enemy our squads are fighting
 	Fire support requests a player sent for this side while only players fly armed aircraft
 	(MCC_fnc_fireSupportRequest, MCC_FS_CALLOUT_VAR) come first as urgent callouts until they run out.
+	A fight or request with no able enemy left within MCC_GAIA_CA_SIZE (MCC_fnc_fireSupportAreaClear,
+	true positions, only used to remove markers) is dropped; a cleared request ends early.
 	The list is only broadcast when it changed.
 	Params:
 		0: SIDE
@@ -47,8 +49,12 @@ if (_caList isNotEqualTo []) then {
 	{
 		private _caPos = _x;
 		(_info getOrDefault [_caPos, [0, "Infantry", 0, 0]]) params ["", "_class", "_enemy"];
-		// No friendly squad fighting there: nobody needs CAS on it
-		if ((_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1) then {
+		// No friendly squad fighting there, or nobody left to fight: nobody needs CAS on it
+		if (
+			(count _callouts) < MCC_CALLOUT_MAX
+			&& {(_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1}
+			&& {!([_caPos, _side] call MCC_fnc_fireSupportAreaClear)}
+		) then {
 			private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
 				(_class in MCC_CALLOUT_RED_CLASSES) || {_enemy >= MCC_CALLOUT_RED_POINTS}
 			);
@@ -63,7 +69,9 @@ private _reqVar = MCC_FS_CALLOUT_VAR + _suffix;
 private _requests = [];
 // Unscheduled, so a request that arrives right now is not lost
 isNil {
-	_requests = (missionNamespace getVariable [_reqVar, []]) select {time < (_x select 1)};
+	_requests = (missionNamespace getVariable [_reqVar, []]) select {
+		time < (_x select 1) && {!([_x select 0, _side] call MCC_fnc_fireSupportAreaClear)}
+	};
 	missionNamespace setVariable [_reqVar, _requests];
 };
 if (_requests isNotEqualTo []) then {

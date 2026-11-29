@@ -1,8 +1,8 @@
 /*
 	MCC_fnc_medevacHeliClass
 	Server: picks the helicopter class for a medevac or an air evac.
-	Medevac: the side's setting. While the setting is on its default, a medical helicopter of the side
-	(config attendant = 1, from any loaded mod) with enough seats is used first.
+	Medevac: the side's setting (an armed transport by default), then the side's fallback classes, the first
+	one with enough cargo seats.
 	Air evac: the side's setting when it holds a valid class, else the side's helicopter with the most
 	cargo seats that fits the passengers (or the one with the most seats when none fits).
 	Params:
@@ -29,14 +29,14 @@ private _fnc_cargo = {
 	getNumber (_cfgVeh >> _class >> "transportSoldier")
 };
 
-//Side helicopters from config, built once per side: [cargo seats, class, attendant]
+//Side helicopters from config, built once per side: [cargo seats, class]
 private _cache = missionNamespace getVariable [MEDEVAC_HELI_CACHE_VAR, createHashMap];
 missionNamespace setVariable [MEDEVAC_HELI_CACHE_VAR, _cache];
 private _sideHelis = _cache getOrDefault [_sideIndex, []];
 if (_sideHelis isEqualTo []) then {
 	private _sideNum = MEDEVAC_SIDE_NUMBERS select _sideIndex;
 	private _cond = format ["getNumber (_x >> 'scope') == 2 && {getNumber (_x >> 'side') == %1} && {getNumber (_x >> 'isUav') != 1} && {getNumber (_x >> 'transportSoldier') > 0} && {(configName _x) isKindOf 'Helicopter'}", _sideNum];
-	_sideHelis = (_cond configClasses _cfgVeh) apply {[getNumber (_x >> "transportSoldier"), configName _x, getNumber (_x >> "attendant")]};
+	_sideHelis = (_cond configClasses _cfgVeh) apply {[getNumber (_x >> "transportSoldier"), configName _x]};
 	_sideHelis sort true;
 	_cache set [_sideIndex, _sideHelis];
 };
@@ -55,15 +55,9 @@ if (_type == MEDEVAC_TYPE_AIREVAC) exitWith {
 };
 
 //Medevac
-private _default = MEDEVAC_DEF_HELI select _sideIndex;
 private _candidates = [];
-if ([_setting] call _fnc_valid && {_setting != _default}) then {
-	_candidates pushBack _setting;
-} else {
-	//Smallest medical helicopter of the side that fits
-	_candidates append ((_sideHelis select {(_x select 2) == 1 && {(_x select 0) >= _seats}}) apply {_x select 1});
-	_candidates pushBack _default;
-};
+if ([_setting] call _fnc_valid) then {_candidates pushBack _setting};
+_candidates pushBack (MEDEVAC_DEF_HELI select _sideIndex);
 _candidates append (MEDEVAC_FALLBACK_HELI select _sideIndex);
 
 private _index = _candidates findIf {[_x] call _fnc_valid && {([_x] call _fnc_cargo) >= _seats}};

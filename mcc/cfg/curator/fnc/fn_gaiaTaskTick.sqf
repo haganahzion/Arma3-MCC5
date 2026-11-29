@@ -40,8 +40,14 @@ private _all = [_leader] call BIS_fnc_tasksUnit;
 	_x params ["_id", "_owner"];
 	if ((_owner isEqualType west && {_owner == side _group}) || {_owner isEqualType [] && {side _group in _owner}}) then {_all pushBackUnique _id};
 } forEach (missionNamespace getVariable ["MCC_taskRegistry", []]);
+// Tasks this group held for GAIA_TASK_HOLD_MAX without them completing are skipped (see _fnc_finish)
+private _skipped = ((_group getVariable ["GAIA_taskSkipped", []]) select {
+	_x isEqualType [] && {(time - (_x param [1, 0])) < GAIA_TASK_SKIP_TIME}
+});
+_group setVariable ["GAIA_taskSkipped", _skipped];
+_skipped = _skipped apply {_x select 0};
 private _tasks = _all select {
-	!([_x] call BIS_fnc_taskCompleted) && {(_x call _fnc_taskPos) isNotEqualTo []}
+	!([_x] call BIS_fnc_taskCompleted) && {!(_x in _skipped)} && {(_x call _fnc_taskPos) isNotEqualTo []}
 };
 // No open tasks: patrol. Keep the current zone, or take the nearest one (or make one around the group).
 if (_tasks isEqualTo []) exitWith {
@@ -119,6 +125,7 @@ if (_task != _current || {_intend isEqualTo []}) exitWith {
 	_group setVariable ["GAIA_ZONE_INTEND", [str _zone, "MOVE"], true];
 	_group setVariable ["GAIA_taskHunt", nil, true];
 	_group setVariable ["GAIA_taskArrived", nil];
+	_group setVariable ["GAIA_taskHeldSince", nil];
 	[_group] call GAIA_fnc_registerGroup;
 
 	if ([_group, _dest, GAIA_TASK_ARRIVE_RADIUS] call _fnc_arrived) then {
@@ -164,6 +171,27 @@ private _fnc_finish = {
 
 	private _target = [];
 	private _type = "MOVE";
+	// Area empty for GAIA_TASK_HOLD_MAX and the task still open: it waits on something this group can't do.
+	// Skip it so the group moves on to its next task (or GAIA's normal orders) instead of sitting there.
+	if (_enemies isEqualTo []) then {
+		// Only count the time the group really holds the objective, not the walk in
+		if (((leader _group) distance2D _dest) <= GAIA_TASK_HOLD_RADIUS * 2) then {
+			private _held = _group getVariable ["GAIA_taskHeldSince", -1];
+			if (_held < 0) then {_group setVariable ["GAIA_taskHeldSince", time]};
+		};
+	} else {
+		_group setVariable ["GAIA_taskHeldSince", nil];
+	};
+	if (_enemies isEqualTo [] && {(time - (_group getVariable ["GAIA_taskHeldSince", time])) > GAIA_TASK_HOLD_MAX}) exitWith {
+		private _skip = _group getVariable ["GAIA_taskSkipped", []];
+		_skip pushBack [_task, time];
+		_group setVariable ["GAIA_taskSkipped", _skip];
+		_group setVariable ["GAIA_taskHunt", nil, true];
+		_group setVariable ["GAIA_taskHeldSince", nil];
+		_group setVariable ["GAIA_followTask", "", true];
+		[_group] call GAIA_fnc_removeWaypoints;
+		if (_debug) then {diag_log format ["GAIA tasks: %1 held task %2 for %3 s without it completing, moving on", _group, _task, GAIA_TASK_HOLD_MAX]};
+	};
 	if (_enemies isNotEqualTo []) then {
 		[_group, _enemies select [0, GAIA_TASK_HUNT_REVEAL]] call GAIA_fnc_groupReveal;
 		private _near = [_enemies, [], {(leader _group) distance2D _x}, "ASCEND"] call BIS_fnc_sortBy;

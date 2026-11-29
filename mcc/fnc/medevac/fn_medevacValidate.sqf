@@ -96,9 +96,11 @@ private _mission = createHashMapFromArray [
 	[MV_PATIENTS, []],
 	[MV_SPAWN, _pos],
 	[MV_PICKED, false],
+	[MV_LOADED, []],
 	[MV_COOLDOWN_KEY, _key],
 	[MV_COOLDOWN_GROUP, [group _requester, grpNull] select (_key != "")]
 ];
 _active pushBack _mission;
 missionNamespace setVariable [MEDEVAC_ACTIVE_VAR, _active];
+[_mission, MEDEVAC_STEP_REQUESTED] call MCC_fnc_medevacStatus;
 _mission

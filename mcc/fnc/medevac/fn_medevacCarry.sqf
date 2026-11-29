@@ -1,22 +1,28 @@
 /*
 	MCC_fnc_medevacCarry
-	Server: a medic walks to an unconscious patient and carries them to the helicopter on the shoulder, then
-	loads them. The medic walks normally (doMove, no carrier animation, so AI movement is not blocked); only
-	the patient gets the carried pose. When the medic cannot reach the patient or the helicopter in time, or
-	stops making progress, the patient is put in the helicopter directly while the medic is alive.
+	Server: a medic walks to a patient (unconscious or badly hurt, players too) or to the body of a fallen
+	soldier and carries them to the helicopter on the shoulder. Patients are loaded into a cargo seat (they
+	leave their group after takeoff, see MCC_fnc_medevacRun). Bodies are removed at the helicopter (recovered).
+	The medic walks normally (doMove, no carrier animation, so AI movement is not blocked); only the carried
+	one gets the carried pose. When the medic cannot reach the patient or the helicopter in time, or stops
+	making progress, a living patient is put in the helicopter directly while the medic is alive.
+	Reaching a patient and loading one count as progress for the mission's 60 second rule.
 	Run with spawn.
 	Params:
-		0: OBJECT - helicopter
-		1: OBJECT - medic
-		2: OBJECT - patient
-	Returns: BOOL - patient is in the helicopter
-	Example: [_heli, _medic, _patient] spawn MCC_fnc_medevacCarry;
+		0: HASHMAP - mission
+		1: OBJECT  - medic
+		2: OBJECT  - patient or body
+	Returns: BOOL - patient is in the helicopter or the body was recovered
+	Example: [_mission, _medic, _patient] spawn MCC_fnc_medevacCarry;
 */
 #include "medevacDefines.hpp"
 
-params [["_heli", objNull, [objNull]], ["_medic", objNull, [objNull]], ["_patient", objNull, [objNull]]];
+params [["_mission", createHashMap, [createHashMap]], ["_medic", objNull, [objNull]], ["_patient", objNull, [objNull]]];
 
+private _heli = _mission getOrDefault [MV_HELI, objNull];
 if (isNull _medic || {isNull _patient} || {isNull _heli}) exitWith {false};
+
+private _isBody = !alive _patient;
 
 //Walks the medic toward a target; true when within the distance, false on timeout or when stuck
 private _fnc_walkTo = {
@@ -35,34 +41,62 @@ private _fnc_walkTo = {
 			_lastDist = _now;
 			_tCheck = time + MEDEVAC_STUCK_TIME;
 		};
-		!alive _medic || {!alive _patient} || {(_medic distance _target) <= _dist} || {_stuck} || {!MEDEVAC_HELI_OK(_heli)} || {time > _tEnd}
+		!alive _medic || {isNull _patient} || {!_isBody && {!alive _patient}} || {(_medic distance _target) <= _dist} || {_stuck} || {!MEDEVAC_HELI_OK(_heli)} || {time > _tEnd}
 	};
 	alive _medic && {(_medic distance _target) <= _dist}
 };
 
-private _fnc_drop = {
-	detach _patient;
-	if (alive _patient && {isNull objectParent _patient}) then {[_patient, MEDEVAC_ANIM_DOWN] remoteExec ["switchMove", 0]};
+private _fnc_canGo = {!isNull _patient && {alive _medic} && {MEDEVAC_HELI_OK(_heli)} && {_isBody || {alive _patient}}};
+
+//Loaded: progress, and remembered so the patient is put back if he gets out before takeoff
+private _fnc_loaded = {
+	_mission set [MV_PROGRESS, time];
+	(_mission getOrDefault [MV_LOADED, []]) pushBackUnique _patient;
+	true
 };
 
-private _fnc_canLoad = {alive _patient && {alive _medic} && {MEDEVAC_HELI_OK(_heli)}};
+private _fnc_load = {
+	if ([_patient, _heli, _medic] call MCC_fnc_medevacLoad) then {call _fnc_loaded} else {false}
+};
 
 //Walk to the patient
 private _reached = [_patient, MEDEVAC_REACH_DIST, MEDEVAC_CARRY_REACH_TIMEOUT] call _fnc_walkTo;
-if (vehicle _patient == _heli) exitWith {true};
-if !(call _fnc_canLoad) exitWith {false};
+if (!isNull _patient && {vehicle _patient == _heli}) exitWith {call _fnc_loaded};
+if !(call _fnc_canGo) exitWith {false};
 if (!isNull objectParent _patient) exitWith {false};
-//Could not reach the patient in time: put them in directly
-if (!_reached) exitWith {[_patient, _heli, objNull] call MCC_fnc_medevacLoad};
+if (!_reached) exitWith {
+	//Could not reach in time: a living patient is put in directly, a body is left
+	if (_isBody) then {false} else {call _fnc_load}
+};
+_mission set [MV_PROGRESS, time];
 
-//Pick up: the patient rides on the shoulder, the medic keeps walking normally
+//Pick up: carried on the shoulder, the medic keeps walking normally
 _patient attachTo [_medic, MEDEVAC_CARRY_OFFSET, MEDEVAC_CARRY_BONE];
-[_patient, MEDEVAC_CARRY_DIR] remoteExec ["setDir", _patient];
-[_patient, MEDEVAC_ANIM_CARRIED] remoteExec ["switchMove", 0];
+if (_isBody) then {
+	_patient setDir MEDEVAC_CARRY_DIR;
+} else {
+	[_patient, MEDEVAC_CARRY_DIR] remoteExec ["setDir", _patient];
+	[_patient, MEDEVAC_ANIM_CARRIED] remoteExec ["switchMove", 0];
+};
 
 //Carry to the helicopter
-[_heli, MEDEVAC_LOAD_DIST, MEDEVAC_CARRY_BACK_TIMEOUT] call _fnc_walkTo;
-call _fnc_drop;
+private _atHeli = [_heli, MEDEVAC_LOAD_DIST, MEDEVAC_CARRY_BACK_TIMEOUT] call _fnc_walkTo;
+detach _patient;
 
-if !(call _fnc_canLoad) exitWith {false};
-[_patient, _heli, _medic] call MCC_fnc_medevacLoad
+if (_isBody) exitWith {
+	if (_atHeli && {MEDEVAC_HELI_OK(_heli)}) then {
+		//Recovered: the body goes with the helicopter
+		deleteVehicle _patient;
+		_mission set [MV_PROGRESS, time];
+		_mission set [MV_BODIES, (_mission getOrDefault [MV_BODIES, 0]) + 1];
+		true
+	} else {
+		false
+	};
+};
+
+if (alive _patient && {isNull objectParent _patient} && {!(call _fnc_canGo)}) then {
+	[_patient, MEDEVAC_ANIM_DOWN] remoteExec ["switchMove", 0];
+};
+if !(call _fnc_canGo) exitWith {false};
+call _fnc_load

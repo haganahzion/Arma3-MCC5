@@ -8,6 +8,7 @@
 			what every friendly leader and the player know (nearTargets perceived position and type)
 			pilot callouts of the side (MCC_airCallouts_<suffix>)
 		friendly bases of the side (MCC_friendlyBases)
+		support calls of the side in progress (MCC_supportActive_<suffix>), on the map and in the panel
 	Also updates the clock and the contact count, and closes the terminal when the player can't use it.
 	Params: none
 	Returns: nothing
@@ -28,6 +29,12 @@ private _squadGroup = group _player;
 private _side = side _squadGroup;
 private _sideColor = [_side] call MCC_fnc_squadTerminalSideColor;
 private _maxAge = (missionNamespace getVariable [MCC_ST_SETTING_AGE, MCC_ST_DEFAULT_AGE]) max 1;
+// Support call icons: vanilla marker icons from config, the heal picture for medevac when it exists
+private _iconFire = getText (configFile >> "CfgMarkers" >> "mil_destroy" >> "icon");
+if (_iconFire == "") then {_iconFire = MCC_ST_ICON_CURSOR};
+private _iconPickup = getText (configFile >> "CfgMarkers" >> "mil_pickup" >> "icon");
+if (_iconPickup == "") then {_iconPickup = MCC_ST_ICON_PICKUP};
+private _iconHeal = [_iconPickup, MCC_ST_ICON_HEAL] select (fileExists MCC_ST_ICON_HEAL);
 private _suffix = if (isNil MCC_ST_FNC_SUFFIX) then {""} else {[_side] call GAIA_fnc_sideSuffix};
 
 // Friendly groups: [leader, icon, label, colour]; own squad: [leader, icon, label, members]
@@ -121,7 +128,36 @@ private _bases = [];
 	};
 } forEach (missionNamespace getVariable [MCC_ST_BASES_VAR, []]);
 
+// Support calls in progress: map [position, icon, colour, label], panel rows "TYPE  grid  status"
+private _support = [];
+private _rows = [];
+if (_suffix != "") then {
+	{
+		_x params [["_id", "", [""]], ["_type", "", [""]], ["_pos", [], [[]]], ["_status", "", [""]]];
+		if (count _pos >= 2 && {_status != ""}) then {
+			private _style = switch (_type) do {
+				case MCC_ST_SUPPORT_MEDEVAC: {[_iconHeal, MCC_ST_COLOR_MEDEVAC_CALL]};
+				case MCC_ST_SUPPORT_AIREVAC: {[_iconPickup, MCC_ST_COLOR_AIREVAC_CALL]};
+				default {[_iconFire, MCC_ST_COLOR_FIRE_CALL]};
+			};
+			_style params ["_icon", "_color"];
+			_support pushBack [_pos, _icon, _color, format [MCC_ST_TXT_CALL_LABEL, _type, _status]];
+			_rows pushBack format ["<t color='%1'>%2</t>", _color call BIS_fnc_colorRGBAtoHTML, format [MCC_ST_TXT_CALL_ROW, _type, mapGridPosition _pos, _status]];
+		};
+	} forEach (missionNamespace getVariable [MCC_ST_SUPPORT_VAR + _suffix, []]);
+};
+private _more = count _rows - MCC_ST_SUPPORT_ROWS;
+if (_more > 0) then {
+	_rows resize MCC_ST_SUPPORT_ROWS;
+	_rows pushBack format [MCC_ST_TXT_MORE_CALLS, _more];
+};
+if (_rows isEqualTo []) then {_rows = [MCC_ST_TXT_NO_CALLS]};
+(_display displayCtrl MCC_ST_IDC_CALLS) ctrlSetStructuredText parseText format [
+	"<t size='%1' font='%2' color='%3'>%4</t>", MCC_ST_TEXT_CALLS, MCC_ST_FONT_MONO, MCC_ST_HEX_DIM, _rows joinString "<br/>"
+];
+
 uiNamespace setVariable [MCC_ST_UI_FRIENDLY, _friendly];
+uiNamespace setVariable [MCC_ST_UI_SUPPORT, _support];
 uiNamespace setVariable [MCC_ST_UI_SQUAD, _squad];
 uiNamespace setVariable [MCC_ST_UI_ENEMY, _enemy];
 uiNamespace setVariable [MCC_ST_UI_CALLOUTS, _callouts];

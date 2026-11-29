@@ -8,12 +8,13 @@
 	Params:
 		0: ARRAY - pickup position
 		1: SIDE  - side
+		2: NUMBER - (optional) clear radius the helicopter needs (MCC_fnc_medevacClearance)
 	Returns: ARRAY - [landing position, BOOL a helipad is already there]
 	Example: ([_lz, west] call MCC_fnc_medevacDestination) params ["_destPos", "_hasPad"];
 */
 #include "medevacDefines.hpp"
 
-params [["_pickup", [], [[]]], ["_side", sideUnknown, [west]]];
+params [["_pickup", [], [[]]], ["_side", sideUnknown, [west]], ["_clear", MEDEVAC_LZ_CLEAR, [0]]];
 
 //1. Friendly bases
 private _bases = (missionNamespace getVariable [MEDEVAC_BASES_VAR, []]) select {(_x select 2) == _side};
@@ -21,7 +22,7 @@ if (_bases isNotEqualTo []) exitWith {
 	private _sorted = _bases apply {[(_x select 0) distance2D _pickup, _x]};
 	_sorted sort true;
 	(_sorted select 0 select 1) params ["_basePos", "_baseRadius"];
-	private _lz = [_basePos, _baseRadius max MEDEVAC_LZ_STEP] call MCC_fnc_medevacFindLZ;
+	private _lz = [_basePos, _baseRadius max MEDEVAC_LZ_STEP, _clear] call MCC_fnc_medevacFindLZ;
 	if (_lz isEqualTo []) then {[[_basePos select 0, _basePos select 1, 0], false]} else {[_lz, false]}
 };
 
@@ -68,7 +69,7 @@ private _result = [];
 {
 	private _spot = _pickup getPos [MEDEVAC_SAFE_DIST, _baseDir + _x];
 	if (!surfaceIsWater _spot && {!([_spot, _side, MEDEVAC_DEST_ENEMY_RADIUS] call MCC_fnc_medevacEnemyNear)}) then {
-		private _lz = [_spot] call MCC_fnc_medevacFindLZ;
+		private _lz = [_spot, MEDEVAC_LZ_MAX_SEARCH, _clear] call MCC_fnc_medevacFindLZ;
 		if (_lz isNotEqualTo []) exitWith {_result = [_lz, false]};
 	};
 	if (_result isNotEqualTo []) exitWith {};
@@ -76,7 +77,7 @@ private _result = [];
 
 if (_result isEqualTo []) then {
 	//Nothing safe found: land at the pickup's first open spot away from the enemy
-	private _lz = [_pickup getPos [MEDEVAC_SAFE_DIST, _baseDir]] call MCC_fnc_medevacFindLZ;
+	private _lz = [_pickup getPos [MEDEVAC_SAFE_DIST, _baseDir], MEDEVAC_LZ_MAX_SEARCH, _clear] call MCC_fnc_medevacFindLZ;
 	_result = if (_lz isEqualTo []) then {[[_pickup select 0, _pickup select 1, 0], false]} else {[_lz, false]};
 };
 

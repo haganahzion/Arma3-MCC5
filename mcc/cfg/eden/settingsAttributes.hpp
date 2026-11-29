@@ -1889,7 +1889,7 @@ class MCC5S_Cat_MCC_Medevac_Helicopters
 		class MCC5S_MCC_medevac_heliWest
 		{
 			displayName = "Medevac Heli BLUFOR";
-			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: B_Heli_Transport_01_F\nCBA setting: MCC_medevac_heliWest";
+			tooltip = "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)\nEmpty = use addon setting. Addon default: B_Heli_Transport_01_F\nCBA setting: MCC_medevac_heliWest";
 			property = "MCC5S_MCC_medevac_heliWest";
 			expression = "";
 			control = "Edit";
@@ -1899,7 +1899,7 @@ class MCC5S_Cat_MCC_Medevac_Helicopters
 		class MCC5S_MCC_medevac_heliEast
 		{
 			displayName = "Medevac Heli OPFOR";
-			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: O_Heli_Transport_04_medevac_F\nCBA setting: MCC_medevac_heliEast";
+			tooltip = "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)\nEmpty = use addon setting. Addon default: O_Heli_Light_02_dynamicLoadout_F\nCBA setting: MCC_medevac_heliEast";
 			property = "MCC5S_MCC_medevac_heliEast";
 			expression = "";
 			control = "Edit";
@@ -1909,7 +1909,7 @@ class MCC5S_Cat_MCC_Medevac_Helicopters
 		class MCC5S_MCC_medevac_heliIndep
 		{
 			displayName = "Medevac Heli Independent";
-			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: I_Heli_Transport_02_F\nCBA setting: MCC_medevac_heliIndep";
+			tooltip = "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)\nEmpty = use addon setting. Addon default: I_Heli_light_03_dynamicLoadout_F\nCBA setting: MCC_medevac_heliIndep";
 			property = "MCC5S_MCC_medevac_heliIndep";
 			expression = "";
 			control = "Edit";

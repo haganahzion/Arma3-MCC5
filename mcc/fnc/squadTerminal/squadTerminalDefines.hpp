@@ -7,6 +7,7 @@
 #define MCC_ST_IDC_STATUS			9832
 #define MCC_ST_IDC_CLOCK			9833
 #define MCC_ST_IDC_COUNT			9834
+#define MCC_ST_IDC_CALLS			9835
 #define MCC_ST_IDC_FIRE				9840
 #define MCC_ST_IDC_ARTY				9841
 #define MCC_ST_IDC_AIR				9842
@@ -37,6 +38,7 @@
 #define MCC_ST_UI_BASES				"MCC_squadTerminal_bases"
 #define MCC_ST_UI_LAST_SEND			"MCC_squadTerminal_lastSend"
 #define MCC_ST_UI_CALLOUTS			"MCC_squadTerminal_callouts"
+#define MCC_ST_UI_SUPPORT			"MCC_squadTerminal_support"
 // localNamespace key of the marker icon cache
 #define MCC_ST_ICON_CACHE			"MCC_squadTerminal_icons"
 
@@ -75,6 +77,12 @@
 #define MCC_ST_BASES_VAR			"MCC_medevac_bases"
 #define MCC_ST_GAIA_INFO_VAR		"GAIA_TargetInfo_"
 #define MCC_ST_GAIA_KNOWN_VAR		"GAIA_KNOWN_TARGETS_"
+// Support calls in progress (MCC_fnc_supportStatusSet): [[id, type, position, status, time], ...]
+#define MCC_ST_SUPPORT_VAR			"MCC_supportActive_"
+#define MCC_ST_SUPPORT_MEDEVAC		"MEDEVAC"
+#define MCC_ST_SUPPORT_AIREVAC		"AIREVAC"
+// Most calls listed in the side panel
+#define MCC_ST_SUPPORT_ROWS			5
 
 // Seconds between two rebuilds of the draw lists
 #define MCC_ST_REFRESH				1.5
@@ -112,6 +120,7 @@
 #define MCC_ST_ICON_PICKUP			"\A3\ui_f\data\map\markers\military\pickup_CA.paa"
 #define MCC_ST_ICON_CALLOUT			"\A3\ui_f\data\map\markers\military\warning_CA.paa"
 #define MCC_ST_ICON_BASE			"\A3\ui_f\data\map\markers\nato\b_hq.paa"
+#define MCC_ST_ICON_HEAL			"\A3\ui_f\data\map\vehicleicons\pictureHeal_ca.paa"
 
 // Draw sizes (pixels) and fonts
 #define MCC_ST_SIZE_GROUP			26
@@ -121,6 +130,7 @@
 #define MCC_ST_SIZE_CALLOUT			22
 #define MCC_ST_SIZE_CURSOR			30
 #define MCC_ST_SIZE_BASE			24
+#define MCC_ST_SIZE_SUPPORT			30
 #define MCC_ST_MAP_TEXT				0.04
 #define MCC_ST_FONT_MONO			"EtelkaMonospacePro"
 #define MCC_ST_FONT_MEDIUM			"PuristaMedium"
@@ -134,6 +144,9 @@
 #define MCC_ST_COLOR_OTHER			[0.4, 0, 0.5, 1]
 #define MCC_ST_COLOR_ENEMY			[0.9, 0.1, 0.05, 1]
 #define MCC_ST_COLOR_CALLOUT		[1, 0.45, 0.1, 1]
+#define MCC_ST_COLOR_FIRE_CALL		[1, 0.55, 0, 1]
+#define MCC_ST_COLOR_MEDEVAC_CALL	[0.2, 0.85, 0.35, 1]
+#define MCC_ST_COLOR_AIREVAC_CALL	[0.25, 0.6, 1, 1]
 #define MCC_ST_COLOR_ACCENT			[0.95, 0.62, 0.15, 1]
 #define MCC_ST_COLOR_CURSOR			[1, 1, 1, 1]
 #define MCC_ST_COLOR_BG				[0.04, 0.05, 0.05, 0.94]
@@ -160,14 +173,16 @@
 #define MCC_ST_LABEL_H				0.03
 #define MCC_ST_GAP_H				0.008
 #define MCC_ST_SECTION_H			0.02
-#define MCC_ST_LEGEND_H				0.22
+#define MCC_ST_LEGEND_H				0.17
+#define MCC_ST_CALLS_H				0.17
 // Text heights as in the base MCC dialogs (one GUI text unit)
 #define MCC_ST_TEXT_UNIT			((((safezoneW / safezoneH) min 1.2) / 1.2) / 25)
 #define MCC_ST_TEXT_TITLE			1.2
 #define MCC_ST_TEXT_BUTTON			1
 #define MCC_ST_TEXT_LABEL			0.8
 #define MCC_ST_TEXT_STATUS			0.85
-#define MCC_ST_TEXT_LEGEND			0.85
+#define MCC_ST_TEXT_LEGEND			0.75
+#define MCC_ST_TEXT_CALLS			0.8
 #define MCC_ST_TEXT_CHOICE			0.8
 
 // Opening
@@ -224,3 +239,8 @@
 #define MCC_ST_TXT_LEG_ENEMY		"Enemy seen (fades with age)"
 #define MCC_ST_TXT_LEG_CALLOUT		"Enemy called out by pilots"
 #define MCC_ST_TXT_LEG_BASE			"Friendly base"
+#define MCC_ST_TXT_CALLS			"ACTIVE CALLS"
+#define MCC_ST_TXT_NO_CALLS			"No calls in progress"
+#define MCC_ST_TXT_CALL_LABEL		"%1  %2"
+#define MCC_ST_TXT_CALL_ROW			"%1  %2  %3"
+#define MCC_ST_TXT_MORE_CALLS		"+%1 more"

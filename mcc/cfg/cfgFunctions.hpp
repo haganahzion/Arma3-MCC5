@@ -324,6 +324,9 @@ class fireSupport
 	class fireSupportRequest {description = "Server: artillery or air support on a position for a side";};
 	class fireSupportNotify {description = "Client: show the reply to a fire support request";};
 	class fireSupportCall {description = "Client: ask the server for fire support";};
+	class fireSupportAreaClear {description = "Server: no able enemy near a position";};
+	class fireSupportTrack {description = "Server: start live status for an accepted fire support request";};
+	class fireSupportTick {description = "Server: update and end fire support request statuses";};
 };
 
 class squadTerminal
@@ -362,6 +365,12 @@ class medevac
 	class airEvacCall {description = "Client: asks the server for an air evac of the player's squad at a position.";};
 	class airEvacRequest {description = "Server: sends a transport helicopter that picks up the requesting player and their squad and flies...";};
 	class airEvacRun {description = "Server: runs one air evac from start to end.";};
+	class medevacArrive {description = "Server: drop-off, heal, rearm and let out everyone the helicopter brought.";};
+	class medevacClearance {description = "Clear radius a helicopter needs to land (half its size plus a margin).";};
+	class medevacLeaveGroup {description = "Server: an evacuated AI soldier leaves his group for a new non-GAIA group.";};
+	class medevacRearmLocal {description = "Local: give back the pickup loadout with full magazines.";};
+	class medevacStatus {description = "Server: medevac / air evac step for MCC_fnc_supportStatusSet.";};
+	class medevacStoreLoadouts {description = "Server: remember the loadouts of everyone aboard at pickup.";};
 	class medevacAddBase {description = "Server: registers a friendly base where medevac and air evac helicopters take their passengers.";};
 	class medevacAnswer {description = "Client: closes the 'Request medevac?' question (removes the key handler) and sends the request on yes.";};
 	class medevacAsk {description = "Client: asks the player 'Request medevac? Press Y for yes, N for no'.";};
@@ -407,4 +416,15 @@ class insertion
 	class insertionClearSpot {description = "Clear spot for a landing or fast rope near a point";};
 	class insertionRopeOrigins {description = "Rope points of a helicopter";};
 	class insertionGetOut {description = "Where the unit is local: get out of a landed insertion helicopter";};
+};
+
+class supportStatus
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\supportStatus";
+	#else
+	file = "mcc\fnc\supportStatus";
+	#endif
+
+	class supportStatusSet {description = "Server: add, update or remove a support call in progress for a side";};
 };

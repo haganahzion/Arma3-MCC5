@@ -1,3 +1,12 @@
+Changelog (next):
+	- Medevac: armed helicopter by default with door gunners firing, never locked for friendlies, medics carry badly wounded and the fallen too, everyone healed and rearmed at the base, leaves after 60 s without progress, LZ sized to the rotor
+	- Air evac: the whole squad boards, nobody hops in and out, the helicopter leaves after 60 s without progress
+	- Evacuated and left-behind soldiers leave their squad so the leader doesn't wait; medevaced AI guard the base
+	- Medevac question no longer opens Zeus on Y
+	- Squad Terminal shows support calls with live status until they finish
+	- CAS markers clear when the area is clear
+	- GAIA squads no longer hold a finished objective for good
+
 Changelog v5.1.9:
 	- Badly wounded men get a medevac right away with ROS AI Revive; unconscious men wait 90 s for ROS, then the medevac takes over unless a ROS medic is dragging or reviving them
 

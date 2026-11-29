@@ -17,7 +17,7 @@ uiNamespace setVariable [MCC_ST_UI_MODE, MCC_ST_MODE_NONE];
 uiNamespace setVariable [MCC_ST_UI_FIRE_OPEN, false];
 uiNamespace setVariable [MCC_ST_UI_MOUSE, []];
 uiNamespace setVariable [MCC_ST_UI_DOWN, []];
-{uiNamespace setVariable [_x, []]} forEach [MCC_ST_UI_FRIENDLY, MCC_ST_UI_SQUAD, MCC_ST_UI_ENEMY, MCC_ST_UI_CALLOUTS, MCC_ST_UI_BASES];
+{uiNamespace setVariable [_x, []]} forEach [MCC_ST_UI_FRIENDLY, MCC_ST_UI_SQUAD, MCC_ST_UI_ENEMY, MCC_ST_UI_CALLOUTS, MCC_ST_UI_BASES, MCC_ST_UI_SUPPORT];
 
 private _fnc_ctrl = {
 	params ["_class", "_idc", "_pos", ["_color", []], ["_text", ""], ["_font", MCC_ST_FONT_MEDIUM], ["_size", MCC_ST_TEXT_BUTTON]];
@@ -156,6 +156,11 @@ _y = _y + MCC_ST_LEGEND_H * _h + _gapH;
 
 private _count = [MCC_ST_CLASS_TEXT, MCC_ST_IDC_COUNT, [_innerX, _y, _innerW, _labelH], [], "", MCC_ST_FONT_MONO, MCC_ST_TEXT_LABEL] call _fnc_ctrl;
 _count ctrlSetTextColor MCC_ST_COLOR_DIM;
+_y = _y + _labelH + _gapH;
+
+[[_innerX, _y, _innerW, _labelH], MCC_ST_TXT_CALLS] call _fnc_label;
+_y = _y + _labelH;
+[MCC_ST_CLASS_STEXT, MCC_ST_IDC_CALLS, [_innerX, _y, _innerW, MCC_ST_CALLS_H * _h]] call _fnc_ctrl;
 
 [MCC_ST_IDC_CLOSE, [_innerX, _bodyY + _panelH - _padH - _buttonH, _innerW, _buttonH], MCC_ST_TXT_CLOSE, MCC_ST_BTN_CLOSE] call _fnc_button;
 

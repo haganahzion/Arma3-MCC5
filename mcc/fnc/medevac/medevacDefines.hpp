@@ -25,12 +25,15 @@
 #define MEDEVAC_BASES_VAR			"MCC_medevac_bases"
 #define MEDEVAC_HELI_CACHE_VAR		"MCC_medevac_heliCache"
 #define MEDEVAC_MEDIC_CACHE_VAR		"MCC_medevac_medicCache"
+#define MEDEVAC_SIZE_CACHE_VAR		"MCC_medevac_sizeCache"
 #define MEDEVAC_NEXT_ID_VAR			"MCC_medevac_nextId"
 #define MEDEVAC_GAIA_LOOP_VAR		"MCC_medevac_gaiaLoopRunning"
 // Client state
 #define MEDEVAC_ASK_LOOP_VAR		"MCC_medevac_askLoopRunning"
 #define MEDEVAC_ASK_EH_VAR			"MCC_medevac_askEH"
 #define MEDEVAC_ASK_UNTIL_VAR		"MCC_medevac_askUntil"
+#define MEDEVAC_ASK_ACTIONS_VAR		"MCC_medevac_askActions"
+#define MEDEVAC_ASK_GRACE_VAR		"MCC_medevac_askGraceUntil"
 
 // Object variables
 #define MEDEVAC_VAR_ASSIGNED		"MCC_medevacAssigned"
@@ -38,6 +41,8 @@
 #define MEDEVAC_VAR_PAD				"MCC_medevacPad"
 #define MEDEVAC_VAR_GROUP_NEXT		"MCC_medevacNextRequest"
 #define MEDEVAC_VAR_NO_GAIA			"MCC_noAutoGAIA"
+#define MEDEVAC_VAR_LOADOUT			"MCC_medevacLoadout"
+#define MEDEVAC_VAR_HELI_SIDE		"MCC_medevacSide"
 
 // Mission hash map keys
 #define MV_ID						"id"
@@ -55,9 +60,24 @@
 #define MV_PICKED					"picked"
 #define MV_COOLDOWN_KEY				"cooldownKey"
 #define MV_COOLDOWN_GROUP			"cooldownGroup"
+#define MV_PROGRESS					"progress"
+#define MV_BODIES					"bodies"
+#define MV_LZS						"lzs"
+#define MV_GUNNERS					"gunners"
+#define MV_LOADED					"loaded"
 
 #define MEDEVAC_TYPE_MEDEVAC		"medevac"
 #define MEDEVAC_TYPE_AIREVAC		"airevac"
+// Types and steps shown by MCC_fnc_supportStatusSet
+#define MEDEVAC_STATUS_TYPE_MEDEVAC	"MEDEVAC"
+#define MEDEVAC_STATUS_TYPE_AIREVAC	"AIREVAC"
+#define MEDEVAC_STEP_REQUESTED		"Requested"
+#define MEDEVAC_STEP_EN_ROUTE		"En route"
+#define MEDEVAC_STEP_LANDING		"Landing"
+#define MEDEVAC_STEP_LOADING		"Loading"
+#define MEDEVAC_STEP_LEAVING		"Leaving"
+#define MEDEVAC_STEP_TO_BASE		"Flying to base"
+#define MEDEVAC_STEP_OVER			""
 
 // Wound states (MCC_fnc_medevacWoundState)
 #define MEDEVAC_STATE_OK			0
@@ -73,17 +93,25 @@
 
 // Sides and per side defaults (order: west, east, independent)
 #define MEDEVAC_SIDES				[west, east, independent]
+// Sides by CfgVehicles side number 0..3, for bodies (dead units have no group side)
+#define MEDEVAC_CONFIG_SIDES		[east, west, independent, civilian]
 #define MEDEVAC_SIDE_SUFFIX			["West", "East", "Indep"]
 // CfgVehicles side numbers in the same order
 #define MEDEVAC_SIDE_NUMBERS		[1, 0, 2]
-#define MEDEVAC_DEF_HELI			["B_Heli_Transport_01_F", "O_Heli_Transport_04_medevac_F", "I_Heli_Transport_02_F"]
-#define MEDEVAC_FALLBACK_HELI		[["B_Heli_Transport_01_F", "B_Heli_Light_01_F"], ["O_Heli_Light_02_unarmed_F", "O_Heli_Transport_04_covered_F"], ["I_Heli_Transport_02_F", "I_Heli_light_03_unarmed_F"]]
+#define MEDEVAC_DEF_HELI			["B_Heli_Transport_01_F", "O_Heli_Light_02_dynamicLoadout_F", "I_Heli_light_03_dynamicLoadout_F"]
+#define MEDEVAC_FALLBACK_HELI		[["B_Heli_Transport_03_F", "B_Heli_Transport_01_F"], ["O_Heli_Light_02_unarmed_F", "O_Heli_Transport_04_covered_F"], ["I_Heli_Transport_02_F", "I_Heli_light_03_unarmed_F"]]
 #define MEDEVAC_DEF_PILOT			["B_Helipilot_F", "O_helipilot_F", "I_helipilot_F"]
 #define MEDEVAC_DEF_MEDIC			["B_medic_F", "O_medic_F", "I_medic_F"]
 
-// Crew
+// Crew: gunners fire on sight, pilots and medics ignore enemies
+#define MEDEVAC_CREW_BEHAVIOUR		"AWARE"
+#define MEDEVAC_CREW_COMBAT_MODE	"RED"
+#define MEDEVAC_GUNNER_AI			["TARGET", "AUTOTARGET"]
+#define MEDEVAC_NON_GUNNER_AI_OFF	["AUTOCOMBAT", "TARGET", "AUTOTARGET", "SUPPRESSION", "COVER"]
+// Known enemies this close (m) are shown to the gunners on landing
+#define MEDEVAC_REVEAL_RADIUS		500
+#define MEDEVAC_REVEAL_LEVEL		2
 #define MEDEVAC_MEDIC_COUNT			2
-#define AIREVAC_MAX_GUNNERS			2
 #define MEDEVAC_IGNORE_WEAPONS		["FakeWeapon", "FakeHorn", "CMFlareLauncher", "SmokeLauncher"]
 
 // Distances (m)
@@ -93,13 +121,13 @@
 #define MEDEVAC_ARRIVE_DIST			250
 #define MEDEVAC_LZ_MAX_SEARCH		300
 #define MEDEVAC_LZ_STEP				20
-#define MEDEVAC_LZ_CLEAR			12
-#define AIREVAC_LZ_CLEAR			14
+// Clearance around the spot: half the helicopter size (sizeOf) plus a margin, at least the minimum
+#define MEDEVAC_LZ_MARGIN			6
+#define MEDEVAC_LZ_CLEAR			16
 #define MEDEVAC_LZ_MAX_GRADIENT		0.25
-#define MEDEVAC_LZ_MAX_TREES		1
 #define MEDEVAC_LZ_PAD_GAP			30
-#define MEDEVAC_LZ_HARD_TYPES		["BUILDING", "HOUSE", "WALL", "FENCE", "ROCK", "ROCKS", "BUNKER", "FORTRESS", "CHURCH", "CHAPEL", "LIGHTHOUSE", "FUELSTATION", "HOSPITAL", "POWER LINES", "TRANSMITTER", "VIEW-TOWER", "WATERTOWER", "STACK", "RUIN", "TOURISM", "CROSS", "FOUNTAIN", "BUSSTOP", "SHIPWRECK"]
-#define MEDEVAC_LZ_OBJECT_TYPES		["House", "Wall"]
+#define MEDEVAC_LZ_HARD_TYPES		["HOUSE", "BUILDING", "CHURCH", "CHAPEL", "BUNKER", "FORTRESS", "FOUNTAIN", "LIGHTHOUSE", "POWER LINES", "POWERSOLAR", "POWERWAVE", "POWERWIND", "RUIN", "TOURISM", "TRANSMITTER", "VIEW-TOWER", "WALL", "FENCE", "TREE", "WATERTOWER", "ROCK", "ROCKS", "STACK", "FUELSTATION", "HOSPITAL", "CROSS", "BUSSTOP", "SHIPWRECK"]
+#define MEDEVAC_LZ_OBJECT_TYPES		["House", "Building", "Wall", "Strategic"]
 #define MEDEVAC_LZ_VEHICLE_TYPES	["LandVehicle", "Air", "Ship", "StaticWeapon"]
 #define MEDEVAC_PAD_CLASS			"Land_HelipadEmpty_F"
 #define MEDEVAC_HELIPAD_TYPES		["HeliH", "Land_HelipadEmpty_F", "Land_HelipadCircle_F", "Land_HelipadSquare_F", "Land_HelipadCivil_F", "Land_HelipadRescue_F"]
@@ -119,7 +147,13 @@
 #define MEDEVAC_LOAD_DIST			8
 #define MEDEVAC_BOARD_DIST			15
 #define MEDEVAC_FORCE_BOARD_DIST	40
-#define AIREVAC_SQUAD_RADIUS		300
+// Air evac: squad members further than this from the landing zone are left
+#define AIREVAC_FAR_DIST			400
+// Air evac: after this delay (s) AI this close (m) are put in a seat directly
+#define AIREVAC_FORCE_DELAY			20
+#define AIREVAC_FORCE_DIST			150
+// Air evac: boarding orders are repeated this often (s)
+#define AIREVAC_REORDER_TIME		10
 #define MEDEVAC_DESPAWN_PLAYER_DIST	1500
 #define MEDEVAC_BASE_DEFAULT_RADIUS	150
 
@@ -130,18 +164,35 @@
 #define MEDEVAC_CARRY_REACH_TIMEOUT	60
 #define MEDEVAC_CARRY_BACK_TIMEOUT	60
 #define MEDEVAC_CARRY_TOTAL_TIMEOUT	240
-#define MEDEVAC_WALK_TIMEOUT		120
 #define MEDEVAC_LOAD_TIMEOUT		10
 #define MEDEVAC_MEDICS_BACK_TIMEOUT	60
 #define MEDEVAC_TREAT_DELAY			20
 #define MEDEVAC_DESPAWN_TIMEOUT		240
 #define MEDEVAC_DROP_WAIT			4
-#define AIREVAC_BOARD_TIMEOUT		150
+// Medevaced AI guard the drop-off point within this radius (m)
+#define MEDEVAC_GUARD_RADIUS		20
+#define AIREVAC_BOARD_TIMEOUT		300
 #define MEDEVAC_GAIA_INTERVAL		20
 #define MEDEVAC_ASK_INTERVAL		5
 #define MEDEVAC_ASK_TIMEOUT			20
 #define MEDEVAC_ASK_REPEAT			180
 #define MEDEVAC_POLL				1
+// No collision damage this close to a landing zone (m, 2D) and this low (m)
+#define MEDEVAC_PROTECT_DIST		60
+#define MEDEVAC_PROTECT_HEIGHT		25
+#define MEDEVAC_PROTECT_POLL		0.25
+// Pickup ends when nothing changes for this long (nobody boards, no medic reaches a patient)
+#define MEDEVAC_IDLE_TIMEOUT		60
+// Most bodies of fallen soldiers recovered per trip (only while seats allow)
+#define MEDEVAC_MAX_BODIES			4
+// Priority of the yes/no answers in the action menu
+#define MEDEVAC_ACTION_PRIORITY		10
+// Zeus display, closed while the question is open
+#define MEDEVAC_CURATOR_IDD			312
+// After an answer, Zeus opened by the same key press is still closed for this long (s)
+#define MEDEVAC_ASK_GRACE			1.5
+// Flag other code can check: a medevac question is open
+#define MEDEVAC_ASKING_VAR			"MCC_medevacAsking"
 // Emergency landing with passengers aboard, before cleanup
 #define MEDEVAC_EMERGENCY_TIMEOUT	600
 // Below this height (m) the helicopter counts as down
@@ -157,7 +208,6 @@
 #define MEDEVAC_CARRY_DIR			195
 #define MEDEVAC_CARRY_BONE			"LeftShoulder"
 #define MEDEVAC_ANIM_CARRIED		"AinjPfalMstpSnonWnonDf_carried_dead"
-#define MEDEVAC_ANIM_STAND			"AmovPercMstpSnonWnonDnon"
 #define MEDEVAC_ANIM_DOWN			"AinjPpneMstpSnonWrflDnon"
 
 // Keys for the yes/no question (DIK codes)
@@ -167,7 +217,15 @@
 // Seat modes for MCC_fnc_medevacSeatLocal
 #define MEDEVAC_SEAT_ORDER			"order"
 #define MEDEVAC_SEAT_BOARD			"board"
+#define MEDEVAC_SEAT_BOARD_SQUAD	"boardSquad"
 #define MEDEVAC_SEAT_OUT			"out"
+
+// getUnitLoadout layout
+#define MEDEVAC_LOADOUT_SIZE		10
+#define MEDEVAC_LOADOUT_WEAPONS		[0, 1, 2, 8]
+#define MEDEVAC_LOADOUT_CONTAINERS	[3, 4, 5]
+#define MEDEVAC_LOADOUT_MAG1		4
+#define MEDEVAC_LOADOUT_MAG2		5
 
 // A call came from the server or from this machine
 #define MEDEVAC_FROM_SERVER			(!isRemoteExecuted || {remoteExecutedOwner == 2} || {remoteExecutedOwner == clientOwner})
@@ -186,20 +244,24 @@
 #define MEDEVAC_MSG_NO_HELI			"No helicopter available."
 #define MEDEVAC_MSG_ON_WAY			"Medevac on the way. Landing zone at grid %1."
 #define AIREVAC_MSG_ON_WAY			"Air evac on the way. Landing zone at grid %1."
-#define MEDEVAC_MSG_LOST			"The helicopter was lost. The request has ended."
+#define MEDEVAC_MSG_LOST			"Medevac helicopter lost."
+#define AIREVAC_MSG_LOST			"Air evac helicopter lost."
 #define MEDEVAC_MSG_NOT_REACHED		"The helicopter could not reach the landing zone. The request has ended."
-#define MEDEVAC_MSG_LANDED			"Medevac has landed. Medics are coming."
+#define MEDEVAC_MSG_LANDED			"Medevac has landed. Medics are coming to carry the wounded in."
 #define MEDEVAC_MSG_NO_WOUNDED		"Medevac found no wounded near the landing zone and is leaving."
-#define MEDEVAC_MSG_BOARD			"Medevac has landed. Get in the helicopter."
 #define MEDEVAC_MSG_LEAVING			"Medevac is leaving with %1 wounded."
-#define MEDEVAC_MSG_DONE			"Medevac complete. The wounded were treated and dropped off at grid %1."
+#define MEDEVAC_MSG_DONE			"Medevac complete. The wounded were treated, rearmed and dropped off at grid %1."
 #define MEDEVAC_MSG_TREATED			"You were treated in the helicopter."
 #define AIREVAC_MSG_LANDED			"Air evac has landed. Get in the helicopter."
 #define AIREVAC_MSG_ROOM			"Not enough room for the whole squad. Only %1 can get in."
 #define AIREVAC_MSG_LEAVING			"Air evac is leaving."
+#define AIREVAC_MSG_TOO_FAR			"%1 squad members were too far to pick up."
+#define AIREVAC_MSG_LEFT			"%1 squad members did not get in and stay behind."
 #define AIREVAC_MSG_EMPTY			"Nobody got in. Air evac is leaving."
-#define AIREVAC_MSG_DONE			"Air evac complete. You were dropped off at grid %1."
+#define AIREVAC_MSG_DONE			"Air evac complete. You were treated, rearmed and dropped off at grid %1."
 #define MEDEVAC_MSG_ASK				"Request medevac? Press Y for yes, N for no"
+#define MEDEVAC_ACTION_YES			"Request medevac"
+#define MEDEVAC_ACTION_NO			"No medevac"
 #define MEDEVAC_MSG_REQUESTED		"Medevac requested."
 #define MEDEVAC_MSG_NOT_REQUESTED	"Medevac not requested."
 

@@ -1,18 +1,20 @@
 /*
 	MCC_fnc_medevacFindWounded
-	Server: finds wounded soldiers of a side near one or more positions, unconscious first, then nearest.
-	Skips units in vehicles, units being carried, medevac crews and units another medevac already takes.
+	Server: finds wounded soldiers of a side near one or more positions: unconscious first, then badly hurt,
+	each nearest first, then (optionally) bodies of the side's fallen soldiers. Skips units in vehicles, units
+	being carried, medevac crews, units another medevac already takes, and bodies of players.
 	Params:
 		0: ARRAY  - list of center positions
 		1: SIDE   - side
 		2: NUMBER - search radius (m)
-		3: NUMBER - most units to return
-	Returns: ARRAY of OBJECT
+		3: NUMBER - most living wounded to return
+		4: NUMBER - (optional) most bodies to add after them
+	Returns: ARRAY of OBJECT - living wounded first, then bodies
 	Example: private _wounded = [[_lz, _pos], west, 150, 2] call MCC_fnc_medevacFindWounded;
 */
 #include "medevacDefines.hpp"
 
-params [["_centers", [], [[]]], ["_side", sideUnknown, [west]], ["_radius", MEDEVAC_DEF_RADIUS, [0]], ["_max", MEDEVAC_DEF_MAX_WOUNDED, [0]]];
+params [["_centers", [], [[]]], ["_side", sideUnknown, [west]], ["_radius", MEDEVAC_DEF_RADIUS, [0]], ["_max", MEDEVAC_DEF_MAX_WOUNDED, [0]], ["_maxBodies", 0, [0]]];
 
 if (_centers isEqualTo []) exitWith {[]};
 
@@ -38,4 +40,26 @@ private _list = [];
 } forEach _found;
 
 _list sort true;
-(_list select [0, _max max 0]) apply {_x select 1}
+private _result = (_list select [0, _max max 0]) apply {_x select 1};
+
+if (_maxBodies > 0) then {
+	private _bodies = [];
+	{
+		private _body = _x;
+		if (
+			(_centers findIf {(_body distance2D _x) < _radius}) >= 0
+			&& {(MEDEVAC_CONFIG_SIDES param [getNumber (configOf _body >> "side"), civilian]) == _side}
+			&& {isNull objectParent _body}
+			&& {isNull attachedTo _body}
+			&& {!(_body in allPlayers)}
+			&& {!(_body getVariable [MEDEVAC_VAR_CREW, false])}
+			&& {!(_body getVariable [MEDEVAC_VAR_ASSIGNED, false])}
+		) then {
+			_bodies pushBack [_body distance2D _first, _body];
+		};
+	} forEach allDeadMen;
+	_bodies sort true;
+	_result append ((_bodies select [0, _maxBodies]) apply {_x select 1});
+};
+
+_result

@@ -77,11 +77,11 @@
 	true
 ] call CBA_fnc_addSetting;
 
-//Medevac helicopter per side. When left on the default class, a medical helicopter of the side from a loaded mod is used if one exists
+//Medevac helicopter per side (armed transport, door gunners are filled). When the class does not exist or has too few seats, a fallback of the side is used
 [
 	"MCC_medevac_heliWest",
 	"EDITBOX",
-	["Medevac Heli BLUFOR", "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first"],
+	["Medevac Heli BLUFOR", "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)"],
 	["MCC Medevac", "Helicopters"],
 	"B_Heli_Transport_01_F",
 	true
@@ -90,22 +90,22 @@
 [
 	"MCC_medevac_heliEast",
 	"EDITBOX",
-	["Medevac Heli OPFOR", "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first"],
+	["Medevac Heli OPFOR", "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)"],
 	["MCC Medevac", "Helicopters"],
-	"O_Heli_Transport_04_medevac_F",
+	"O_Heli_Light_02_dynamicLoadout_F",
 	true
 ] call CBA_fnc_addSetting;
 
 [
 	"MCC_medevac_heliIndep",
 	"EDITBOX",
-	["Medevac Heli Independent", "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first"],
+	["Medevac Heli Independent", "Helicopter class. Needs at least 4 cargo seats (2 medics, 2 wounded)"],
 	["MCC Medevac", "Helicopters"],
-	"I_Heli_Transport_02_F",
+	"I_Heli_light_03_dynamicLoadout_F",
 	true
 ] call CBA_fnc_addSetting;
 
-//Air evac helicopter per side. Empty: the side's helicopter with the most seats that fits the squad
+//Air evac helicopter per side. Empty: the side's helicopter with the most seats (every gunner seat is filled)
 [
 	"MCC_airEvac_heliWest",
 	"EDITBOX",

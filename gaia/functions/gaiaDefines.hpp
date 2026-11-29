@@ -208,3 +208,7 @@
 #define GAIA_FIRE_REQUEST_TIME		180
 // Enemies revealed to an aircraft within this distance (m) of a player's request
 #define GAIA_AIR_FORCED_REVEAL_RADIUS	300
+// Area empty and the task still open after this many seconds of holding: skip the task and move on
+#define GAIA_TASK_HOLD_MAX			300
+// A skipped task may be tried again by the same group after this many seconds
+#define GAIA_TASK_SKIP_TIME			600

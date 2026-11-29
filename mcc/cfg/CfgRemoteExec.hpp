@@ -353,6 +353,7 @@ class MCC_fnc_airEvacRequest {allowedTargets=2;};
 class MCC_fnc_medevacNotify {allowedTargets=0;};
 class MCC_fnc_medevacSeatLocal {allowedTargets=0;};
 class MCC_fnc_medevacHealLocal {allowedTargets=0;};
+class MCC_fnc_medevacRearmLocal {allowedTargets=0;};
 class MCC_fnc_fireSupportRequest {allowedTargets=2;};
 class MCC_fnc_fireSupportNotify {allowedTargets=0;};
 class MCC_fnc_requestVehicleInit {allowedTargets=2;};

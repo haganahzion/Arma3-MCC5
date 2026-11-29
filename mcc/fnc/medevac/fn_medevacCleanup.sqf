@@ -27,7 +27,7 @@ private _fnc_inAir = {alive _heli && {((getPosATL _heli) select 2) >= MEDEVAC_LO
 if (!isNull _heli && {canSuspend} && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo []}) then {
 	private _tEnd = time + MEDEVAC_EMERGENCY_TIMEOUT;
 	while {MEDEVAC_HELI_OK(_heli) && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo []} && {time < _tEnd}} do {
-		private _lz = [getPosATL _heli, MEDEVAC_LZ_MAX_SEARCH, MEDEVAC_LZ_CLEAR] call MCC_fnc_medevacFindLZ;
+		private _lz = [getPosATL _heli, MEDEVAC_LZ_MAX_SEARCH, [_heli] call MCC_fnc_medevacClearance] call MCC_fnc_medevacFindLZ;
 		if (_lz isEqualTo []) then {_lz = _heli getPos [MEDEVAC_LZ_MAX_SEARCH, random 360]; _lz set [2, 0]};
 		[_mission, _lz] call MCC_fnc_medevacFlyTo;
 	};
@@ -39,8 +39,12 @@ if (!isNull _heli) then {
 	_passengers = call _fnc_passengers;
 	if (_passengers isNotEqualTo [] && {!(call _fnc_inAir)}) then {
 		{[_x, _heli, MEDEVAC_SEAT_OUT] remoteExec ["MCC_fnc_medevacSeatLocal", _x]} forEach _passengers;
+		for "_try" from 1 to 2 do {
+			if (canSuspend) then {sleep MEDEVAC_DROP_WAIT};
+			_passengers = call _fnc_passengers;
+			{[_x, _heli, MEDEVAC_SEAT_OUT] remoteExec ["MCC_fnc_medevacSeatLocal", _x]} forEach _passengers;
+		};
 		if (canSuspend) then {sleep MEDEVAC_DROP_WAIT};
-		{if (alive _x && {vehicle _x == _heli}) then {moveOut _x}} forEach _passengers;
 		_passengers = call _fnc_passengers;
 	};
 };
@@ -49,7 +53,10 @@ if (_keepHeli) then {
 	diag_log format ["MCC medevac %1: could not land with passengers aboard, the helicopter and crew are kept", _mission get MV_ID];
 };
 
-{_x setVariable [MEDEVAC_VAR_ASSIGNED, false, true]} forEach ((_mission getOrDefault [MV_PATIENTS, []]) select {!isNull _x});
+{
+	_x setVariable [MEDEVAC_VAR_ASSIGNED, false, true];
+	_x setVariable [MEDEVAC_VAR_LOADOUT, nil];
+} forEach (((_mission getOrDefault [MV_PATIENTS, []]) + (_mission getOrDefault [MV_LOADED, []]) + _passengers) select {!isNull _x});
 
 //Nobody picked up: shorten the cooldown
 if !(_mission getOrDefault [MV_PICKED, false]) then {
@@ -79,6 +86,8 @@ if (!_keepHeli) then {
 };
 
 {if (!isNull _x) then {deleteVehicle _x}} forEach (_mission getOrDefault [MV_PADS, []]);
+
+[_mission, MEDEVAC_STEP_OVER] call MCC_fnc_medevacStatus;
 
 private _active = missionNamespace getVariable [MEDEVAC_ACTIVE_VAR, []];
 private _id = _mission get MV_ID;
