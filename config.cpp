@@ -17,7 +17,7 @@ class CfgPatches
 		author = "shay_gman";
 		name = "MCC Sandbox";
 		versionDesc = "MCC Sandbox 5";
-		version = "5.2.0";
+		version = "5.2.1";
 	};
 
 	class mcc_sandbox_curatorExp

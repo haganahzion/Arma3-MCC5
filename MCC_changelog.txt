@@ -1,4 +1,4 @@
-Changelog (next):
+Changelog v5.2.1:
 	- Fixed GAIA task squads standing still or not going to their task (the river crossing check failed on maps with water)
 	- GAIA task squads stay on their task from arrival instead of patrol loops around the zone
 	- New BLUFOR, OPFOR and Independent base modules (the old Friendly Base module still works)

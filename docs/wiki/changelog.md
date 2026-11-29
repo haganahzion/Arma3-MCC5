@@ -3,6 +3,14 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.1
+
+- Fixed GAIA squads not going to their tasks
+- CAS markers clear as soon as the enemies are dead
+- New BLUFOR, OPFOR and Independent base modules; medevac lands on base helipads
+- Support uses your own helicopters, trucks and aircraft; transport helicopters wait for calls
+- GAIA aircraft no longer fire near friendlies
+
 ## v5.2.0
 
 - New resupply truck from your friendly base (Squad Terminal and GAIA squad leaders)
