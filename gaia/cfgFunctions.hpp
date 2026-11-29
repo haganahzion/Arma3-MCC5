@@ -40,6 +40,9 @@ class GAIA
         class getGroups {};
         class groupMaintenance {};
         class airVehicleCmd {};
+        class autoAir {};
+        class autoAirSig {};
+        class autoAirWatch {};
         class groupReveal {};
         class groupSet {};
         class groupTick {};
@@ -183,6 +186,8 @@ class GAIA
         file = "gaia\functions\support";
         #endif
 
+        class airCanSupport {};
+        class airHasAmmo {};
         class airSupport {};
         class artyMayFire {};
         class assignRoles {};

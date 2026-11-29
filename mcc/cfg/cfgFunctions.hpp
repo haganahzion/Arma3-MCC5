@@ -312,3 +312,99 @@ class airCallouts
 	class airCalloutsText {description = "Callout label with distance";};
 	class isArmedAircraft {description = "Aircraft has a real weapon (cached on the vehicle)";};
 };
+
+class fireSupport
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\fireSupport";
+	#else
+	file = "mcc\fnc\fireSupport";
+	#endif
+
+	class fireSupportRequest {description = "Server: artillery or air support on a position for a side";};
+	class fireSupportNotify {description = "Client: show the reply to a fire support request";};
+	class fireSupportCall {description = "Client: ask the server for fire support";};
+};
+
+class squadTerminal
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\squadTerminal";
+	#else
+	file = "mcc\fnc\squadTerminal";
+	#endif
+
+	class squadTerminalInit {postInit = 1; description = "Players: Squad Terminal keybind and action";};
+	class squadTerminalAllowed {};
+	class squadTerminalOpen {};
+	class squadTerminalOnLoad {};
+	class squadTerminalOnUnload {};
+	class squadTerminalBuild {};
+	class squadTerminalDraw {};
+	class squadTerminalMapClick {};
+	class squadTerminalButton {};
+	class squadTerminalSend {};
+	class squadTerminalStatus {};
+	class squadTerminalRefresh {};
+	class squadTerminalIcon {};
+	class squadTerminalUnitType {};
+	class squadTerminalSideColor {};
+};
+
+class medevac
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\medevac";
+	#else
+	file = "mcc\fnc\medevac";
+	#endif
+
+	class airEvacCall {description = "Client: asks the server for an air evac of the player's squad at a position.";};
+	class airEvacRequest {description = "Server: sends a transport helicopter that picks up the requesting player and their squad and flies...";};
+	class airEvacRun {description = "Server: runs one air evac from start to end.";};
+	class medevacAddBase {description = "Server: registers a friendly base where medevac and air evac helicopters take their passengers.";};
+	class medevacAnswer {description = "Client: closes the 'Request medevac?' question (removes the key handler) and sends the request on yes.";};
+	class medevacAsk {description = "Client: asks the player 'Request medevac? Press Y for yes, N for no'.";};
+	class medevacAskLoop {description = "Client: background loop.";};
+	class medevacCall {description = "Client: asks the server for a medevac at a position for the player's side.";};
+	class medevacCarry {description = "Server: a medic walks to an unconscious patient, carries them to the helicopter on the shoulder and...";};
+	class medevacCleanup {description = "Server: ends a mission.";};
+	class medevacDepart {description = "Server: the helicopter flies back where it came from and is removed once no player is near it.";};
+	class medevacDestination {description = "Server: where a medevac or air evac takes its passengers.";};
+	class medevacEnemyNear {description = "True when a living enemy unit or crewed vehicle of the given side is near a position.";};
+	class medevacFindLZ {description = "Finds a flat clear landing spot, searching outward in rings from a center.";};
+	class medevacFindWounded {description = "Server: finds wounded soldiers of a side near one or more positions, unconscious first, then nearest.";};
+	class medevacFlyTo {description = "Server: flies the mission's helicopter to a landing position and lands it there (an invisible helipad...";};
+	class medevacGaiaLoop {description = "Server: background loop.";};
+	class medevacHealLocal {description = "Runs where the patient is local: fully heals and wakes up the unit (ACE3 medical, MCC medic system, vanilla).";};
+	class medevacHeliClass {description = "Server: picks the helicopter class for a medevac or an air evac.";};
+	class medevacInit {description = "Starts the medevac background loops once per machine: the GAIA leader request loop on the server and...";};
+	class medevacLoad {description = "Server: puts a patient in a cargo seat of the helicopter.";};
+	class medevacNotify {description = "Client: shows a medevac / air evac message to this player (hint and system chat).";};
+	class medevacRequest {description = "Server: starts a medevac for the wounded near a position.";};
+	class medevacRun {description = "Server: runs one medevac from start to end.";};
+	class medevacSeatLocal {description = "Runs where the unit is local: puts it in, orders it into, or takes it out of the medevac helicopter.";};
+	class medevacSpawnHeli {description = "Server: creates the helicopter flying at the spawn position with only the crew it needs: pilot.";};
+	class medevacSpawnPos {description = "Server: where the helicopter appears, about 2.5 km from the landing zone on the side of the...";};
+	class medevacTakeOff {description = "Server: the mission's helicopter lifts off and heads for a position.";};
+	class medevacTell {description = "Server: sends a message to every player among the given units.";};
+	class medevacValidate {description = "Server: checks a medevac or air evac request and registers it as a new mission.";};
+	class medevacWoundState {description = "How badly a unit is hurt, for ACE3 medical, the MCC medic system and vanilla.";};
+	class moduleFriendlyBase {description = "Eden module 'MCC 5 Friendly Base' (MCC_Module_friendlyBase): registers a friendly base for medevac...";};
+};
+
+class insertion
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\insertion";
+	#else
+	file = "mcc\fnc\insertion";
+	#endif
+
+	class insertionFly {description = "Server: fly an aircraft to a point and insert its cargo (parachute, fast rope, landing)";};
+	class insertionParaJump {description = "Where the unit is local: jump with a parachute and land on the point";};
+	class insertionRopeSlide {description = "Where the unit is local: slide down a rope from a hovering helicopter";};
+	class insertionClearSpot {description = "Clear spot for a landing or fast rope near a point";};
+	class insertionRopeOrigins {description = "Rope points of a helicopter";};
+	class insertionGetOut {description = "Where the unit is local: get out of a landed insertion helicopter";};
+};

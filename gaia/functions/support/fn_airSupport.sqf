@@ -12,6 +12,9 @@ Description:
 	A fight gets one aircraft, two when it is heavy (GAIA_HEAVY_CLASSES) or our troops
 	there are badly outnumbered. Helicopters stay away from AA fights and from air CAs.
 	An aircraft keeps its fight unless another scores GAIA_AIR_STICKY times higher.
+	An aircraft a player asked for (MCC_fnc_fireSupportRequest sets GAIA_AIR_FORCED_VAR
+	on its group) flies to that position first, until the request runs out, and gets
+	every enemy its side knows around it revealed.
 
 	Aircraft with no ammo, low fuel, a player aboard, transport orders or LAMBS task
 	waypoints are left to the normal GAIA orders, and so is everything when the
@@ -67,15 +70,6 @@ private _caSize		= missionNamespace getVariable ["MCC_GAIA_CA_SIZE", 200];
 private _suffix		= [_side] call GAIA_fnc_sideSuffix;
 private _infoVar	= GAIA_TARGET_INFO_VAR + _suffix;
 private _known		= missionNamespace getVariable [GAIA_KNOWN_TARGETS_VAR + _suffix, []];
-
-// Real ammo left: flares, chaff, smoke and laser batteries don't count
-private _fnc_hasAmmo = {
-	params ["_veh"];
-	((magazinesAllTurrets _veh) findIf {
-		private _name = toLower (_x select 0);
-		(_x select 2) > 0 && {(GAIA_AIR_NON_WEAPON_MAGS findIf {(_name find _x) > -1}) < 0}
-	}) > -1
-};
 
 // = = = Return to base = = =
 // Each aircraft remembers where GAIA first saw it. Out of ammo, low on fuel or badly damaged, it flies
@@ -151,7 +145,7 @@ private _rtb = [];
 		if (isNil {_grp getVariable "GAIA_airHome"}) then {_grp setVariable ["GAIA_airHome", [_veh] call _fnc_home, false]};
 		private _free = ((units _grp) findIf {isPlayer _x}) < 0 && {!([_grp] call GAIA_fnc_hasLambsWaypoint)};
 		private _onRtb = (_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER;
-		private _needs = !([_veh] call _fnc_hasAmmo) || {fuel _veh <= GAIA_AIR_MIN_FUEL} || {damage _veh > GAIA_AIR_RTB_DAMAGE};
+		private _needs = !([_veh] call GAIA_fnc_airHasAmmo) || {fuel _veh <= GAIA_AIR_MIN_FUEL} || {damage _veh > GAIA_AIR_RTB_DAMAGE};
 		if (_rearm && {_free} && {canMove _veh} && {_onRtb || {_needs && {"DoAttack" in (_grp getVariable ["GAIA_Portfolio", []])}}}) then {
 			[_grp, _veh] call _fnc_rtb;
 			if ((_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER) then {_rtb pushBack _grp};
@@ -159,18 +153,7 @@ private _rtb = [];
 	};
 } forEach _groups;
 
-private _air = _groups select {
-	private _veh = vehicle leader _x;
-	alive leader _x
-	&& {_veh isKindOf "Air"}
-	&& {canFire _veh}
-	&& {[_veh] call _fnc_hasAmmo}
-	&& {fuel _veh > GAIA_AIR_MIN_FUEL}
-	&& {((units _x) findIf {isPlayer _x}) < 0}
-	&& {((_x getVariable ["GAIA_Order", ""]) find "Transport") < 0}
-	&& {!([_x] call GAIA_fnc_hasLambsWaypoint)}
-	&& {!(_x in _rtb)}
-};
+private _air = _groups select {!(_x in _rtb) && {[_x] call GAIA_fnc_airCanSupport}};
 
 // Every group of the side still flagged as ours but no longer flying support or heading home (crew out,
 // aircraft lost, taken over, left GAIA) goes back to the normal orders, so no group keeps a flag that
@@ -200,9 +183,9 @@ private _fnc_antiArmor = {
 };
 
 private _fnc_reveal = {
-	params ["_grp", "_caPos"];
+	params ["_grp", "_caPos", ["_radius", _caSize]];
 	private _seen = _known select {
-		alive _x && {(((_x getVariable [_infoVar, []]) param [1, [0,0,0]]) distance2D _caPos) < _caSize}
+		alive _x && {(((_x getVariable [_infoVar, []]) param [1, [0,0,0]]) distance2D _caPos) < _radius}
 	};
 	if (_seen isNotEqualTo []) then {[_grp, _seen select [0, GAIA_AIR_REVEAL_MAX]] call GAIA_fnc_groupReveal};
 };
@@ -227,8 +210,10 @@ private _fnc_task = {
 private _taken = createHashMap;
 private _tasked = [];
 
-// Aircraft already on a fight choose first, so they keep it while it is still worth it
-private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", []]) isNotEqualTo [])}, "ASCEND"] call BIS_fnc_sortBy;
+// Aircraft sent to a player's request go first, then aircraft already on a fight, so they keep it while it is still worth it
+private _order = [_air, [], {
+	if ((_x getVariable [GAIA_AIR_FORCED_VAR, []]) isNotEqualTo []) then {0} else {[2, 1] select ((_x getVariable ["GAIA_airTarget", []]) isNotEqualTo [])}
+}, "ASCEND"] call BIS_fnc_sortBy;
 
 {
 	private _grp = _x;
@@ -236,6 +221,13 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 	private _isHeli = _veh isKindOf "Helicopter";
 	private _range = [_heliRange * GAIA_AIR_PLANE_RANGE_FACTOR, _heliRange] select _isHeli;
 	private _current = _grp getVariable ["GAIA_airTarget", []];
+
+	// A player asked for this aircraft (MCC_fnc_fireSupportRequest): it flies there until the time runs out
+	private _forced = _grp getVariable [GAIA_AIR_FORCED_VAR, []];
+	if (_forced isNotEqualTo [] && {time > (_forced param [1, 0])}) then {
+		_grp setVariable [GAIA_AIR_FORCED_VAR, nil, false];
+		_forced = [];
+	};
 
 	// Guided missiles (cached until the next rearm): good against armor. Guns and rockets: soft targets.
 	private _hasAT = _veh getVariable "GAIA_airAT";
@@ -251,23 +243,26 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 
 	private _best = [];
 	private _bestScore = -1;
-	{
-		private _caPos = _x;
-		(_prio getOrDefault [_caPos, [1, "Infantry", 0, 0]]) params ["_score", "_class", "_enemy", "_own"];
-		private _heavy = (_class in GAIA_HEAVY_CLASSES) || {_own > 0 && {_enemy > GAIA_PRIORITY_OUTNUMBERED * _own}};
-		private _max = [GAIA_AIR_PER_FIGHT, GAIA_AIR_PER_HEAVY_FIGHT] select _heavy;
-		private _dist = _veh distance2D _caPos;
-		if (
-			_dist < _range
-			&& {(_taken getOrDefault [_caPos, 0]) < _max}
-			&& {!(_isHeli && {_class == "AA"})}
-		) then {
-			private _s = _score / (1 + _dist / GAIA_AIR_DISTANCE_SCALE);
-			if (_class in GAIA_HEAVY_CLASSES) then {_s = _s * ([GAIA_AIR_NO_AT_PENALTY, GAIA_AIR_AT_BONUS] select _hasAT)};
-			if (_caPos isEqualTo _current) then {_s = _s * GAIA_AIR_STICKY};
-			if (_s > _bestScore) then {_bestScore = _s; _best = _caPos};
-		};
-	} forEach _fights;
+	if (_forced isNotEqualTo []) then {_best = _forced select 0};
+	if (_best isEqualTo []) then {
+		{
+			private _caPos = _x;
+			(_prio getOrDefault [_caPos, [1, "Infantry", 0, 0]]) params ["_score", "_class", "_enemy", "_own"];
+			private _heavy = (_class in GAIA_HEAVY_CLASSES) || {_own > 0 && {_enemy > GAIA_PRIORITY_OUTNUMBERED * _own}};
+			private _max = [GAIA_AIR_PER_FIGHT, GAIA_AIR_PER_HEAVY_FIGHT] select _heavy;
+			private _dist = _veh distance2D _caPos;
+			if (
+				_dist < _range
+				&& {(_taken getOrDefault [_caPos, 0]) < _max}
+				&& {!(_isHeli && {_class == "AA"})}
+			) then {
+				private _s = _score / (1 + _dist / GAIA_AIR_DISTANCE_SCALE);
+				if (_class in GAIA_HEAVY_CLASSES) then {_s = _s * ([GAIA_AIR_NO_AT_PENALTY, GAIA_AIR_AT_BONUS] select _hasAT)};
+				if (_caPos isEqualTo _current) then {_s = _s * GAIA_AIR_STICKY};
+				if (_s > _bestScore) then {_bestScore = _s; _best = _caPos};
+			};
+		} forEach _fights;
+	};
 
 	if (_best isEqualTo []) then {
 		if ((_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER) then {[_grp] call _fnc_release};
@@ -280,7 +275,7 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 		if (!_onIt) then {[_grp, _best] call _fnc_task};
 		_grp setVariable ["GAIA_OrderTime", time, false];
 		// Every cycle: the side keeps spotting new enemies there
-		[_grp, _best] call _fnc_reveal;
+		[_grp, _best, [_caSize, GAIA_AIR_FORCED_REVEAL_RADIUS] select (_forced isNotEqualTo [])] call _fnc_reveal;
 	};
 } forEach _order;
 

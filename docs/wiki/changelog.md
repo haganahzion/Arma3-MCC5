@@ -3,6 +3,13 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.1.7
+
+- New Squad Terminal (single player): map, fire support, medevac and air evac
+- New Medevac and Air Evac, with a Friendly Base module for where they fly
+- Reinforcements overhauled: any unit can parachute, fast rope or land on the point
+- AI aircraft join GAIA automatically
+
 ## v5.1.6
 
 - CAS markers only show while a squad needs CAS, with a new callout each time

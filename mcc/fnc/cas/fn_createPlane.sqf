@@ -38,6 +38,9 @@ _plane setdir _heading;
 
 createVehicleCrew _plane;
 
+//Scripted flight: GAIA must not adopt this crew
+(group driver _plane) setVariable ["MCC_noAutoGAIA", true, true];
+
 _plane flyInHeight _flyHight;
 _plane setcaptive _captive;
 

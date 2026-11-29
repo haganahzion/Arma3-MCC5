@@ -32,6 +32,8 @@ GAIA_PF_MIDX		= 0;
 GAIA_PF_NEXT_MPASS	= 0;
 GAIA_PF_NEXT_SECOND	= 0;
 GAIA_PF_NEXT_SWEEP	= 0;
+GAIA_PF_NEXT_AUTOAIR	= 0;
+GAIA_PF_NEXT_AIRWATCH	= 0;
 
 GAIA_PF_HANDLE = [{_this call GAIA_fnc_perFrame}, 0, []] call CBA_fnc_addPerFrameHandler;
 

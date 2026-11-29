@@ -1,3 +1,11 @@
+Changelog v5.1.7:
+	- Squad Terminal (single player): map of friendlies and known enemies, fire support, medevac and air evac calls
+	- Medevac: medical helicopter, medics carry the wounded aboard, treatment in flight; GAIA leaders call it too
+	- Air evac: picks up your whole squad and flies it to a friendly base
+	- New MCC 5 Friendly Base module (Eden) for medevac and air evac destinations
+	- Reinforcements: any unit can parachute (parachute given), fast rope or be landed by helicopter, on the point and without dying
+	- AI aircraft with no orders join GAIA automatically; fire support requests from the terminal
+
 Changelog v5.1.6:
 	- CAS markers only show while a squad needs CAS, with a new callout each time
 	- Fixed GAIA squads stopping at a task and never finishing it

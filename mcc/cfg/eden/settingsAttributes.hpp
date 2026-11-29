@@ -1068,6 +1068,22 @@ class MCC5S_Cat_MCC_GAIA_Air_Support
 				class V2 {name = "On"; value = 1;};
 			};
 		};
+		class MCC5S_MCC_GAIA_AUTO_AIR
+		{
+			displayName = "Aircraft Join GAIA";
+			tooltip = "AI helicopters and planes that have no orders of their own join GAIA by themselves after 20 seconds. Not for aircraft with a player in the group, with waypoints or a task, or flagged MCC_noAutoGAIA\n(addon default: On)\nCBA setting: MCC_GAIA_AUTO_AIR";
+			property = "MCC5S_MCC_GAIA_AUTO_AIR";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 		class MCC5S_MCC_airCallouts
 		{
 			displayName = "Pilot Callouts";
@@ -1334,6 +1350,67 @@ class MCC5S_Cat_MCC_General_Squad_Leader_PDA
 			displayName = "SQL PDA Enabled";
 			tooltip = "Any team leader will have access to a PDA that have a Blueforce tracker\n(addon default: On)\nCBA setting: MCC_allowsqlPDA";
 			property = "MCC5S_MCC_allowsqlPDA";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Insertion
+{
+	displayName = "MCC Insertion";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_insertion_parachuteClass
+		{
+			displayName = "Parachute backpack";
+			tooltip = "Backpack class given to units that jump without a parachute. Their own backpack comes back after landing.\nEmpty = use addon setting. Addon default: B_Parachute\nCBA setting: MCC_insertion_parachuteClass";
+			property = "MCC5S_MCC_insertion_parachuteClass";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_insertion_jumpHeight
+		{
+			displayName = "Jump height (m)";
+			tooltip = "Height above the ground of a normal parachute drop\nEmpty = use addon setting. Number 150 to 1000 (addon default: 300).\nCBA setting: MCC_insertion_jumpHeight";
+			property = "MCC5S_MCC_insertion_jumpHeight";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_insertion_safeDescent
+		{
+			displayName = "Safe descent";
+			tooltip = "Parachute jumpers take no damage until they are on the ground (units on a fast rope are always protected)\n(addon default: On)\nCBA setting: MCC_insertion_safeDescent";
+			property = "MCC5S_MCC_insertion_safeDescent";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_insertion_useACEFastRope
+		{
+			displayName = "Use ACE fast rope";
+			tooltip = "With ACE loaded, helicopters that support it use ACE fast roping (a FRIES is fitted when needed)\n(addon default: On)\nCBA setting: MCC_insertion_useACEFastRope";
+			property = "MCC5S_MCC_insertion_useACEFastRope";
 			expression = "";
 			control = "Combo";
 			typeName = "NUMBER";
@@ -1673,6 +1750,197 @@ class MCC5S_Cat_MCC_Mechanics_Ammo_Type
 			displayName = "Non Lethal Ammo";
 			tooltip = "Magazine classes. Shooting this ammo at a unit closer than 30 meters stuns it instead of killing it. ""auto"" = every shotgun slug magazine found in the loaded mods. Empty (default) = off\nEmpty = use addon setting. Addon default: []\nCBA setting: MCC_nonLeathalAmmo";
 			property = "MCC5S_MCC_nonLeathalAmmo";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Medevac_General
+{
+	displayName = "MCC Medevac - General";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_medevac_enabled
+		{
+			displayName = "Medevac";
+			tooltip = "Allow medevac helicopters for wounded soldiers\n(addon default: On)\nCBA setting: MCC_medevac_enabled";
+			property = "MCC5S_MCC_medevac_enabled";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_airEvac_enabled
+		{
+			displayName = "Air Evac";
+			tooltip = "Allow players to call a helicopter that picks up their squad\n(addon default: On)\nCBA setting: MCC_airEvac_enabled";
+			property = "MCC5S_MCC_airEvac_enabled";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_medevac_maxWounded
+		{
+			displayName = "Wounded Per Trip";
+			tooltip = "Most wounded one medevac helicopter takes\nEmpty = use addon setting. Number 1 to 6 (addon default: 2).\nCBA setting: MCC_medevac_maxWounded";
+			property = "MCC5S_MCC_medevac_maxWounded";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_medevac_searchRadius
+		{
+			displayName = "Search Radius (m)";
+			tooltip = "Medics look for wounded this far from the landing zone\nEmpty = use addon setting. Number 50 to 500 (addon default: 150).\nCBA setting: MCC_medevac_searchRadius";
+			property = "MCC5S_MCC_medevac_searchRadius";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_medevac_maxActive
+		{
+			displayName = "Helicopters Per Side";
+			tooltip = "Most medevac and air evac helicopters a side can have at the same time\nEmpty = use addon setting. Number 1 to 6 (addon default: 2).\nCBA setting: MCC_medevac_maxActive";
+			property = "MCC5S_MCC_medevac_maxActive";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_medevac_cooldown
+		{
+			displayName = "Cooldown (s)";
+			tooltip = "Seconds before the same player or AI group can call another helicopter\nEmpty = use addon setting. Number 0 to 1800 (addon default: 300).\nCBA setting: MCC_medevac_cooldown";
+			property = "MCC5S_MCC_medevac_cooldown";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Medevac_Requests
+{
+	displayName = "MCC Medevac - Requests";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_medevac_gaiaAuto
+		{
+			displayName = "GAIA Leaders Call Medevac";
+			tooltip = "AI leaders of GAIA groups call a medevac when a soldier is badly hurt and no enemy is close\n(addon default: On)\nCBA setting: MCC_medevac_gaiaAuto";
+			property = "MCC5S_MCC_medevac_gaiaAuto";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_medevac_askPlayers
+		{
+			displayName = "Ask Wounded Players";
+			tooltip = "Badly hurt players are asked if they want a medevac (Y for yes, N for no)\n(addon default: On)\nCBA setting: MCC_medevac_askPlayers";
+			property = "MCC5S_MCC_medevac_askPlayers";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Medevac_Helicopters
+{
+	displayName = "MCC Medevac - Helicopters";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_medevac_heliWest
+		{
+			displayName = "Medevac Heli BLUFOR";
+			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: B_Heli_Transport_01_F\nCBA setting: MCC_medevac_heliWest";
+			property = "MCC5S_MCC_medevac_heliWest";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_medevac_heliEast
+		{
+			displayName = "Medevac Heli OPFOR";
+			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: O_Heli_Transport_04_medevac_F\nCBA setting: MCC_medevac_heliEast";
+			property = "MCC5S_MCC_medevac_heliEast";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_medevac_heliIndep
+		{
+			displayName = "Medevac Heli Independent";
+			tooltip = "Helicopter class. On the default, a medical helicopter of the side from a loaded mod is used first\nEmpty = use addon setting. Addon default: I_Heli_Transport_02_F\nCBA setting: MCC_medevac_heliIndep";
+			property = "MCC5S_MCC_medevac_heliIndep";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_airEvac_heliWest
+		{
+			displayName = "Air Evac Heli BLUFOR";
+			tooltip = "Helicopter class. Empty: the side's helicopter with the most seats\nEmpty = use addon setting. Addon default: (empty)\nCBA setting: MCC_airEvac_heliWest";
+			property = "MCC5S_MCC_airEvac_heliWest";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_airEvac_heliEast
+		{
+			displayName = "Air Evac Heli OPFOR";
+			tooltip = "Helicopter class. Empty: the side's helicopter with the most seats\nEmpty = use addon setting. Addon default: (empty)\nCBA setting: MCC_airEvac_heliEast";
+			property = "MCC5S_MCC_airEvac_heliEast";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_airEvac_heliIndep
+		{
+			displayName = "Air Evac Heli Independent";
+			tooltip = "Helicopter class. Empty: the side's helicopter with the most seats\nEmpty = use addon setting. Addon default: (empty)\nCBA setting: MCC_airEvac_heliIndep";
+			property = "MCC5S_MCC_airEvac_heliIndep";
 			expression = "";
 			control = "Edit";
 			typeName = "STRING";
@@ -2041,6 +2309,41 @@ class MCC5S_Cat_MCC_Respawn_Squad_Switch
 				class V1 {name = "Off"; value = 0;};
 				class V2 {name = "On"; value = 1;};
 			};
+		};
+	};
+};
+
+class MCC5S_Cat_MCC_Squad_Terminal
+{
+	displayName = "MCC Squad Terminal";
+	collapsed = 1;
+	class Attributes
+	{
+		class MCC5S_MCC_squadTerminal
+		{
+			displayName = "Squad Terminal";
+			tooltip = "Players can open the MCC 5 Squad Terminal (map, fire support, medevac, air evac). Works in single player only.\n(addon default: On)\nCBA setting: MCC_squadTerminal";
+			property = "MCC5S_MCC_squadTerminal";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_squadTerminalContactAge
+		{
+			displayName = "Enemy contact time";
+			tooltip = "Seconds an enemy contact stays on the Squad Terminal map after your side last saw it\nEmpty = use addon setting. Number 60 to 1200 (addon default: 300).\nCBA setting: MCC_squadTerminalContactAge";
+			property = "MCC5S_MCC_squadTerminalContactAge";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
 		};
 	};
 };

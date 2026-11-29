@@ -8,6 +8,8 @@
 	is dropped. Fights are ranked with GAIA_fnc_prioritizeCAs and marked:
 		red    - armor or AA, or a strong enemy (MCC_CALLOUT_RED_POINTS)
 		yellow - any other enemy our squads are fighting
+	Fire support requests a player sent for this side while only players fly armed aircraft
+	(MCC_fnc_fireSupportRequest, MCC_FS_CALLOUT_VAR) come first as urgent callouts until they run out.
 	The list is only broadcast when it changed.
 	Params:
 		0: SIDE
@@ -15,6 +17,7 @@
 	Published: MCC_CALLOUT_VAR + side suffix = [[position, urgency, class, enemy points], ...] best first
 */
 #include "airCalloutsDefines.hpp"
+#include "..\fireSupport\fireSupportDefines.hpp"
 
 params [["_side", sideUnknown, [sideUnknown]]];
 if (!isServer || {isNil "GAIA_fnc_analyzeTargets"}) exitWith {};
@@ -52,6 +55,25 @@ if (_caList isNotEqualTo []) then {
 			_callouts pushBack [[round (_caPos select 0), round (_caPos select 1), 0], _urgency, _class, round _enemy];
 		};
 	} forEach _sorted;
+	_callouts resize ((count _callouts) min MCC_CALLOUT_MAX);
+};
+
+// Player requests: urgent and first; a fight on the same spot is shown once
+private _reqVar = MCC_FS_CALLOUT_VAR + _suffix;
+private _requests = [];
+// Unscheduled, so a request that arrives right now is not lost
+isNil {
+	_requests = (missionNamespace getVariable [_reqVar, []]) select {time < (_x select 1)};
+	missionNamespace setVariable [_reqVar, _requests];
+};
+if (_requests isNotEqualTo []) then {
+	_callouts = _callouts select {
+		private _spot = _x select 0;
+		(_requests findIf {((_x select 0) distance2D _spot) < MCC_CALLOUT_SAME_SPOT}) < 0
+	};
+	_callouts = (_requests apply {
+		[[round ((_x select 0) select 0), round ((_x select 0) select 1), 0], MCC_CALLOUT_URGENT, _x select 2, 0]
+	}) + _callouts;
 	_callouts resize ((count _callouts) min MCC_CALLOUT_MAX);
 };
 

@@ -36,7 +36,7 @@ private _result = ["Reinforcements", [
 	["Start distance (m)", _distances apply {str _x}],
 	["Behavior after landing (air)", _behaviors apply {_x select 0}],
 	["MCC zone number (GAIA / motorized)", ""]
-], "Motorized reinforcements need a road near the start point."] call MCC_fnc_initDynamicDialog;
+], "Air: any infantry of the faction, landed on the point. GAIA behaviors need a zone number. Motorized needs a road near the start point."] call MCC_fnc_initDynamicDialog;
 
 if (_result isEqualTo []) exitWith {deleteVehicle _module};
 

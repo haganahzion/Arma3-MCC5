@@ -1,6 +1,7 @@
 /*=================================================================MCC_fnc_curatorParadrop==========================================================================
 	Zeus module "Paradrop Units": flies a group (the unit the module was placed on) or all players of a side to the module
-	position and drops them by parachute, drop pods or HALO (MCC_fnc_realParadrop).
+	position and inserts them by parachute, drop pods, HALO, fast rope or helicopter landing (MCC_fnc_realParadrop).
+	Any unit can be inserted: units without a parachute get one for the jump and their own backpack back after landing.
 	Params:
 		0: OBJECT - the placed module
 	Returns: nothing
@@ -24,7 +25,7 @@ private _headings = ["North","North-East","East","South-East","South","South-Wes
 
 private _result = ["Paradrop Units", [
 	["Who", ["Group the module was placed on","All players","All West players","All East players","All Independent players"]],
-	["Method", ["Parachute","Drop pods","H.A.L.O"]],
+	["Method", ["Parachute","Drop pods","H.A.L.O","Fast rope (helicopter)","Helicopter landing"]],
 	["Coming from", _headings]
 ], "Place the module on a unit to drop its group."] call MCC_fnc_initDynamicDialog;
 
@@ -51,8 +52,8 @@ private _dirFrom = (_result select 2) * 45;
 private _spawn = _dropPos getPos [2000, _dirFrom];
 private _away = _dropPos getPos [2000, _dirFrom + 180];
 
-//MCC_fnc_realParadrop: 0 = units list, method 0 parachute / 1 drop pods / 2 HALO
+//MCC_fnc_realParadrop: 0 = units list, method 0 parachute / 1 drop pods / 2 HALO / 3 fast rope / 4 landing
 [_dropPos, _units, 0, _result select 1, _spawn, _away] remoteExec ["MCC_fnc_realParadrop", 2];
-[objNull, format ["Paradropping %1 units", count _units]] call BIS_fnc_showCuratorFeedbackMessage;
+[objNull, format ["Inserting %1 units", count _units]] call BIS_fnc_showCuratorFeedbackMessage;
 
 deleteVehicle _module;

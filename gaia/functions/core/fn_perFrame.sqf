@@ -16,6 +16,8 @@ Description:
 		- every ~1 s: refresh the player list (GAIA_PLAYER_LIST) and run
 		  GAIA_fnc_cacheRestoreTick.
 		- every ~10 s: GAIA_fnc_registrySweep.
+		- every GAIA_AUTO_AIR_INTERVAL s: GAIA_fnc_autoAir (AI aircraft without orders join GAIA),
+		  every GAIA_AUTO_AIR_WATCH_INTERVAL s: GAIA_fnc_autoAirWatch (they leave again when given orders).
 		- every ~1 s: GAIA_fnc_hcBalance (headless client list, round robin
 		  transfer of newly spawned GAIA groups to the headless clients).
 	Headless client, every frame:
@@ -29,6 +31,8 @@ Parameters:
 Returns:
 	nothing
 ---------------------------------------------------------------------------- */
+#include "..\gaiaDefines.hpp"
+
 private _now = time;
 
 //------------------------------- Server only work -------------------------------
@@ -62,6 +66,16 @@ if (isServer) then {
 				_registered, count GAIA_CACHE_GROUPS, count GAIA_PF_SNAP, count GAIA_PF_MSNAP,
 				count (missionNamespace getVariable ["MCC_GAIA_CACHE_STAGE2", []]), round diag_fps];
 		};
+	};
+
+	//AI aircraft nobody gives orders to join GAIA
+	if (_now >= (missionNamespace getVariable ["GAIA_PF_NEXT_AUTOAIR", 0])) then {
+		GAIA_PF_NEXT_AUTOAIR = _now + GAIA_AUTO_AIR_INTERVAL;
+		[] call GAIA_fnc_autoAir;
+	};
+	if (_now >= (missionNamespace getVariable ["GAIA_PF_NEXT_AIRWATCH", 0])) then {
+		GAIA_PF_NEXT_AIRWATCH = _now + GAIA_AUTO_AIR_WATCH_INTERVAL;
+		[] call GAIA_fnc_autoAirWatch;
 	};
 
 	//Per group tick

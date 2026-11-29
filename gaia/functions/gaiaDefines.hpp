@@ -171,3 +171,40 @@
 #define GAIA_TASK_HUNT_RETARGET		40
 // With the area empty, the group stands within this distance (m) of the objective
 #define GAIA_TASK_HOLD_RADIUS		25
+
+//------------------------------ Aircraft join GAIA on their own (GAIA_fnc_autoAir) ------------------------------
+// Seconds between two checks, and how long a new air group is left alone first (time for Zeus or a script to give it orders)
+#define GAIA_AUTO_AIR_INTERVAL		20
+#define GAIA_AUTO_AIR_GRACE			20
+// Sides whose AI aircraft join GAIA
+#define GAIA_AUTO_AIR_SIDES			[west, east, independent]
+// Group or vehicle flag that keeps an aircraft out of GAIA (set it true in any script or in the init field)
+#define GAIA_AUTO_AIR_OPTOUT		"MCC_noAutoGAIA"
+// Group variable: mission time the group was first seen without orders
+#define GAIA_AUTO_AIR_SEEN			"GAIA_autoAirSeen"
+// A zone used by the side's GAIA groups within this distance (m) is joined, else a new zone of this size is made
+#define GAIA_AUTO_AIR_ZONE_SEARCH	5000
+#define GAIA_AUTO_AIR_ZONE_SIZE		[1000, 1000]
+// Combat mode of a group told to never fire (MCC CAS runs, transports): left alone
+#define GAIA_AUTO_AIR_HOLD_MODE		"BLUE"
+// Planning mode of a leader that was given a direct move order
+#define GAIA_AUTO_AIR_DIRECT_MOVE	"LEADER DIRECT"
+// Group flag of an aircraft that joined by itself, and its orders as GAIA left them at the end of the last
+// cycle: [waypoint count, last waypoint position, direct move]
+#define GAIA_AUTO_AIR_FLAG			"GAIA_autoAir"
+#define GAIA_AUTO_AIR_SIG			"GAIA_autoAirSig"
+// Seconds between two checks whether someone else gave orders to an aircraft that joined by itself
+#define GAIA_AUTO_AIR_WATCH_INTERVAL	5
+// missionNamespace flag (+ GAIA_fnc_sideSuffix): a GAIA cycle of that side is running and may change waypoints
+#define GAIA_CYCLE_RUNNING_VAR		"GAIA_cycleRunning_"
+
+//------------------------------ Fire support requests from players (MCC_fnc_fireSupportRequest) ------------------------------
+// Group variable of an aircraft sent to a player's request: [position, until mission time]
+#define GAIA_AIR_FORCED_VAR			"GAIA_airForced"
+// Seconds an aircraft stays on a player's request
+#define GAIA_AIR_FORCED_TIME		240
+// Group variable of a mortar or artillery group firing for a player: mission time until GAIA keeps that fire mission going
+#define GAIA_FIRE_REQUEST_VAR		"GAIA_fireRequestUntil"
+#define GAIA_FIRE_REQUEST_TIME		180
+// Enemies revealed to an aircraft within this distance (m) of a player's request
+#define GAIA_AIR_FORCED_REVEAL_RADIUS	300

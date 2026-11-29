@@ -11,9 +11,18 @@
 //	_faction					String, Faction name.
 //	_startPosDir				Array, spawn and de-spawn location for the reinforcement.
 //	_maxUnits				Number (optional), most units (crew and cargo) to create, -1 (default) = no limit, other negatives = none
+//	_insertion				Number (optional), 0 (default) motorized by road, 1 parachute, 2 fast rope, 3 helicopter landing (air insertion by MCC_fnc_paratroops)
 //===========================================================================================================================================================================
 #define REINF_NO_CAP -1
 #define REINF_UNLIMITED 1e6
+#define REINF_BY_ROAD 0
+#define REINF_BY_PARACHUTE 1
+#define REINF_BY_FASTROPE 2
+#define REINF_BY_LANDING 3
+//Sizes 9-11 (small, medium, large) and the MCC_fnc_paratroops type offset of each air insertion
+#define REINF_SIZE_FIRST 9
+#define REINF_SIZE_COUNT 3
+#define REINF_PARA_OFFSETS [0, 0, 6, 3]
 
 private ["_unitsArray","_endPos","_side","_size","_zoneMarker","_faction","_startPosDir","_vehiclesArray","_groupVehicles","_limit",
          "_counter","_vehicleClass","_nearRoads","_vehicle","_vehiclesTypesArray","_cargoyGroupArray"];
@@ -40,6 +49,14 @@ if (TypeName _side == "STRING") then
 		case "GUER": {_side = resistance};
 		case "CIV": {_side = civilian};
 	};
+};
+
+//Air insertion: the same faction, zone and cap, brought in by helicopter
+private _insertion = param [7, REINF_BY_ROAD, [0]];
+if (_insertion > REINF_BY_ROAD) exitWith {
+	private _sizeIndex = ((_size - REINF_SIZE_FIRST) max 0) min (REINF_SIZE_COUNT - 1);
+	private _paraType = _sizeIndex + (REINF_PARA_OFFSETS select ((_insertion min REINF_BY_LANDING) max REINF_BY_ROAD));
+	[_endPos, _side, _paraType, _zoneMarker, "MOVE", "AWARE", _faction, _startPosDir, _maxUnits] call MCC_fnc_paratroops;
 };
 
 _unitsArray 	= [_faction,"soldier","men",false] call MCC_fnc_makeUnitsArray;

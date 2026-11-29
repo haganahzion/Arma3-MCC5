@@ -26,3 +26,4 @@
 #include "MCC_Module_convoy.hpp"
 #include "MCC_Module_fireMission.hpp"
 #include "MCC_Module_music.hpp"
+#include "MCC_Module_friendlyBase.hpp"

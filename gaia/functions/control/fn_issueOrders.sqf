@@ -184,6 +184,9 @@ _caPriority = _caInfo;
 						and
 						//He has actualy opened up his mortar rounds by atleast first cycle
 						(_x getVariable ["GAIA_MortarRound",0]>0)
+						and
+						//A player called this fire mission (MCC_fnc_fireSupportRequest): it is no CA, keep firing
+						((_x getVariable [GAIA_FIRE_REQUEST_VAR, -1]) < time)
 					)
 			then {
 							/*player globalchat "1";*/

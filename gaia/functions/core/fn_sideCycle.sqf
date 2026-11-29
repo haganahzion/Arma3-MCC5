@@ -16,7 +16,13 @@ Parameters:
 Returns:
 	ARRAY - debug marker list to pass to the next cycle
 ---------------------------------------------------------------------------- */
+#include "..\gaiaDefines.hpp"
+
 params [["_side", sideEmpty, [sideEmpty]], ["_mklist", [], [[]]]];
+
+// While the cycle runs GAIA may change waypoints: GAIA_fnc_autoAirWatch waits for the end
+private _runningVar = GAIA_CYCLE_RUNNING_VAR + ([_side] call GAIA_fnc_sideSuffix);
+missionNamespace setVariable [_runningVar, true];
 
 private _t0 = diag_tickTime;
 
@@ -57,6 +63,14 @@ sleep 0.1;
 private _t8 = diag_tickTime;
 [_side] call GAIA_fnc_issueOrders;
 private _t9 = diag_tickTime;
+
+// Note the orders GAIA left for the aircraft that joined by themselves, in one go with the end of the cycle
+isNil {
+	{
+		if ((side _x) isEqualTo _side) then {_x setVariable [GAIA_AUTO_AIR_SIG, [_x] call GAIA_fnc_autoAirSig]};
+	} forEach (missionNamespace getVariable ["GAIA_AUTO_AIR_GROUPS", []]);
+	missionNamespace setVariable [_runningVar, false];
+};
 
 if (MCC_GAIA_DEBUG) then {
 	private _ms = {(((_this select 1) - (_this select 0)) * 1000) toFixed 1};

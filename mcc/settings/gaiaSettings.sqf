@@ -423,6 +423,15 @@
 ] call CBA_fnc_addSetting;
 
 [
+    "MCC_GAIA_AUTO_AIR",
+    "CHECKBOX",
+    ["Aircraft Join GAIA","AI helicopters and planes that have no orders of their own join GAIA by themselves after 20 seconds. Not for aircraft with a player in the group, with waypoints or a task, or flagged MCC_noAutoGAIA"],
+    ["MCC GAIA", "Air Support"],
+    true,
+    true
+] call CBA_fnc_addSetting;
+
+[
     "MCC_airCallouts",
     "CHECKBOX",
     ["Pilot Callouts","Pilots and gunners of armed aircraft see where friendly squads have spotted enemies: red markers are urgent (armor, AA, troops in a hard fight), yellow ones less urgent. Also in Zeus remote control"],

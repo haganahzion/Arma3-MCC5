@@ -4,7 +4,7 @@ class CfgPatches
 
 	class mcc_sandbox
 	{
-		units[] = {"mcc_sandbox_module", "mcc_sandbox_moduleSF", "mcc_sandbox_moduleRestrictedZone", "mcc_sandbox_moduleILS", "mcc_sandbox_moduleStartLocations", "MCC_Module_settings", "mcc_sandbox_moduleGAIASettings", "MCC_Module_settingsMechanics", "MCC_Module_settingsRadio", "MCC_Module_settingsMedicSystem", "mcc_sandbox_modulevehicleSpawner", "MCC_Module_createEvac", "MCC_Module_createIED", "MCC_Module_createArmedCivilian", "MCC_Module_campaignInit", "MCC_Module_captureZone", "MCC_module_vehicleRespawn", "MCC_Module_inGameUI", "mcc_Module_createZones", "MCC_Module_settingsRS", "MCC_Module_createIntel", "MCC_Module_addValor", "MCC_Module_settingsMissionWizard", "MCC_Module_missionWizard", "MCC_Module_convoy", "MCC_Module_fireMission", "MCC_Module_music"};
+		units[] = {"mcc_sandbox_module", "mcc_sandbox_moduleSF", "mcc_sandbox_moduleRestrictedZone", "mcc_sandbox_moduleILS", "mcc_sandbox_moduleStartLocations", "MCC_Module_settings", "mcc_sandbox_moduleGAIASettings", "MCC_Module_settingsMechanics", "MCC_Module_settingsRadio", "MCC_Module_settingsMedicSystem", "mcc_sandbox_modulevehicleSpawner", "MCC_Module_createEvac", "MCC_Module_createIED", "MCC_Module_createArmedCivilian", "MCC_Module_campaignInit", "MCC_Module_captureZone", "MCC_module_vehicleRespawn", "MCC_Module_inGameUI", "mcc_Module_createZones", "MCC_Module_settingsRS", "MCC_Module_createIntel", "MCC_Module_addValor", "MCC_Module_settingsMissionWizard", "MCC_Module_missionWizard", "MCC_Module_convoy", "MCC_Module_fireMission", "MCC_Module_music", "MCC_Module_friendlyBase"};
 		weapons[] = {};
 		requiredVersion = 1.00;
 		requiredAddons[] = {"A3_Modules_F",
@@ -17,7 +17,7 @@ class CfgPatches
 		author = "shay_gman";
 		name = "MCC Sandbox";
 		versionDesc = "MCC Sandbox 5";
-		version = "5.1.6";
+		version = "5.1.7";
 	};
 
 	class mcc_sandbox_curatorExp

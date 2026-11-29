@@ -296,6 +296,7 @@ if (tolower _planeType in ["west","east","guer","civ","logic"]) then  {
 		_plane1 = _planeArray select 0;
 		_plane1 setposasl _planePos;
 		_pilotGroup1 = group _plane1;
+		_pilotGroup1 setVariable ["MCC_noAutoGAIA", true, true];
 		_pilot1		= driver _plane1;
 
 		//--- Play radio

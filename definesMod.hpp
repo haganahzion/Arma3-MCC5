@@ -1,5 +1,5 @@
 #define MCCPATH "\mcc_sandbox_mod\"
-#define MCCVersion "(v5.1.6)"
+#define MCCVersion "(v5.1.7)"
 #define MCCMODE true
 
 class RscMapControl;
@@ -24,6 +24,7 @@ class UnitList;
 #include "\mcc_sandbox_mod\mcc\dialogs\mcc_saveLoadScreen.hpp"
 #include "\mcc_sandbox_mod\mcc\dialogs\mcc_3d_dialog.hpp"
 #include "\mcc_sandbox_mod\mcc\Dialogs\mcc_boxGen.hpp"
+#include "\mcc_sandbox_mod\mcc\Dialogs\mcc_squadTerminal.hpp"
 #include "\mcc_sandbox_mod\mcc\Dialogs\mcc_groupsGen.hpp"
 #include "\mcc_sandbox_mod\mcc\Dialogs\mcc_MWMainDialog.hpp"
 #include "\mcc_sandbox_mod\mcc\Dialogs\MCC_FrontLineDialog.hpp"

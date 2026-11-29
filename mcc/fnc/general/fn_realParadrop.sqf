@@ -1,3 +1,27 @@
+/*==================================================================MCC_fnc_realParadrop============================================================================
+	Server: flies existing units (players or AI) to a position and inserts them.
+	Params:
+		0: ARRAY - drop position
+		1: ARRAY - units, or groups when 2 is not 0
+		2: NUMBER - 0 the list holds units, else groups
+		3: NUMBER - method: 0 parachute, 1 drop pods, 2 HALO, 3 fast rope (helicopter), 4 helicopter landing
+		4: ARRAY - spawn position of the aircraft
+		5: ARRAY - where the aircraft flies to and is deleted
+	Returns: nothing
+//==================================================================================================================================================================*/
+#include "..\insertion\insertionDefines.hpp"
+//Methods
+#define RPD_PARACHUTE 0
+#define RPD_PODS 1
+#define RPD_HALO 2
+#define RPD_FASTROPE 3
+#define RPD_LANDING 4
+//Units per aircraft: aircraft, helicopter insertions
+#define RPD_CHUNK_PLANE 12
+#define RPD_CHUNK_HELI 8
+//Seconds to wait for one unit to board
+#define RPD_BOARD_TIMEOUT 15
+if !(["MCC_fnc_realParadrop"] call MCC_fnc_remoteTrusted) exitWith {};
 private ["_pos", "_units", "_spawn","_away","_plane","_pilot","_wp","_UMUnit","_isHalo","_flightHight","_unitsArray","_unit","_chockArray","_heliClass","_pod","_fnc_findVehicles"];
 _pos 		= _this select 0;
 _units 		= _this select 1;
@@ -9,11 +33,15 @@ _away		= _this select 5;
 if (count _units == 0) exitWith {};
 
 
+private _heliInsert = _isHalo in [RPD_FASTROPE, RPD_LANDING];
+private _chunkSize = [RPD_CHUNK_PLANE, RPD_CHUNK_HELI] select _heliInsert;
 _flightHight = switch (_isHalo) do
 				{
-					case 1:{400};
-					case 2:{4000};
-					default{300};
+					case RPD_PODS:{400};
+					case RPD_HALO:{INSERT_HALO_ATL};
+					case RPD_FASTROPE;
+					case RPD_LANDING:{INSERT_HELI_APPROACH_ATL};
+					default{missionNamespace getVariable [INSERT_SET_JUMP_ATL, INSERT_JUMP_ATL]};
 				};
 
 _spawn set [2,(_spawn select 2) + _flightHight];
@@ -25,7 +53,7 @@ _chockArray = [];
 if (_UMUnit==0) then {
 	{
 		_unitsArray pushBack _x;
-		if (count _unitsArray >= 12) then {
+		if (count _unitsArray >= _chunkSize) then {
 			_chockArray pushBack _unitsArray;
 			_unitsArray	= [];
 		};
@@ -34,7 +62,7 @@ if (_UMUnit==0) then {
 	{
 		{
 			_unitsArray pushBack _x;
-			if (count _unitsArray >= 12) then {
+			if (count _unitsArray >= _chunkSize) then {
 				_chockArray  pushBack _unitsArray;
 				_unitsArray	= [];
 			};
@@ -89,6 +117,17 @@ _fnc_findVehicles = {
 	};
 
 	_return
+};
+
+//Helicopter insertions: a helicopter of the faction, else the side's transport helicopter
+if (_heliInsert) then {
+	_heliClass = switch (side (_units select 0)) do {
+		case west: {"B_Heli_Transport_01_F"};
+		case east: {"O_Heli_Light_02_unarmed_F"};
+		default {"I_Heli_Transport_02_F"};
+	};
+	_class = [_chockArray,"helicopterrtd","helicopterX"] call _fnc_findVehicles;
+	if (_class != "") then {_heliClass = _class};
 };
 
 if (_isHalo == 0) then  {
@@ -161,12 +200,20 @@ if (_isHalo == 0) then  {
 	for "_x" from 0 to (count _unitsArray -1) step 1 do {
 		_unit = _unitsArray select _x;
 		_null = [_plane, _unit,_x] remoteExec ["MCC_fnc_realParadropPlayer", _unit];
-		waitUntil {_unit in crew _plane};
+		private _boardTimeout = time + RPD_BOARD_TIMEOUT;
+		waitUntil {sleep 0.2; _unit in crew _plane || {time > _boardTimeout}};
+	};
+
+	//Parachute, HALO, fast rope and landing: the insertion flies the aircraft, drops the units on the point and deletes it
+	if (_isHalo != RPD_PODS) then {
+		private _mode = [INSERT_MODE_PARA, INSERT_MODE_ROPE, INSERT_MODE_LAND] select (([RPD_FASTROPE, RPD_LANDING] find _isHalo) + 1);
+		[_plane, _unitsArray, _pos, _mode, _away, _isHalo == RPD_HALO, _flightHight] spawn MCC_fnc_insertionFly;
 	};
 
 
 
-	//Set waypoint
+	//Drop pods: waypoint, pod release and clean up as before
+	if (_isHalo == RPD_PODS) then {
 	_wp = (group _plane) addWaypoint [_away, 0];	//Add WP
 	_wp setWaypointStatements ["true", ""];
 	_wp setWaypointType "MOVE";
@@ -195,6 +242,7 @@ if (_isHalo == 0) then  {
 		};
 
 		[group _pilot, _pilot, _plane, _away] spawn MCC_fnc_deletePlane;
+	};
 	};
 
 	sleep 5;

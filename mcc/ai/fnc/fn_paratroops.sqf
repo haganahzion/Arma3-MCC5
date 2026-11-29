@@ -20,9 +20,17 @@
 //	_startPosDir				Array, spawn and de-spawn location for the helicopter.
 //	_maxUnits					Number (optional), most units (helicopter crew and cargo) to create, -1 (default) = no limit, other negatives = none
 //==============================================================================================================================================================*/
+#include "..\..\fnc\insertion\insertionDefines.hpp"
 #define PARA_MIN_CARGO 2
 #define PARA_NO_CAP -1
 #define PARA_UNLIMITED 1e6
+//Most cargo per insertion size (small, medium, large) and per spawned group
+#define PARA_GROUP_SMALL 6
+#define PARA_GROUP_MEDIUM 12
+#define PARA_GROUP_LARGE 18
+#define PARA_GROUP_SIZE 6
+//MCC_fnc_manageWp waypoint type "SAD"
+#define PARA_WP_SAD 3
 private ["_away","_p_mcc_zone_markername","_heli","_heliCrew","_pos","_paraSide", "_paraType", "_helitype","_heli_pilot","_spawn","_heliPilot","_gunnersGroup","_type","_entry","_turrets","_path", "_timeOut","_unit", "_side", "_spawnParaGroup", "_paraGroupArray", "_paraGroup", "_paraMode", "_heliCrewCount","_p_mcc_spawnfaction", "_p_mcc_zone_behavior", "_mcc_awareness", "_newParaGroup", "_rampOutPos", "_flyHeight","_dropPos", "_rope", "_ropes","_vehicleClass"];
 
 if !(["MCC_fnc_paratroops"] call MCC_fnc_remoteTrusted) exitWith {};
@@ -226,19 +234,12 @@ if (count _newHeliClassesArray > 0) then {
 
 if (_helitype == "") exitWith {diag_log format ["MCC Warning: faction %1 has no helicopter with seats, no aerial reinforcement", _p_mcc_spawnfaction]};
 
-if ( _paraType < 3 ) then {
-	_paraMode = 0; // paradrop
-	_flyHeight = 400;
+//Mode follows the insertion type: 0-2 parachute, 3-5 drop-off (landing), 6-8 fast rope
+_paraMode = [INSERT_MODE_PARA, INSERT_MODE_LAND, INSERT_MODE_ROPE] select (((floor (_paraType / 3)) max 0) min 2);
+_flyHeight = if (_paraMode == INSERT_MODE_PARA) then {
+	missionNamespace getVariable [INSERT_SET_JUMP_ATL, INSERT_JUMP_ATL]
 } else {
-	if ( _paraType < 6 ) then
-	{
-		_paraMode = 1; // drop-off
-	}
-	else
-	{
-		_paraMode = 2; // fast-rope
-	};
-	_flyHeight = 50;
+	INSERT_HELI_APPROACH_ATL
 };
 
 //The helicopter crew must fit under the cap
@@ -258,6 +259,7 @@ _unitsLeft = (_unitsLeft - (count crew _heli)) max 0;
 _heliCrew			= group _heli;
 _heliPilot			= driver _heli;
 crew _heli joinSilent _heliCrew;
+_heliCrew setVariable [INSERT_VAR_NO_GAIA, true, true];
 
 if ( _heliType == "I_Heli_Transport_02_F" ) then
 {
@@ -277,350 +279,86 @@ if ( _heliType == "I_Heli_Transport_02_F" ) then
 
 _heli setBehaviour "CARELESS";
 
-_heliCrewCount = count (crew _heli);
+//Drop-off and fast rope fly back where they came from, a parachute drop flies on
+if (_paraMode != INSERT_MODE_PARA) then {_away = _spawn};
 
-// In case of drop-off or fast-rope return to start position
-if ( _paraMode > 0 ) then {
-	_away = _spawn;
-	_heli flyInHeight _flyHeight;
-	_heliPilot flyInHeight _flyHeight;
-};
-
-private ["_cargoNum","_unitsArray","_i","_type","_z","_cargoGroups"];
+private ["_cargoNum","_cargoGroups","_spawnGround"];
 //--------spawn the jumping group----------------------
-_cargoNum = ([_helitype, "allCargo"] call MCC_fnc_crewCount) min _unitsLeft; //populate heli before kick off
+//On the ground far from the drop point, then straight into the helicopter. Whoever finds no seat is deleted.
+_spawnGround = [_spawn select 0, _spawn select 1, 0];
+_cargoNum = ([_helitype, "allCargo"] call MCC_fnc_crewCount) min _unitsLeft;
+_cargoNum = _cargoNum min ([PARA_GROUP_SMALL, PARA_GROUP_MEDIUM, PARA_GROUP_LARGE] select (_paraType % 3));
 _cargoGroups = [];
 
-if (_cargoNum > 0) then {
+for "_i" from 0 to (ceil (_cargoNum / PARA_GROUP_SIZE)) step 1 do {
+	if (_cargoNum <= 0) exitWith {};
 
-	//Limit group size
-	switch (_paraType % 3) do {
-		case 0:
-		{
-			_cargoNum =  _cargoNum min 6
-		};
-
-		case 1:
-		{
-			_cargoNum =  _cargoNum min 12
-		};
-
-		default
-		{
-			_cargoNum =  _cargoNum min 18
-		};
-	};
-
-	//lets spawn groups
-	for "_i" from 0 to (ceil (_cargoNum /6)) step 1 do {
-		if (_cargoNum <= 0) exitWith {};
-
-		if !( _customParaGroup ) then {
-			_unitspawned=[[100,100,5000], _side, ([_spawnParaGroup] call MCC_fnc_configFromString),[],[],[0.1,(missionNamespace getVariable ["MCC_AI_Skill",0.5])],[],[(6 min _cargoNum), 0]] call MCC_fnc_spawnGroup;
-			sleep 0.1;
-		} else {
-
-			_unitspawned = createGroup _side;
-
-			for "_z" from 1 to (6 min _cargoNum) step 1 do	{
-				_type = _spawnParaGroup select round (random 4);
-				_unit = _unitspawned createUnit [_type, _spawn, [], 0.5, "NONE"];
-
-				//Curator
-				{_x addCuratorEditableObjects [[_unit],false]} forEach allCurators;
-			};
-		};
-
-		//Seat limit and the unit cap
-		private _members = units _unitspawned;
-		if (count _members > _cargoNum) then {
-			{deleteVehicle _x} forEach (_members select [_cargoNum, count _members]);
-			_members resize _cargoNum;
-		};
-		_members = ["trim", [_members, "gen"]] call MCC_fnc_MWbudget;
-		if (_members isEqualTo []) exitWith {deleteGroup _unitspawned};
-
-		_cargoGroups pushBack _unitspawned;
-		_cargoNum = _cargoNum - (count _members);
-
-		{
-			_x assignAsCargo _heli;
-			_x moveInCargo _heli;
-			_x setSkill ["aimingspeed", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
-			_x setSkill ["spotdistance", (missionNamespace getVariable ["MCC_AI_Spot",0.3])];
-			_x setSkill ["aimingaccuracy", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
-			_x setSkill ["aimingshake", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
-			_x setSkill ["spottime", (missionNamespace getVariable ["MCC_AI_Spot",0.3])];
-			_x setSkill ["commanding", (missionNamespace getVariable ["MCC_AI_Command",0.5])];
-			_x setSkill ["general", (missionNamespace getVariable ["MCC_AI_Skill",0.5])];
-			/*
-				removeBackpack _x;
-				_x addBackpack "B_Parachute";
-			*/
-		} forEach _members;
-	};
-};
-
-_dropPos = _pos findEmptyPosition [10,150,_heliType];
-if ( count _dropPos == 0 ) then { _dropPos = _pos; };
-
-//Set waypoint
-_heliCrew move _pos;
-(driver _heli) move _pos;
-
-_heli setSpeedMode "FULL";
-
-waitUntil { sleep 1;(driver _heli) move _pos;(_heli distance2d _dropPos) < 100};  // include heli heigth else if flying higher then 250 m this wil be 'true'
-
-//Open doors
-[_heli,true] spawn MCC_fnc_heliOpenCloseDoor;
-
-// toss ropes for fast-rope
-if ( _paraMode == 2 ) then {
-
-	_heli flyInHeight 35;
-	sleep 4;
-	doStop (driver _heli);
-	_timeOut = time + 10;
-	waitUntil { sleep 1; ( (abs(speed _heli) < 0.5) && ((getPos _heli select 2) < 50) )  || !alive _heli || !alive (driver _heli) || time > _timeOut};
-	if ( !alive _heli || !alive (driver _heli)) exitWith {};
-
-	{
-		_rope = ropeCreate [_heli, _x,55,[10],[10], true];
-		_actualRopes set [count _actualRopes, _rope];
-		/*
-		_rope = createVehicle ["land_rope_f", [0,0,0], [], 0, "CAN_COLLIDE"];
-		sleep 0.3;
-		_rope allowDamage false;
-		_rope disableCollisionWith _heli;
-		_actualRopes set [count _actualRopes, _rope];
-		_rope setdir (getdir _heli);
-		_rope attachto [_heli, _x];
-		*/
-		sleep 0.5;
-	} forEach _ropes;
-};
-
-{
-	[units _x] allowGetIn false;
-	[_x, _heli, _p_mcc_zone_markername, _p_mcc_zone_behavior, _p_mcc_awareness, _paraMode, _paraType, _actualRopes, (_forEachIndex % 2), count _cargoGroups] spawn
-	{
-		private ["_paraGroup", "_dir", "_p_mcc_zone_markername", "_p_mcc_zone_behavior", "_p_mcc_awareness", "_paraMode", "_paraType",
-					"_actualRopes", "_rope", "_index", "_number"];
-
-		_paraGroup 	= _this select 0;
-		_heli = (_this select 1);
-		_p_mcc_zone_markername = _this select 2;
-		_p_mcc_zone_behavior = _this select 3;
-		_p_mcc_awareness = _this select 4;
-		_paraMode = _this select 5;
-		_paraType = _this select 6;
-		_actualRopes = _this select 7;
-		_index = _this select 8;
-		_number = _this select 9;
-		_dir = (direction _heli) + 180;
-
-		 switch ( _paraMode ) do
-		{
-			case 0: // paradrop
-			{
-				_heli flyInHeight (getPosATL _heli select 2); // to maintain current altitude
-				{
-					if (typeOf _heli == "I_Heli_Transport_02_F") then
-					{
-						sleep 1.6;
-
-						_d = if ((speed _heli) <= 40) then {6} else {5};
-
-						_rampOutPos = [_heli, _d, ((getDir _heli) + 180)] call BIS_fnc_relPos;
-						_altitude = getPosATL _heli;
-
-						_a = if ((speed _heli) <= 40) then {3} else {0};
-
-						_rampOutPos set [2, ((_altitude select 2) - _a)];
-
-						_x setPosATL _rampOutPos;
-						_x setDir ((getDir _heli) + 180);
-					}
-					else
-					{
-						sleep 0.8;
-					};
-
-					_x allowDamage false;
-					_x action ["GETOUT",vehicle _x];
-					unassignVehicle _x;
-					//_x action ["GetOut",vehicle _x];
-					sleep 1;
-					_chute = createVehicle ["NonSteerable_Parachute_F", position _x, [], ((_dir)-5+(random 10)), 'NONE'];
-					_chute setPos (getPos _x);
-					_chute setDir ((_dir)-5+(random 10));
-					_x setDir ( direction _chute );
-					_chute setPos (getPos _x);
-					_x moveindriver _chute;
-					(vehicle _x) setDir ((_dir)-5+(random 10));
-					_x allowDamage true;
-				} foreach (units _paraGroup);
-			};
-
-			case 1: // drop-off
-			{
-				{
-					_x allowDamage false;
-					unassignVehicle _x;
-					waituntil {isTouchingGround _x};
-					_x allowDamage true;
-				} foreach (units _paraGroup);
-			};
-
-			case 2: // fast-rope
-			{
-				_heli doMove (getPosATL _heli);
-				//doStop _heli;
-				doStop driver _heli;
-
-				{
-					if ( _number > 1 ) then
-					{
-						_rope = _actualRopes select _index;
-					}
-					else
-					{
-						_rope = _actualRopes select (_forEachIndex % 2);
-					};
-
-					[_x, _rope] spawn
-						{
-							private ["_unit", "_zc", "_zdelta", "_rope"];
-							_unit = _this select 0;
-							_rope = _this select 1;
-							_zdelta = 7 / 10;
-							_zc = -4;
-
-							if (isNil "_rope") exitWith {};
-
-							_unit action ["GETOUT", vehicle _unit];
-							unassignVehicle _unit;
-							[_unit, "crew_tank01_out"] remoteExec ["switchMove", 0];
-							//_unit switchmove "crew_tank01_out";
-
-							_unit setpos [(getpos _unit select 0), (getpos _unit select 1), 0 max ((getpos _unit select 2) - 3)];
-
-							while { (alive _unit) && ( (getpos _unit select 2) > 0.3 ) && ( _zc > -55 ) } do
-							{
-								_unit attachTo [_rope, [0,0,_zc]];
-								_zc = _zc - _zdelta;
-								sleep 0.1;
-							};
-
-							[_unit, ""] remoteExec ["switchMove", 0];
-							//_unit switchmove "";
-							detach _unit;
-						};
-					sleep ( 1 + ((random 6)/10) );
-				} foreach (units _paraGroup);
-			};
-		};
-	};
-
-	sleep 0.8; // 2nd group will disembark in parallel with offset of 0.8 seconds
-
-} foreach _cargoGroups;
-
-if ( _paraMode > 0 ) then  // Drop-off or fast-rope
-{
-	// if chopper is still around after 40/70 seconds leave to avoid getting stuck
-	if ( _paraMode > 1 ) then {
-		_timeOut = time + 40;
+	if !( _customParaGroup ) then {
+		_unitspawned = [_spawnGround, _side, ([_spawnParaGroup] call MCC_fnc_configFromString),[],[],[0.1,(missionNamespace getVariable ["MCC_AI_Skill",0.5])],[],[(PARA_GROUP_SIZE min _cargoNum), 0]] call MCC_fnc_spawnGroup;
 	} else {
-		_timeOut = time + 70;
-	};
-
-	{
-		_x setBehaviour "AWARE";
-	} foreach _cargoGroups;
-
-	//wait untill all paratroopers are out
-	waitUntil { sleep 1; (count crew _heli == _heliCrewCount) || (time > _timeOut);  };
-
-	// toss ropes for fast-rope
-	if ( _paraMode == 2 ) then
-	{
-		//make sure all AI cargo has left the chopper - give 4 seconds for last unit to slide down the rope
-		waitUntil { sleep 1; (count crew _heli == _heliCrewCount) || (time > _timeOut + 20);  };
-		sleep 4;
-
-		// drop the ropes and delete them
-		{
-			_attachPoint = _ropes select _forEachIndex;
-			_zc = -22;
-			while { _zc > -50 } do
-			{
-				_x attachTo [_heli, [_attachPoint select 0 , _attachPoint select 1,_zc]];
-				_zc = _zc - 2;
-				sleep 0.1;
-			};
-			deletevehicle _x;
-		} foreach _actualRopes;
-
-		//wait 3 seconds before flying away
-		sleep 3;
-	};
-
-	_away = _spawn;
-	_heli flyInHeight _flyHeight;
-	_heliPilot flyInHeight _flyHeight;
-
-	//Set waypoint
-	_heli doMove _away;
-	_heliPilot doMove _away;
-}
-else // Paradrop
-{
-	sleep 10;
-	_heli flyInHeight _flyHeight;
-	_heliPilot flyInHeight _flyHeight;
-};
-
-
-_heliPilot doMove _away;
-_heli setSpeedMode "FULL";
-_heli setBehaviour "CARELESS";
-
-//_heli setDestination [_away, "VehiclePlanned", true];
-
-//Close doors
-[_heli,false] spawn MCC_fnc_heliOpenCloseDoor;
-
-// Allow chopper to leave else AI will board again :-/
-sleep 5;
-
-// activate GAIA for each paragroup
-if (_p_mcc_zone_behavior in ["bis", "bisd","bisp"]) then {
-
-	[1,_pos,[3,"NO CHANGE","NO CHANGE","FULL","AWARE","true", "",0],_cargoGroups] spawn MCC_fnc_manageWp;
-
-} else {
-
-	{
-		private ["_paraGroup"];
-
-		_paraGroup = _x;
-
-		if ( _p_mcc_awareness == "Default" ) then // MM most likely forgot to set awareness - paratroopers are not default :-)
-		{
-			_p_mcc_awareness = "AWARE";
+		_unitspawned = createGroup _side;
+		for "_z" from 1 to (PARA_GROUP_SIZE min _cargoNum) step 1 do {
+			_unit = _unitspawned createUnit [selectRandom _spawnParaGroup, _spawnGround, [], 5, "NONE"];
 		};
+	};
 
-		//_null = [leader _paraGroup, _p_mcc_zone_markername,_p_mcc_zone_behavior,_p_mcc_awareness,"SHOWMARKER","spawned" ] spawn mcc_ups;
-		_paraGroup setVariable ["GAIA_ZONE_INTEND",[_p_mcc_zone_markername,_p_mcc_zone_behavior], true];
+	//Seat limit and the unit cap
+	private _members = units _unitspawned;
+	if (count _members > _cargoNum) then {
+		{deleteVehicle _x} forEach (_members select [_cargoNum, count _members]);
+		_members resize _cargoNum;
+	};
+	_members = ["trim", [_members, "gen"]] call MCC_fnc_MWbudget;
 
-	} foreach _cargoGroups;
+	{
+		_x assignAsCargo _heli;
+		_x moveInCargo _heli;
+		if (vehicle _x != _heli) then {_x moveInAny _heli};
+	} forEach _members;
+	{deleteVehicle _x} forEach (_members select {vehicle _x != _heli});
+	_members = _members select {!isNull _x && {vehicle _x == _heli}};
+	if (_members isEqualTo []) exitWith {deleteGroup _unitspawned};
+
+	_cargoGroups pushBack _unitspawned;
+	_cargoNum = _cargoNum - (count _members);
+
+	{
+		_x setSkill ["aimingspeed", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
+		_x setSkill ["spotdistance", (missionNamespace getVariable ["MCC_AI_Spot",0.3])];
+		_x setSkill ["aimingaccuracy", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
+		_x setSkill ["aimingshake", (missionNamespace getVariable ["MCC_AI_Aim",0.1])];
+		_x setSkill ["spottime", (missionNamespace getVariable ["MCC_AI_Spot",0.3])];
+		_x setSkill ["commanding", (missionNamespace getVariable ["MCC_AI_Command",0.5])];
+		_x setSkill ["general", (missionNamespace getVariable ["MCC_AI_Skill",0.5])];
+	} forEach _members;
+
+	//Curator
+	{_x addCuratorEditableObjects [_members, false]} forEach allCurators;
 };
 
-_timeOut = time + 80; // if chopper is still around after 1.2 minute just delete it
-waituntil { sleep 1; ( ((_heli distance _away) < ((getPosATL _heli select 2) + 350)) || (time > _timeOut) ); };
+if (_cargoGroups isEqualTo []) exitWith {
+	diag_log format ["MCC Warning: paratroops found no seat for any unit in %1", _helitype];
+	{_heli deleteVehicleCrew _x} forEach (crew _heli);
+	deleteVehicle _heli;
+	deleteGroup _heliCrew;
+};
 
-{deleteVehicle _x} forEach (crew _heli);
-deletegroup (group _heli);	//case we want to delete the whole shabang
-deletevehicle _heli;
+//Fly, insert on the point, send the helicopter away and delete it; returns once everybody is on the ground
+[_heli, _cargoGroups, _pos, _paraMode, _away, false, _flyHeight] call MCC_fnc_insertionFly;
+
+//Orders at the point
+if (isNil "_p_mcc_awareness" || {!(_p_mcc_awareness isEqualType "")} || {!((toUpper _p_mcc_awareness) in ["CARELESS","SAFE","AWARE","COMBAT","STEALTH"])}) then {_p_mcc_awareness = "AWARE"};
+{_x setBehaviour _p_mcc_awareness} forEach _cargoGroups;
+
+private _zone = if (isNil "_p_mcc_zone_markername") then {""} else {
+	if (_p_mcc_zone_markername isEqualType "") then {_p_mcc_zone_markername} else {str _p_mcc_zone_markername}
+};
+if ((_p_mcc_zone_behavior in ["MOVE","NOFOLLOW","FORTIFY"]) && {_zone != ""}) then {
+	{
+		_x setVariable ["GAIA_ZONE_INTEND",[_zone,_p_mcc_zone_behavior], true];
+		if (!isNil "GAIA_fnc_registerGroup") then {[_x] call GAIA_fnc_registerGroup};
+	} foreach _cargoGroups;
+} else {
+	//Seek and destroy around the point (also when a GAIA behavior has no zone number)
+	[1,_pos,[PARA_WP_SAD,"NO CHANGE","NO CHANGE","FULL","AWARE","true", "",0],_cargoGroups] spawn MCC_fnc_manageWp;
+};

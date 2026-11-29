@@ -25,6 +25,8 @@ params [["_groups", [], [[]]], ["_mode", 0, [0]], ["_vehicles", true, [true]]];
 		_group setVariable ["GAIA_ZONE_INTEND", nil, true];
 		[_group] call GAIA_fnc_removeWaypoints;
 		[_group] call GAIA_fnc_unregisterGroup;
+		// Given back on purpose: an aircraft must not join GAIA again by itself (GAIA_fnc_autoAir)
+		_group setVariable ["MCC_noAutoGAIA", true];
 		continue;
 	};
 
