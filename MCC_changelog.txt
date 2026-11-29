@@ -1,4 +1,4 @@
-Changelog (next):
+Changelog v5.1.8:
 	- Works with ROS AI Revive: medevac and GAIA leave men to ROS medics first, medevac clears ROS's captive state, Squad Switch avoids ROS medics mid-revive
 
 Changelog v5.1.7:
