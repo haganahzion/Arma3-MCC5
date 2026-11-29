@@ -3,6 +3,11 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.1.6
+
+- CAS markers only show while a squad needs CAS, with a new callout each time
+- Fixed GAIA squads stopping at a task and never finishing it
+
 ## v5.1.5
 
 - Fixed the operation screen showing ANY instead of the mission name and enemy

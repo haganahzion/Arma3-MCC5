@@ -55,6 +55,11 @@ if (_tasks isEqualTo []) exitWith {
 		[_group] call GAIA_fnc_registerGroup;
 	};
 	_group setVariable ["GAIA_followTask", "", true];
+	if (_group getVariable ["GAIA_taskHunt", false]) then {
+		_group setVariable ["GAIA_taskHunt", nil, true];
+		[_group] call GAIA_fnc_removeWaypoints;
+	};
+	_group setVariable ["GAIA_taskArrived", nil];
 	// Was on its way to a task that is now done: stop and let GAIA run it in the zone
 	if (_group getVariable ["GAIA_taskMarch", false]) then {
 		_group setVariable ["GAIA_taskMarch", nil, true];
@@ -112,6 +117,8 @@ if (_task != _current || {_intend isEqualTo []}) exitWith {
 	};
 	_group setVariable ["GAIA_followTask", _task, true];
 	_group setVariable ["GAIA_ZONE_INTEND", [str _zone, "MOVE"], true];
+	_group setVariable ["GAIA_taskHunt", nil, true];
+	_group setVariable ["GAIA_taskArrived", nil];
 	[_group] call GAIA_fnc_registerGroup;
 
 	if ([_group, _dest, GAIA_TASK_ARRIVE_RADIUS] call _fnc_arrived) then {
@@ -128,11 +135,73 @@ if ((_group getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORD
 
 private _marching = _group getVariable ["GAIA_taskMarch", false];
 
-// Not marching: at the task, GAIA runs it in the zone. March back when it got pulled far away.
+// At the task and the task is still open after a while: finish it. Tasks complete only when the objective area
+// is empty of enemies (a capture sector, or an "enemy not present" trigger), and GAIA only attacks enemies it has
+// spotted, so a few men left in the buildings kept the group waiting there for good. Every enemy still inside the
+// area is revealed to the group and it searches and destroys the nearest one. With none left it moves into the
+// objective and holds it so the capture finishes. GAIA leaves a group alone while it does this (GAIA_taskHunt).
+private _fnc_finish = {
+	params ["_group", "_dest"];
+	private _since = _group getVariable ["GAIA_taskArrived", -1];
+	if (_since < 0) exitWith {_group setVariable ["GAIA_taskArrived", time]};
+	if ((time - _since) < GAIA_TASK_HUNT_DELAY) exitWith {};
+	// Still fighting: GAIA's own attack orders handle that
+	if (behaviour (leader _group) == "COMBAT" && {!(_group getVariable ["GAIA_taskHunt", false])}) exitWith {};
+
+	private _side = side _group;
+	private _enemies = (_dest nearEntities [["CAManBase", "LandVehicle", "StaticWeapon"], GAIA_TASK_HUNT_RADIUS]) select {
+		private _crew = if (_x isKindOf "CAManBase") then {[_x]} else {crew _x};
+		alive _x
+		&& {(_crew findIf {
+			alive _x
+			&& {((side group _x) getFriend _side) < GAIA_ENEMY_FRIENDSHIP}
+			&& {side group _x != civilian}
+			&& {!captive _x}
+			&& {lifeState _x != "INCAPACITATED"}
+			&& {!(_x getVariable ["ACE_isUnconscious", false])}
+		}) > -1}
+	};
+
+	private _target = [];
+	private _type = "MOVE";
+	if (_enemies isNotEqualTo []) then {
+		[_group, _enemies select [0, GAIA_TASK_HUNT_REVEAL]] call GAIA_fnc_groupReveal;
+		private _near = [_enemies, [], {(leader _group) distance2D _x}, "ASCEND"] call BIS_fnc_sortBy;
+		_target = getPosATL (_near select 0);
+		_type = "SAD";
+	} else {
+		// Area empty: stand in the objective until the task completes
+		if (((leader _group) distance2D _dest) > GAIA_TASK_HOLD_RADIUS) then {_target = _dest};
+	};
+
+	_group setVariable ["GAIA_taskHunt", true, true];
+	if (_target isEqualTo []) exitWith {};
+	// New order only when there is none left or it points somewhere else
+	private _wps = waypoints _group;
+	private _wpOk = count _wps > 0
+		&& {currentWaypoint _group < count _wps}
+		&& {waypointType (_wps select (currentWaypoint _group)) == _type}
+		&& {((waypointPosition (_wps select (currentWaypoint _group))) distance2D _target) < GAIA_TASK_HUNT_RETARGET};
+	if (_wpOk) exitWith {};
+	[_group] call GAIA_fnc_removeWaypoints;
+	private _wp = _group addWaypoint [_target, 0];
+	_wp setWaypointType _type;
+	_wp setWaypointCompletionRadius GAIA_TASK_HOLD_RADIUS;
+	_group setCurrentWaypoint _wp;
+	_group setVariable ["GAIA_Order", "DoPatrol", false];
+	_group setVariable ["GAIA_OrderTime", time, false];
+	if (_debug) then {diag_log format ["GAIA tasks: %1 finishing task %2: %3 enemies left, %4 to %5", _group, _task, count _enemies, _type, _target]};
+};
+
+// Not marching: at the task. March back when it got pulled far away, else make sure the task gets finished.
 if (!_marching) exitWith {
 	if !([_group, _dest, GAIA_TASK_LEAVE_RADIUS, true] call _fnc_arrived) then {
+		_group setVariable ["GAIA_taskHunt", nil, true];
+		_group setVariable ["GAIA_taskArrived", nil];
 		[_group, _dest] call _fnc_march;
 		if (_debug) then {diag_log format ["GAIA tasks: %1 too far from task %2, marching back", _group, _task]};
+	} else {
+		[_group, _dest] call _fnc_finish;
 	};
 };
 
@@ -140,6 +209,7 @@ if (!_marching) exitWith {
 if ([_group, _dest, GAIA_TASK_ARRIVE_RADIUS] call _fnc_arrived) exitWith {
 	_group setVariable ["GAIA_taskMarch", nil, true];
 	_group setVariable ["GAIA_marchProgress", nil];
+	_group setVariable ["GAIA_taskArrived", time];
 	[_group] call GAIA_fnc_removeWaypoints;
 	if (_debug) then {diag_log format ["GAIA tasks: %1 reached task %2", _group, _task]};
 };

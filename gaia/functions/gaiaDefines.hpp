@@ -159,3 +159,15 @@
 #define GAIA_AIR_NON_WEAPON_MAGS	["flare","chaff","smoke","laser","horn"]
 // aiAmmoUsageFlags bit for armored targets
 #define GAIA_AIR_ARMOR_FLAG			128
+
+//------------------------------ Finishing a task (MCC_fnc_gaiaTaskTick) ------------------------------
+// Seconds at the task before the group starts hunting what is left
+#define GAIA_TASK_HUNT_DELAY		60
+// Enemies this close (m) to the task count as still holding it (covers the 100 / 200 m objective areas)
+#define GAIA_TASK_HUNT_RADIUS		220
+// Most enemies revealed to the group at once
+#define GAIA_TASK_HUNT_REVEAL		10
+// A new order when the target moved this far (m) from the current waypoint
+#define GAIA_TASK_HUNT_RETARGET		40
+// With the area empty, the group stands within this distance (m) of the objective
+#define GAIA_TASK_HOLD_RADIUS		25

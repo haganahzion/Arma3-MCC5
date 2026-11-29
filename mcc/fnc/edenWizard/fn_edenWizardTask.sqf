@@ -86,9 +86,10 @@ if (_areaSuccess isNotEqualTo []) then {
 		["size3", [_radius, _radius, -1]],
 		["IsRectangle", false],
 		["ActivationBy", _activationBy],
-		["activationType", "NOT PRESENT"],
+		["activationType", "PRESENT"],
 		["isServerOnly", true],
-		["condition", format ["this && {time > 30} && {!(%1 call BIS_fnc_taskCompleted)}", str _id]],
+		// Clear when no enemy in the area can still fight (unconscious, surrendered and captive ones don't count)
+		["condition", format ["({alive _x && {!captive _x} && {lifeState _x != 'INCAPACITATED'} && {!(_x getVariable ['ACE_isUnconscious', false])}} count thisList) == 0 && {time > 30} && {!(%1 call BIS_fnc_taskCompleted)}", str _id]],
 		["onActivation", format ["[%1, 'SUCCEEDED'] call BIS_fnc_taskSetState;", str _id]]
 	]] call MCC_fnc_edenWizardCreate;
 };

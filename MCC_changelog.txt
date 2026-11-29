@@ -1,3 +1,7 @@
+Changelog v5.1.6:
+	- CAS markers only show while a squad needs CAS, with a new callout each time
+	- Fixed GAIA squads stopping at a task and never finishing it
+
 Changelog v5.1.5:
 	- Fixed the operation screen showing ANY instead of the mission name and enemy
 

@@ -119,7 +119,7 @@ private _sideGroups		= [_side] call GAIA_fnc_getGroups;
 //they get no attack, clear, transport or timeout orders until they are there.
 //Aircraft flying air support or heading back to rearm (GAIA_fnc_airSupport) are left alone too; that function re-checks them every cycle.
 private _lambsGroups	= _allSideGroups select {
-	([_x] call GAIA_fnc_hasLambsWaypoint) || {_x getVariable ["GAIA_taskMarch", false]} || {(_x getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]}
+	([_x] call GAIA_fnc_hasLambsWaypoint) || {_x getVariable ["GAIA_taskMarch", false]} || {_x getVariable ["GAIA_taskHunt", false]} || {(_x getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]}
 };
 
 //Groups given to a CA in this call (see _GroupHasOrdersThisRound)
