@@ -412,3 +412,21 @@
     [1000, 10000, 4000, 0],
     true
 ] call CBA_fnc_addSetting;
+
+[
+    "MCC_GAIA_AIR_REARM",
+    "CHECKBOX",
+    ["Return To Base","GAIA aircraft out of ammo, low on fuel or badly damaged fly back to where they started (helicopters land), get rearmed, refuelled and repaired there, then fly support again"],
+    ["MCC GAIA", "Air Support"],
+    true,
+    true
+] call CBA_fnc_addSetting;
+
+[
+    "MCC_airCallouts",
+    "CHECKBOX",
+    ["Pilot Callouts","Pilots and gunners of armed aircraft see where friendly squads have spotted enemies: red markers are urgent (armor, AA, troops in a hard fight), yellow ones less urgent. Also in Zeus remote control"],
+    ["MCC GAIA", "Air Support"],
+    true,
+    true
+] call CBA_fnc_addSetting;

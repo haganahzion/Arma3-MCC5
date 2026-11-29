@@ -37,16 +37,28 @@ params [
 
 if (!isServer) exitWith {[]};
 
-// Keep the waypoints when someone else (LAMBS, a player aboard) just took the group over
+// Back to normal GAIA orders: combat mode and helicopter flying height go back to what they were.
+// Keep the waypoints when someone else (LAMBS, a player aboard) just took the group over.
 private _fnc_release = {
 	params ["_grp", ["_keepWaypoints", false]];
 	if (!_keepWaypoints) then {[_grp] call GAIA_fnc_removeWaypoints};
+	private _mode = _grp getVariable ["GAIA_airPrevCombat", ""];
+	if (_mode != "") then {
+		[_grp, "setCombatMode", _mode] call GAIA_fnc_groupSet;
+		[_grp, "setBehaviour", "AWARE"] call GAIA_fnc_groupSet;
+		_grp setVariable ["GAIA_airPrevCombat", nil, false];
+	};
+	private _veh = vehicle leader _grp;
+	if (_veh isKindOf "Helicopter" && {alive _veh}) then {[_veh, "flyInHeight", GAIA_AIR_HELI_DEFAULT_HEIGHT] call GAIA_fnc_airVehicleCmd};
 	_grp setVariable ["GAIA_Order", "", false];
 	_grp setVariable ["GAIA_airTarget", nil, false];
+	_grp setVariable ["GAIA_airLanding", nil, false];
 };
 
+private _fnc_ours = {(_this getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]};
+
 if !(missionNamespace getVariable ["MCC_GAIA_AIR_SUPPORT", true]) exitWith {
-	{if ((_x getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER) then {[_x] call _fnc_release}} forEach (groups _side);
+	{if (_x call _fnc_ours) then {[_x] call _fnc_release}} forEach (groups _side);
 	[]
 };
 
@@ -56,31 +68,136 @@ private _suffix		= [_side] call GAIA_fnc_sideSuffix;
 private _infoVar	= GAIA_TARGET_INFO_VAR + _suffix;
 private _known		= missionNamespace getVariable [GAIA_KNOWN_TARGETS_VAR + _suffix, []];
 
+// Real ammo left: flares, chaff, smoke and laser batteries don't count
+private _fnc_hasAmmo = {
+	params ["_veh"];
+	((magazinesAllTurrets _veh) findIf {
+		private _name = toLower (_x select 0);
+		(_x select 2) > 0 && {(GAIA_AIR_NON_WEAPON_MAGS findIf {(_name find _x) > -1}) < 0}
+	}) > -1
+};
+
+// = = = Return to base = = =
+// Each aircraft remembers where GAIA first saw it. Out of ammo, low on fuel or badly damaged, it flies
+// back there; helicopters land on an invisible helipad first. Then it is rearmed, refuelled and repaired
+// and flies support again.
+private _fnc_home = {
+	params ["_veh"];
+	private _spot = getPosATL _veh;
+	private _canLand = isTouchingGround _veh;
+	if (!_canLand) then {
+		private _safe = [_spot, 0, GAIA_AIR_HOME_SEARCH, GAIA_AIR_HOME_CLEARANCE, 0, 0.25, 0] call BIS_fnc_findSafePos;
+		if ([_safe] call GAIA_fnc_isValidPos) then {_spot = _safe; _canLand = true};
+	};
+	// land picks the nearest helipad, so give it one right at home
+	if (_canLand && {_veh isKindOf "Helicopter"}) then {
+		private _pad = createVehicle ["Land_HelipadEmpty_F", [_spot select 0, _spot select 1, 0], [], 0, "CAN_COLLIDE"];
+		_spot = getPosATL _pad;
+	};
+	[_spot, _canLand]
+};
+
+private _fnc_service = {
+	params ["_grp", "_veh"];
+	[_veh, "service", 0] call GAIA_fnc_airVehicleCmd;
+	_veh setVariable ["GAIA_airAT", nil];
+	[_grp] call _fnc_release;
+	if (missionNamespace getVariable ["MCC_GAIA_debug", false]) then {
+		diag_log format ["GAIA air support %1: %2 (%3) rearmed at base", _side, _grp, typeOf _veh];
+	};
+};
+
+private _fnc_rtb = {
+	params ["_grp", "_veh"];
+	(_grp getVariable ["GAIA_airHome", [getPosATL _veh, false]]) params ["_home", "_canLand"];
+	if ((_grp getVariable ["GAIA_Order", ""]) != GAIA_AIR_RTB_ORDER) then {
+		if ((_grp getVariable ["GAIA_airPrevCombat", ""]) == "") then {_grp setVariable ["GAIA_airPrevCombat", combatMode _grp, false]};
+		[_grp] call GAIA_fnc_removeWaypoints;
+		private _wp = _grp addWaypoint [_home, 0];
+		_wp setWaypointType "MOVE";
+		// Hold fire and fly straight home without stopping for fights
+		[_grp, "setCombatMode", "GREEN"] call GAIA_fnc_groupSet;
+		[_grp, "setBehaviour", "CARELESS"] call GAIA_fnc_groupSet;
+		_grp setVariable ["GAIA_Order", GAIA_AIR_RTB_ORDER, false];
+		_grp setVariable ["GAIA_airTarget", nil, false];
+	};
+	_grp setVariable ["GAIA_OrderTime", time, false];
+
+	private _isHeli = _veh isKindOf "Helicopter";
+	// Landed, wherever that is: service it
+	if (_isHeli && {isTouchingGround _veh} && {speed _veh < 2}) exitWith {[_grp, _veh] call _fnc_service};
+	if ((_veh distance2D _home) > ([GAIA_AIR_SERVICE_RANGE_PLANE, GAIA_AIR_SERVICE_RANGE_HELI] select _isHeli)) exitWith {};
+	if (!_isHeli || {!_canLand}) exitWith {[_grp, _veh] call _fnc_service};
+	// Over the pad: order the landing, again every GAIA_AIR_LAND_RETRY seconds, and after
+	// GAIA_AIR_LAND_TIMEOUT service it in the air so it never hovers there for good
+	private _landing = _grp getVariable ["GAIA_airLanding", []];
+	if !(_landing isEqualType []) then {_landing = []};
+	if (_landing isEqualTo []) then {_landing = [time, -1e6]};
+	_landing params ["_since", "_last"];
+	if ((time - _since) > GAIA_AIR_LAND_TIMEOUT) exitWith {[_grp, _veh] call _fnc_service};
+	if ((time - _last) > GAIA_AIR_LAND_RETRY) then {
+		[_veh, "land", "LAND"] call GAIA_fnc_airVehicleCmd;
+		_last = time;
+	};
+	_grp setVariable ["GAIA_airLanding", [_since, _last], false];
+};
+
+private _rearm = missionNamespace getVariable ["MCC_GAIA_AIR_REARM", true];
+private _rtb = [];
+{
+	private _grp = _x;
+	private _veh = vehicle leader _grp;
+	if (alive leader _grp && {_veh isKindOf "Air"} && {alive _veh}) then {
+		if (isNil {_grp getVariable "GAIA_airHome"}) then {_grp setVariable ["GAIA_airHome", [_veh] call _fnc_home, false]};
+		private _free = ((units _grp) findIf {isPlayer _x}) < 0 && {!([_grp] call GAIA_fnc_hasLambsWaypoint)};
+		private _onRtb = (_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER;
+		private _needs = !([_veh] call _fnc_hasAmmo) || {fuel _veh <= GAIA_AIR_MIN_FUEL} || {damage _veh > GAIA_AIR_RTB_DAMAGE};
+		if (_rearm && {_free} && {canMove _veh} && {_onRtb || {_needs && {"DoAttack" in (_grp getVariable ["GAIA_Portfolio", []])}}}) then {
+			[_grp, _veh] call _fnc_rtb;
+			if ((_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_RTB_ORDER) then {_rtb pushBack _grp};
+		};
+	};
+} forEach _groups;
+
 private _air = _groups select {
 	private _veh = vehicle leader _x;
 	alive leader _x
 	&& {_veh isKindOf "Air"}
 	&& {canFire _veh}
-	&& {someAmmo _veh}
+	&& {[_veh] call _fnc_hasAmmo}
 	&& {fuel _veh > GAIA_AIR_MIN_FUEL}
 	&& {((units _x) findIf {isPlayer _x}) < 0}
 	&& {((_x getVariable ["GAIA_Order", ""]) find "Transport") < 0}
 	&& {!([_x] call GAIA_fnc_hasLambsWaypoint)}
+	&& {!(_x in _rtb)}
 };
 
-// Aircraft that can't fly support any more go back to the normal orders. Every group of the side,
-// so one that left GAIA (zone removed) doesn't keep the flag that makes the other GAIA phases skip it.
+// Every group of the side still flagged as ours but no longer flying support or heading home (crew out,
+// aircraft lost, taken over, left GAIA) goes back to the normal orders, so no group keeps a flag that
+// makes the other GAIA phases skip it.
 {
-	if ((_x getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER && {!(_x in _air)}) then {
+	if ((_x call _fnc_ours) && {!(_x in _air)} && {!(_x in _rtb)}) then {
 		private _takenOver = ([_x] call GAIA_fnc_hasLambsWaypoint) || {((units _x) findIf {isPlayer _x}) >= 0};
 		[_x, _takenOver] call _fnc_release;
 	};
 } forEach (groups _side);
 
-if (_air isEqualTo []) exitWith {[]};
+if (_air isEqualTo []) exitWith {_rtb};
 
 // Air CAs are out: GAIA helicopters can't do much against jets or enemy helicopters
 private _fights = _caList select {!(((_prio getOrDefault [_x, [0, "Infantry"]]) select 1) in ["Helicopter", "Autonomous"])};
+
+// aiAmmoUsageFlags has the armored target bit (128); the value is a number or text like "128 + 512"
+private _fnc_antiArmor = {
+	params ["_ammo"];
+	private _entry = _ammo >> "aiAmmoUsageFlags";
+	private _flags = if (isText _entry) then {
+		private _sum = 0;
+		{_sum = _sum + parseNumber _x} forEach ((getText _entry) splitString "+ ");
+		_sum
+	} else {getNumber _entry};
+	((floor (_flags / GAIA_AIR_ARMOR_FLAG)) mod 2) == 1
+};
 
 private _fnc_reveal = {
 	params ["_grp", "_caPos"];
@@ -92,9 +209,12 @@ private _fnc_reveal = {
 
 private _fnc_task = {
 	params ["_grp", "_caPos"];
+	if ((_grp getVariable ["GAIA_airPrevCombat", ""]) == "") then {_grp setVariable ["GAIA_airPrevCombat", combatMode _grp, false]};
 	[_grp] call GAIA_fnc_removeWaypoints;
 	[_grp, "setCombatMode", "RED"] call GAIA_fnc_groupSet;
 	[_grp, "setBehaviour", "AWARE"] call GAIA_fnc_groupSet;
+	// Low enough to see what they shoot at
+	if ((vehicle leader _grp) isKindOf "Helicopter") then {[vehicle leader _grp, "flyInHeight", GAIA_AIR_HELI_HEIGHT] call GAIA_fnc_airVehicleCmd};
 	[_grp, _caPos, "SAD"] call GAIA_fnc_addAttackWaypoint;
 	_grp setVariable ["GAIA_Order", GAIA_AIR_ORDER, false];
 	_grp setVariable ["GAIA_OrderPosition", _caPos, false];
@@ -117,6 +237,18 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 	private _range = [_heliRange * GAIA_AIR_PLANE_RANGE_FACTOR, _heliRange] select _isHeli;
 	private _current = _grp getVariable ["GAIA_airTarget", []];
 
+	// Guided missiles (cached until the next rearm): good against armor. Guns and rockets: soft targets.
+	private _hasAT = _veh getVariable "GAIA_airAT";
+	if (isNil "_hasAT") then {
+		_hasAT = ((magazinesAllTurrets _veh) findIf {
+			private _ammo = configFile >> "CfgAmmo" >> getText (configFile >> "CfgMagazines" >> (_x select 0) >> "ammo");
+			(_x select 2) > 0
+			&& {getText (_ammo >> "simulation") == "shotMissile"}
+			&& {[_ammo] call _fnc_antiArmor}
+		}) > -1;
+		_veh setVariable ["GAIA_airAT", _hasAT];
+	};
+
 	private _best = [];
 	private _bestScore = -1;
 	{
@@ -131,6 +263,7 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 			&& {!(_isHeli && {_class == "AA"})}
 		) then {
 			private _s = _score / (1 + _dist / GAIA_AIR_DISTANCE_SCALE);
+			if (_class in GAIA_HEAVY_CLASSES) then {_s = _s * ([GAIA_AIR_NO_AT_PENALTY, GAIA_AIR_AT_BONUS] select _hasAT)};
 			if (_caPos isEqualTo _current) then {_s = _s * GAIA_AIR_STICKY};
 			if (_s > _bestScore) then {_bestScore = _s; _best = _caPos};
 		};
@@ -151,4 +284,4 @@ private _order = [_air, [], {[1, 0] select ((_x getVariable ["GAIA_airTarget", [
 	};
 } forEach _order;
 
-_tasked
+_tasked + _rtb

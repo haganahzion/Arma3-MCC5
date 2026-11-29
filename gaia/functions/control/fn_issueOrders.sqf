@@ -117,9 +117,9 @@ private _sideGroups		= [_side] call GAIA_fnc_getGroups;
 //Groups running LAMBS Danger task waypoints are left alone (treated like FORTIFY).
 //So are task-following groups still on their way to the task (GAIA_taskMarch, set by MCC_fnc_gaiaTaskTick):
 //they get no attack, clear, transport or timeout orders until they are there.
-//Aircraft flying air support (GAIA_fnc_airSupport) are left alone too; that function re-checks them every cycle.
+//Aircraft flying air support or heading back to rearm (GAIA_fnc_airSupport) are left alone too; that function re-checks them every cycle.
 private _lambsGroups	= _allSideGroups select {
-	([_x] call GAIA_fnc_hasLambsWaypoint) || {_x getVariable ["GAIA_taskMarch", false]} || {(_x getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER}
+	([_x] call GAIA_fnc_hasLambsWaypoint) || {_x getVariable ["GAIA_taskMarch", false]} || {(_x getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]}
 };
 
 //Groups given to a CA in this call (see _GroupHasOrdersThisRound)

@@ -81,6 +81,8 @@ missionNamespace setVariable ["MCC_opIntroId", _id, true];
 		};
 	} forEach _held;
 
+	// Players who join from now on skip the intro: drop it from the join queue
+	remoteExec ["", JIP_ID];
 	missionNamespace setVariable ["MCC_opIntroHold", false, true];
 	MCC_opIntroRunning = false;
 };

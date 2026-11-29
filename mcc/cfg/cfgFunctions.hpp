@@ -295,3 +295,20 @@ class squadSwitch
 	class squadSwitchInit {postInit = 1; description = "Players: take over a squadmate when you die (MCC_squadSwitch)";};
 	class squadSwitch {description = "Switch the dead player into the nearest squadmate or ally";};
 };
+
+class airCallouts
+{
+	#ifdef MCCMODE
+	file = "\mcc_sandbox_mod\mcc\fnc\airCallouts";
+	#else
+	file = "mcc\fnc\airCallouts";
+	#endif
+
+	class airCalloutsServer {postInit = 1; description = "Server: build pilot callouts for every side with players";};
+	class airCalloutsBuild {description = "Server: one side's callouts from what its squads have spotted";};
+	class airCalloutsClient {postInit = 1; description = "Players: draw callouts for crews of armed aircraft";};
+	class airCalloutsActive {description = "Callouts to show to the current unit, or []";};
+	class airCalloutsUnit {description = "Zeus remote controlled unit, else the player";};
+	class airCalloutsText {description = "Callout label with distance";};
+	class isArmedAircraft {description = "Aircraft has a real weapon (cached on the vehicle)";};
+};

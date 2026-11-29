@@ -39,6 +39,7 @@ class GAIA
         class getClassInfo {};
         class getGroups {};
         class groupMaintenance {};
+        class airVehicleCmd {};
         class groupReveal {};
         class groupSet {};
         class groupTick {};

@@ -77,6 +77,8 @@
 	["MCC5S_MCC_GAIA_UNSTICK", "MCC_GAIA_UNSTICK", "bool"],
 	["MCC5S_MCC_GAIA_AIR_SUPPORT", "MCC_GAIA_AIR_SUPPORT", "bool"],
 	["MCC5S_MCC_GAIA_AIR_RANGE", "MCC_GAIA_AIR_RANGE", "slider", 1000, 10000],
+	["MCC5S_MCC_GAIA_AIR_REARM", "MCC_GAIA_AIR_REARM", "bool"],
+	["MCC5S_MCC_airCallouts", "MCC_airCallouts", "bool"],
 	["MCC5S_MCC_t2tIndex", "MCC_t2tIndex", "list_number", -1],
 	["MCC5S_MCC_MessagesIndex", "MCC_MessagesIndex", "bool"],
 	["MCC5S_MCC_syncOn", "MCC_syncOn", "bool"],

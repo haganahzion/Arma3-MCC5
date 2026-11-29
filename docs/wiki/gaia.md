@@ -120,7 +120,19 @@ In a big battle GAIA handles the most dangerous fights first. Each enemy contact
 
 ## Air support
 
-GAIA's own armed helicopters and planes (any aircraft in a GAIA group, for example ones placed in Zeus and given to GAIA) fly support for their side. Each one takes the highest priority fight in range (**Helicopter Range**, 4000 m; planes 2.5 times as far), attacks it, and gets told about every enemy its side has spotted there, so a squad's contact report turns into a gun run. A fight gets one aircraft, two when it is armor or friendlies are badly outnumbered. Helicopters stay away from AA. Aircraft with no ammo or low fuel, or with a player aboard, are left alone. Turn it off with **Air Support** in CBA settings.
+GAIA's own armed helicopters and planes (any aircraft in a GAIA group, for example ones placed in Zeus and given to GAIA) fly support for their side. Each one takes the highest priority fight in range (**Helicopter Range**, 4000 m; planes 2.5 times as far), attacks it, and gets told about every enemy its side has spotted there, so a squad's contact report turns into a gun run. A fight gets one aircraft, two when it is armor or friendlies are badly outnumbered. Helicopters stay away from AA. Aircraft with guided missiles prefer armor; gun and rocket aircraft prefer infantry and soft vehicles. Helicopters drop to about 60 m on an attack run so they can see their targets. Aircraft with a player aboard are left alone. Turn it off with **Air Support** in CBA settings.
+
+With **Return To Base** on (default), an aircraft that runs out of ammo, gets low on fuel or is badly damaged flies back to where GAIA first saw it. Helicopters land, planes fly over; then it is rearmed, refuelled and repaired and goes back to supporting its side.
+
+## Pilot callouts
+
+Players flying or gunning in an armed aircraft see where their side's squads have spotted the enemy (**Pilot Callouts**, on by default):
+
+- a marker on each enemy position, in the world and on the map, with what it is and how far away it is (for example `ARMOR 1.4 km`); an arrow at the screen edge points to markers that are off screen,
+- **red** is urgent: armor, AA, or friendly troops in a hard fight; **yellow** is any other spotted enemy,
+- a new urgent callout is also read out in chat with its grid.
+
+It also works for a pilot you are remote controlling in Zeus. Markers update every 10 seconds and follow what the AI squads of your side can see.
 
 ## Support requests
 

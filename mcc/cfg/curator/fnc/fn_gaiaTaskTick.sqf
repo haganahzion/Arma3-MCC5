@@ -123,8 +123,8 @@ if (_task != _current || {_intend isEqualTo []}) exitWith {
 	if (_debug) then {diag_log format ["GAIA tasks: %1 -> task %2, zone %3 at %4", _group, _task, _zone, _dest]};
 };
 
-// Flying air support (GAIA_fnc_airSupport): leave the waypoints alone, the march picks up again once it's released
-if ((_group getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER) exitWith {};
+// Flying air support or back to base to rearm (GAIA_fnc_airSupport): leave the waypoints alone, the march picks up again once it's released
+if ((_group getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]) exitWith {};
 
 private _marching = _group getVariable ["GAIA_taskMarch", false];
 

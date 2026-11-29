@@ -134,3 +134,28 @@
 #define GAIA_AIR_REVEAL_LEVEL		4
 #define GAIA_AIR_REVEAL_MAX			12
 #define GAIA_AIR_ORDER				"DoAirSupport"
+
+//------------------------------ Air support: weapons, height, return to base ------------------------------
+// Fight score multipliers for heavy fights (armor, AA): aircraft with guided missiles, and gun or rocket only aircraft
+#define GAIA_AIR_AT_BONUS			1.5
+#define GAIA_AIR_NO_AT_PENALTY		0.5
+// Attack height for helicopters (meters)
+#define GAIA_AIR_HELI_HEIGHT		60
+// Back to base when damage is above this (also out of ammo or below GAIA_AIR_MIN_FUEL)
+#define GAIA_AIR_RTB_DAMAGE			0.5
+// Serviced within this range of home: helicopters (after landing) and planes (fly over)
+#define GAIA_AIR_SERVICE_RANGE_HELI	150
+#define GAIA_AIR_SERVICE_RANGE_PLANE	1500
+// Home landing spot search: radius and flat area size around where the aircraft was first seen
+#define GAIA_AIR_HOME_SEARCH		500
+#define GAIA_AIR_HOME_CLEARANCE		12
+#define GAIA_AIR_RTB_ORDER			"DoAirRTB"
+// Normal helicopter flying height, set again when GAIA hands an aircraft back to its normal orders
+#define GAIA_AIR_HELI_DEFAULT_HEIGHT	100
+// Landing at home: order it again after this many seconds, service in the air after this long
+#define GAIA_AIR_LAND_RETRY			30
+#define GAIA_AIR_LAND_TIMEOUT		90
+// Magazine names that are not weapons (lower case parts)
+#define GAIA_AIR_NON_WEAPON_MAGS	["flare","chaff","smoke","laser","horn"]
+// aiAmmoUsageFlags bit for armored targets
+#define GAIA_AIR_ARMOR_FLAG			128

@@ -3,6 +3,11 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.1.4
+
+- New Air Support Location System
+- Minor GAIA fixes
+
 ## v5.1.3
 
 - Fixed screen blur after Squad Switch

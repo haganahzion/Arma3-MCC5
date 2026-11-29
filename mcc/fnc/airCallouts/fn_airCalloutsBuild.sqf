@@ -1,0 +1,56 @@
+/*
+	MCC_fnc_airCalloutsBuild  (server, scheduled)
+	Turns what a side's squads have spotted into callouts for its pilots.
+	When GAIA runs this side its target data is used as it is. Otherwise the same GAIA target scan
+	runs here on its own (what the side's AI groups can see), without any GAIA orders.
+	Fights are ranked with GAIA_fnc_prioritizeCAs and marked:
+		red    - armor or AA, or friendlies in contact with a strong enemy (MCC_CALLOUT_RED_POINTS)
+		yellow - every other spotted enemy group
+	The list is only broadcast when it changed.
+	Params:
+		0: SIDE
+	Returns: nothing
+	Published: MCC_CALLOUT_VAR + side suffix = [[position, urgency, class, enemy points], ...] best first
+*/
+#include "airCalloutsDefines.hpp"
+
+params [["_side", sideUnknown, [sideUnknown]]];
+if (!isServer || {isNil "GAIA_fnc_analyzeTargets"}) exitWith {};
+
+private _suffix = [_side] call GAIA_fnc_sideSuffix;
+
+// GAIA already scans a side it runs (also before its first cycle finished): never run the scan twice at once
+private _gaiaRuns = (missionNamespace getVariable ["MCC_GAIA_OPERATIONAL_" + _suffix, false])
+	|| {([_side] call GAIA_fnc_getGroups) isNotEqualTo []};
+if (!_gaiaRuns) then {
+	// The scan hands back its debug markers so the next run can delete them
+	private _mkVar = "MCC_calloutMarkers_" + _suffix;
+	private _mk = [_side, localNamespace getVariable [_mkVar, []]] call GAIA_fnc_analyzeTargets;
+	localNamespace setVariable [_mkVar, [_mk, []] select (isNil "_mk")];
+	[_side] call GAIA_fnc_getConflictAreas;
+};
+
+private _caList = missionNamespace getVariable ["MCC_GAIA_CA_" + _suffix, []];
+private _groups = (groups _side) select {(units _x) isNotEqualTo []};
+
+private _callouts = [];
+if (_caList isNotEqualTo []) then {
+	([_side, _caList, {[_side, _this select 0] call GAIA_fnc_getConflictAreaCost}, _groups] call GAIA_fnc_prioritizeCAs) params ["_sorted", "_info"];
+
+	private _fighting = (_groups select {alive leader _x && {behaviour leader _x == "COMBAT"}}) apply {getPosATL leader _x};
+
+	{
+		private _caPos = _x;
+		(_info getOrDefault [_caPos, [0, "Infantry", 0, 0]]) params ["", "_class", "_enemy"];
+		private _contact = (_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1;
+		private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
+			(_class in MCC_CALLOUT_RED_CLASSES) || {_contact && {_enemy >= MCC_CALLOUT_RED_POINTS}}
+		);
+		_callouts pushBack [[round (_caPos select 0), round (_caPos select 1), 0], _urgency, _class, round _enemy];
+	} forEach (_sorted select [0, MCC_CALLOUT_MAX]);
+};
+
+private _var = MCC_CALLOUT_VAR + _suffix;
+if !(_callouts isEqualTo (missionNamespace getVariable [_var, []])) then {
+	missionNamespace setVariable [_var, _callouts, true];
+};

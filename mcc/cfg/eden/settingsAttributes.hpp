@@ -1052,6 +1052,38 @@ class MCC5S_Cat_MCC_GAIA_Air_Support
 			typeName = "STRING";
 			defaultValue = """""";
 		};
+		class MCC5S_MCC_GAIA_AIR_REARM
+		{
+			displayName = "Return To Base";
+			tooltip = "GAIA aircraft out of ammo, low on fuel or badly damaged fly back to where they started (helicopters land), get rearmed, refuelled and repaired there, then fly support again\n(addon default: On)\nCBA setting: MCC_GAIA_AIR_REARM";
+			property = "MCC5S_MCC_GAIA_AIR_REARM";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
+		class MCC5S_MCC_airCallouts
+		{
+			displayName = "Pilot Callouts";
+			tooltip = "Pilots and gunners of armed aircraft see where friendly squads have spotted enemies: red markers are urgent (armor, AA, troops in a hard fight), yellow ones less urgent. Also in Zeus remote control\n(addon default: On)\nCBA setting: MCC_airCallouts";
+			property = "MCC5S_MCC_airCallouts";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 	};
 };
 
