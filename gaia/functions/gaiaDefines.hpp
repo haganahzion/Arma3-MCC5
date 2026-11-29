@@ -139,8 +139,27 @@
 // Fight score multipliers for heavy fights (armor, AA): aircraft with guided missiles, and gun or rocket only aircraft
 #define GAIA_AIR_AT_BONUS			1.5
 #define GAIA_AIR_NO_AT_PENALTY		0.5
-// Attack height for helicopters (meters)
-#define GAIA_AIR_HELI_HEIGHT		60
+// Attack orbits (GAIA_fnc_airAttackRun): every aircraft circles the fight in its own slot, one step wider and
+// higher per slot, so aircraft on one fight never share an orbit. Heights in meters above the ground.
+#define GAIA_AIR_SLOTS				4
+#define GAIA_AIR_HELI_HEIGHT		90
+#define GAIA_AIR_HELI_SLOT_HEIGHT	40
+#define GAIA_AIR_HELI_LOITER_RADIUS	450
+#define GAIA_AIR_HELI_SLOT_RADIUS	200
+#define GAIA_AIR_PLANE_HEIGHT		400
+#define GAIA_AIR_PLANE_SLOT_HEIGHT	150
+#define GAIA_AIR_PLANE_LOITER_RADIUS	1200
+#define GAIA_AIR_PLANE_SLOT_RADIUS	400
+// Minimum height over the highest ground under the orbit, sampled at this many directions
+#define GAIA_AIR_TERRAIN_SAMPLES	12
+#define GAIA_AIR_HELI_TERRAIN_CLEARANCE		60
+#define GAIA_AIR_PLANE_TERRAIN_CLEARANCE	250
+// Other aircraft attacking within this distance of the same spot take the next slot
+#define GAIA_AIR_SLOT_SHARE_RADIUS	400
+// No minimum height above sea level (flyInHeightASL), set again before landing and on release
+#define GAIA_AIR_NO_FLOOR			[0, 0, 0]
+// Normal plane flying height, set again when GAIA hands a plane back to its normal orders
+#define GAIA_AIR_PLANE_DEFAULT_HEIGHT	300
 // Back to base when damage is above this (also out of ammo or below GAIA_AIR_MIN_FUEL)
 #define GAIA_AIR_RTB_DAMAGE			0.5
 // Serviced within this map distance of home (height doesn't count): helicopters after landing, planes flying over

@@ -1,4 +1,7 @@
 Changelog (next):
+	- Bases refuel, rearm and repair any friendly helicopter, plane or vehicle that lands or parks there (setting: Base Service)
+	- Medical trucks parked at a base are used as supply trucks, and so are trucks put under GAIA
+	- GAIA CAS helicopters and jets circle the fight in their own orbit and height, above the highest ground around it, so they stop crashing into the ground and into each other
 	- Base modules: changing the Radius resizes the circle around the module in Eden
 	- Medevac heal also clears your screen (blur, blood, dirt and debris)
 

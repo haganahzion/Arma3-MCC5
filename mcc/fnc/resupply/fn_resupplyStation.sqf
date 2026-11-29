@@ -66,22 +66,7 @@ while {time < _tEnd} do {
 			&& {_crew isEqualTo [] || {(_crew findIf {(_side getFriend (side group _x)) < RESUPPLY_FRIENDSHIP}) < 0}}
 		) then {
 			_veh setVariable [RESUPPLY_VAR_VEH_NEXT, time + RESUPPLY_VEHICLE_INTERVAL];
-			if (local _veh) then {[_veh] call MCC_fnc_resupplyVehicleLocal} else {[_veh] remoteExec ["MCC_fnc_resupplyVehicleLocal", _veh]};
-			//Turret magazines are local to the turret's gunner or commander: refill those on his machine
-			private _vehOwner = owner _veh;
-			private _byOwner = createHashMap;
-			{
-				private _unit = _veh turretUnit _x;
-				if (alive _unit && {(owner _unit) != _vehOwner}) then {
-					private _entry = _byOwner getOrDefault [owner _unit, [_unit, []]];
-					(_entry select 1) pushBack _x;
-					_byOwner set [owner _unit, _entry];
-				};
-			} forEach (allTurrets [_veh, false]);
-			{
-				_y params ["_unit", "_paths"];
-				[_veh, _paths] remoteExec ["MCC_fnc_resupplyVehicleLocal", _unit];
-			} forEach _byOwner;
+			[_veh] call MCC_fnc_resupplyServiceVehicle;
 		};
 	} forEach (_truck nearEntities [RESUPPLY_LAND_KIND, RESUPPLY_VEHICLE_RADIUS]);
 

@@ -466,4 +466,6 @@ class resupply
 	class resupplyUnitNeeds {};
 	class resupplyVehicleLocal {};
 	class resupplyWeaponMags {};
+	class resupplyServiceVehicle {description = "Server: full ammo, fuel and repair for a vehicle, wherever it is local.";};
+	class baseServiceLoop {description = "Server: vehicles that stop at a friendly base get refueled, rearmed and repaired.";};
 };

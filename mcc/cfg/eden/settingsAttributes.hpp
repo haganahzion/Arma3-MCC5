@@ -2377,6 +2377,22 @@ class MCC5S_Cat_MCC_Resupply_General
 				class V2 {name = "On"; value = 1;};
 			};
 		};
+		class MCC5S_MCC_resupply_baseService
+		{
+			displayName = "Base Service";
+			tooltip = "Helicopters, planes and vehicles that land or park at a friendly base and stand still for a few seconds get refueled, rearmed and repaired\n(addon default: On)\nCBA setting: MCC_resupply_baseService";
+			property = "MCC5S_MCC_resupply_baseService";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 		class MCC5S_MCC_resupply_stayTime
 		{
 			displayName = "Stay Time (s)";

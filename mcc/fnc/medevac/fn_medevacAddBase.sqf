@@ -20,4 +20,9 @@ if (count _pos < 2 || {!(_side in MEDEVAC_SIDES)}) exitWith {false};
 private _bases = missionNamespace getVariable [MEDEVAC_BASES_VAR, []];
 _bases pushBack [[_pos select 0, _pos select 1, 0], _radius max MEDEVAC_LZ_STEP, _side];
 missionNamespace setVariable [MEDEVAC_BASES_VAR, _bases];
+//Vehicles that stop at a base get refueled, rearmed and repaired there
+if (isNil {missionNamespace getVariable MEDEVAC_BASE_SERVICE_LOOP_VAR}) then {
+	missionNamespace setVariable [MEDEVAC_BASE_SERVICE_LOOP_VAR, true];
+	[] spawn MCC_fnc_baseServiceLoop;
+};
 true

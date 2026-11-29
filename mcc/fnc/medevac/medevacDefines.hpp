@@ -19,6 +19,9 @@
 // Screen layers cleared then (blood, dirt and debris overlays), matched by name
 #define MEDEVAC_SCREEN_LAYER_WORDS	["health", "blood", "dirt", "debris", "wound"]
 
+// Base service loop started (same name as RESUPPLY_BASE_SERVICE_LOOP_VAR)
+#define MEDEVAC_BASE_SERVICE_LOOP_VAR	"MCC_resupply_baseServiceRunning"
+
 // Defaults when a setting is missing
 #define MEDEVAC_DEF_MAX_WOUNDED		2
 #define MEDEVAC_DEF_RADIUS			150

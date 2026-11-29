@@ -3,8 +3,8 @@
 	Server: a supply truck of a side parked at a base (inside the base radius plus RESUPPLY_BASE_TRUCK_MARGIN)
 	that is free to go: alive, can move, has fuel, stands still, no player inside, not on another resupply job,
 	and either empty or driven by an AI of the side who is local to the server and has no other crew with him
-	(and whose group, when it is a GAIA group, has no GAIA order going on).
-	Ammo trucks first, then any truck with fuel or repair cargo; nearest to the base center first.
+	(a GAIA truck parked there is taken too: it leaves GAIA for the job, MCC_fnc_resupplyBorrowTruck).
+	Ammo trucks first, then any truck with fuel or repair cargo or a medical truck; nearest to the base center first.
 	Params:
 		0: ARRAY - base [position, radius] (MCC_fnc_resupplyNearestBase)
 		1: SIDE  - side
@@ -24,7 +24,8 @@ private _fnc_cargo = {
 	params ["_veh"];
 	private _cfg = configOf _veh;
 	private _ammo = getAmmoCargo _veh > 0 || {getNumber (_cfg >> "transportAmmo") > 0};
-	private _other = getFuelCargo _veh > 0 || {getRepairCargo _veh > 0} || {getNumber (_cfg >> "transportFuel") > 0} || {getNumber (_cfg >> "transportRepair") > 0};
+	private _other = getFuelCargo _veh > 0 || {getRepairCargo _veh > 0} || {getNumber (_cfg >> "transportFuel") > 0} || {getNumber (_cfg >> "transportRepair") > 0}
+		|| {getNumber (_cfg >> "attendant") > 0};
 	[[0, 1] select _other, 2] select _ammo
 };
 
@@ -50,11 +51,6 @@ private _found = [];
 				&& {local _driver}
 				&& {side group _driver isEqualTo _side}
 				&& {lifeState _driver != "INCAPACITATED"}
-				&& {
-					private _driverGroup = group _driver;
-					isNil {_driverGroup getVariable RESUPPLY_GAIA_INTEND_VAR}
-					|| {(_driverGroup getVariable [RESUPPLY_GAIA_ORDER_VAR, ""]) isEqualTo ""}
-				}
 			}
 		}
 	) then {

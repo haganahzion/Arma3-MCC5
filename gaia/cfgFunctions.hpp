@@ -187,6 +187,7 @@ class GAIA
         file = "gaia\functions\support";
         #endif
 
+        class airAttackRun {};
         class airCanSupport {};
         class airForceTo {};
         class airHold {};

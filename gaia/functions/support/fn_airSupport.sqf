@@ -57,7 +57,10 @@ private _fnc_release = {
 		_grp setVariable ["GAIA_airPrevCombat", nil, false];
 	};
 	private _veh = vehicle leader _grp;
-	if (_veh isKindOf "Helicopter" && {alive _veh}) then {[_veh, "flyInHeight", GAIA_AIR_HELI_DEFAULT_HEIGHT] call GAIA_fnc_airVehicleCmd};
+	if (alive _veh && {_veh isKindOf "Air"}) then {
+		[_veh, "flyInHeightASL", GAIA_AIR_NO_FLOOR] call GAIA_fnc_airVehicleCmd;
+		[_veh, "flyInHeight", [GAIA_AIR_PLANE_DEFAULT_HEIGHT, GAIA_AIR_HELI_DEFAULT_HEIGHT] select (_veh isKindOf "Helicopter")] call GAIA_fnc_airVehicleCmd;
+	};
 	_grp setVariable ["GAIA_Order", "", false];
 	_grp setVariable ["GAIA_airTarget", nil, false];
 	_grp setVariable ["GAIA_airLanding", nil, false];
@@ -118,6 +121,7 @@ private _fnc_rtb = {
 		// Hold fire and fly straight home without stopping for fights
 		[_grp, "setCombatMode", "GREEN"] call GAIA_fnc_groupSet;
 		[_grp, "setBehaviour", "CARELESS"] call GAIA_fnc_groupSet;
+		[_veh, "flyInHeightASL", GAIA_AIR_NO_FLOOR] call GAIA_fnc_airVehicleCmd;
 		_grp setVariable ["GAIA_Order", GAIA_AIR_RTB_ORDER, false];
 		_grp setVariable ["GAIA_airTarget", nil, false];
 	};
@@ -211,15 +215,13 @@ private _fnc_unsafe = {
 };
 
 private _fnc_task = {
-	params ["_grp", "_caPos"];
+	params ["_grp", "_caPos", ["_slot", 0]];
 	_grp setVariable [GAIA_AIR_HOLD_VAR, nil, false];
 	if ((_grp getVariable ["GAIA_airPrevCombat", ""]) == "") then {_grp setVariable ["GAIA_airPrevCombat", combatMode _grp, false]};
-	[_grp] call GAIA_fnc_removeWaypoints;
 	[_grp, "setCombatMode", "RED"] call GAIA_fnc_groupSet;
 	[_grp, "setBehaviour", "AWARE"] call GAIA_fnc_groupSet;
-	// Low enough to see what they shoot at
-	if ((vehicle leader _grp) isKindOf "Helicopter") then {[vehicle leader _grp, "flyInHeight", GAIA_AIR_HELI_HEIGHT] call GAIA_fnc_airVehicleCmd};
-	[_grp, _caPos, "SAD"] call GAIA_fnc_addAttackWaypoint;
+	// Circle the fight in its own orbit, high enough over the ground around it
+	[_grp, _caPos, _slot] call GAIA_fnc_airAttackRun;
 	_grp setVariable ["GAIA_Order", GAIA_AIR_ORDER, false];
 	_grp setVariable ["GAIA_OrderPosition", _caPos, false];
 	_grp setVariable ["GAIA_airTarget", _caPos, false];
@@ -296,12 +298,16 @@ private _order = [_air, [], {
 	if (_best isEqualTo []) then {
 		if ((_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER) then {[_grp] call _fnc_release};
 	} else {
+		// Slot on this fight: helicopters and planes fly at very different heights, so each kind counts its own
+		private _slotKey = [_best, _isHeli];
+		private _slot = _taken getOrDefault [_slotKey, 0];
+		_taken set [_slotKey, _slot + 1];
 		_taken set [_best, (_taken getOrDefault [_best, 0]) + 1];
 		_tasked pushBack _grp;
 		private _onIt = _best isEqualTo _current
 			&& {(_grp getVariable ["GAIA_Order", ""]) == GAIA_AIR_ORDER}
 			&& {(count waypoints _grp) > currentWaypoint _grp};
-		if (!_onIt) then {[_grp, _best] call _fnc_task};
+		if (!_onIt) then {[_grp, _best, _slot] call _fnc_task};
 		_grp setVariable ["GAIA_OrderTime", time, false];
 		// Every cycle: the side keeps spotting new enemies there
 		[_grp, _best, [_caSize, GAIA_AIR_FORCED_REVEAL_RADIUS] select (_forced isNotEqualTo [])] call _fnc_reveal;

@@ -15,6 +15,15 @@
 ] call CBA_fnc_addSetting;
 
 [
+	"MCC_resupply_baseService",
+	"CHECKBOX",
+	["Base Service", "Helicopters, planes and vehicles that land or park at a friendly base and stand still for a few seconds get refueled, rearmed and repaired"],
+	["MCC Resupply", "General"],
+	true,
+	true
+] call CBA_fnc_addSetting;
+
+[
 	"MCC_resupply_stayTime",
 	"SLIDER",
 	["Stay Time (s)", "How long the supply truck stays with the squad before it drives back"],

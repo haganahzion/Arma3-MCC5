@@ -7,6 +7,7 @@
 #define RESUPPLY_SET_MAX_ACTIVE		"MCC_resupply_maxActive"
 #define RESUPPLY_SET_COOLDOWN		"MCC_resupply_cooldown"
 #define RESUPPLY_SET_SPAWN			"MCC_resupply_spawnTrucks"
+#define RESUPPLY_SET_BASE_SERVICE	"MCC_resupply_baseService"
 // Per side truck class settings: prefix + "West" / "East" / "Indep"
 #define RESUPPLY_SET_TRUCK			"MCC_resupply_truck"
 
@@ -118,6 +119,11 @@
 // Base trucks are looked for this far outside the base radius
 #define RESUPPLY_BASE_TRUCK_MARGIN	300
 #define RESUPPLY_PARKED_SPEED		1
+// Base service (MCC_fnc_baseServiceLoop): check interval, seconds standing still before the service, vehicle kinds
+#define RESUPPLY_BASE_SERVICE_INTERVAL	5
+#define RESUPPLY_BASE_SERVICE_DELAY	10
+#define RESUPPLY_SERVICE_KINDS		["Air", "LandVehicle"]
+#define RESUPPLY_BASE_SERVICE_LOOP_VAR	"MCC_resupply_baseServiceRunning"
 
 // Times (s)
 #define RESUPPLY_DRIVE_TIMEOUT		900
@@ -167,6 +173,7 @@
 
 // Player messages
 #define RESUPPLY_MSG_DISABLED		"Resupply is not available."
+#define RESUPPLY_MSG_BASE_SERVICE	"Your vehicle was refueled, rearmed and repaired at the base."
 #define RESUPPLY_MSG_NO_BASE		"No friendly base to send a supply truck from."
 #define RESUPPLY_MSG_TOO_FAR		"That position is too far away."
 #define RESUPPLY_MSG_WATER			"A supply truck can't drive there."

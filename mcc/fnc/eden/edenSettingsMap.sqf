@@ -160,6 +160,7 @@
 	["MCC5S_MCC_squadSwitch", "MCC_squadSwitch", "bool"],
 	["MCC5S_MCC_squadSwitchAvoidLeader", "MCC_squadSwitchAvoidLeader", "bool"],
 	["MCC5S_MCC_resupply_enabled", "MCC_resupply_enabled", "bool"],
+	["MCC5S_MCC_resupply_baseService", "MCC_resupply_baseService", "bool"],
 	["MCC5S_MCC_resupply_stayTime", "MCC_resupply_stayTime", "slider", 60, 1200],
 	["MCC5S_MCC_resupply_maxActive", "MCC_resupply_maxActive", "slider", 1, 6],
 	["MCC5S_MCC_resupply_cooldown", "MCC_resupply_cooldown", "slider", 0, 3600],
