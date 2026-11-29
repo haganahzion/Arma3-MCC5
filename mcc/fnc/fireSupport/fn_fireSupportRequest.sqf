@@ -118,28 +118,8 @@ private _fnc_arty = {
 };
 
 //--------------------------------------------- AIR ---------------------------------------------
-// Closest GAIA aircraft in range; one already on another player's request only when nothing else is free
-private _fnc_air = {
-	if !(missionNamespace getVariable ["MCC_GAIA_AIR_SUPPORT", true]) exitWith {grpNull};
-	private _heliRange = missionNamespace getVariable ["MCC_GAIA_AIR_RANGE", 4000];
-	private _best = grpNull;
-	private _bestScore = 1e12;
-	{
-		private _veh = vehicle leader _x;
-		if ([_x] call GAIA_fnc_airCanSupport) then {
-			private _range = [_heliRange * GAIA_AIR_PLANE_RANGE_FACTOR, _heliRange] select (_veh isKindOf "Helicopter");
-			private _dist = _veh distance2D _pos;
-			private _forced = _x getVariable [GAIA_AIR_FORCED_VAR, []];
-			private _busy = _forced isNotEqualTo [] && {time < (_forced param [1, 0])};
-			private _score = _dist + ([0, 1e9] select _busy);
-			if (_dist < _range && {_score < _bestScore}) then {_best = _x; _bestScore = _score};
-		};
-	} forEach _gaiaGroups;
-	if (!isNull _best) then {
-		_best setVariable [GAIA_AIR_FORCED_VAR, [_pos, time + GAIA_AIR_FORCED_TIME], false];
-	};
-	_best
-};
+// The side's best GAIA aircraft (GAIA_fnc_airForceTo); never creates one
+private _fnc_air = {[_side, _pos] call GAIA_fnc_airForceTo};
 
 // No AI aircraft: an urgent callout for the side's players in armed aircraft
 private _fnc_pilots = {
@@ -187,6 +167,12 @@ if (_type in [MCC_FS_TYPE_ARTY, MCC_FS_TYPE_AUTO]) then {
 	};
 };
 
+// Air danger close (MCC_GAIA_AIR_DANGERCLOSE): friendlies near the target, the requester too when he is that close
+if (_tryAir && {[_pos, _side] call GAIA_fnc_friendlyNear}) then {
+	_tryAir = false;
+	_reply = MCC_FS_REPLY_AIR_DANGER;
+};
+
 if (_tryAir) then {
 	_airGroup = call _fnc_air;
 	if (!isNull _airGroup) then {
@@ -203,13 +189,13 @@ if (_tryAir) then {
 
 // Live status for the players until the request is over (MCC_fnc_fireSupportTick ends every one of them)
 if (_reply in [MCC_FS_REPLY_ARTY, MCC_FS_REPLY_MORTAR]) then {
-	[_side, MCC_FS_KIND_ARTY, _pos, _artyGroup, time + GAIA_FIRE_REQUEST_TIME] call MCC_fnc_fireSupportTrack;
+	[_side, MCC_FS_KIND_ARTY, _pos, _artyGroup, time + GAIA_FIRE_REQUEST_TIME, _requester] call MCC_fnc_fireSupportTrack;
 };
 if (_reply == MCC_FS_REPLY_AIR) then {
-	[_side, MCC_FS_KIND_AIR, _pos, _airGroup, time + GAIA_AIR_FORCED_TIME] call MCC_fnc_fireSupportTrack;
+	[_side, MCC_FS_KIND_AIR, _pos, _airGroup, time + GAIA_AIR_FORCED_TIME, _requester] call MCC_fnc_fireSupportTrack;
 };
 if (_reply == MCC_FS_REPLY_PILOT) then {
-	[_side, MCC_FS_KIND_PILOT, _pos, grpNull, time + MCC_FS_CALLOUT_TIME] call MCC_fnc_fireSupportTrack;
+	[_side, MCC_FS_KIND_PILOT, _pos, grpNull, time + MCC_FS_CALLOUT_TIME, _requester] call MCC_fnc_fireSupportTrack;
 };
 
 // The wait only starts when something was sent

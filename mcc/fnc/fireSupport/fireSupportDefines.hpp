@@ -26,9 +26,11 @@
 #define MCC_FS_REPLY_NONE			"NONE"
 #define MCC_FS_REPLY_DANGER			"DANGER"
 #define MCC_FS_REPLY_WAIT			"WAIT"
+#define MCC_FS_REPLY_AIR_DANGER		"AIRDANGER"
+#define MCC_FS_REPLY_HOLD			"HOLD"
 
 // Reply texts: [code, text], %1 is the grid, %2 the aircraft name
-#define MCC_FS_REPLY_TEXTS			[["ARTY","Artillery is firing on grid %1."],["MORTAR","Mortars are firing on grid %1."],["AIR","%2 is on the way to grid %1."],["PILOT","Your request went to our pilots: grid %1."],["NONE","No fire support available."],["DANGER","Too close to friendly troops. Pick a spot further away."],["WAIT","Wait a little before you call fire support again."]]
+#define MCC_FS_REPLY_TEXTS			[["ARTY","Artillery is firing on grid %1."],["MORTAR","Mortars are firing on grid %1."],["AIR","%2 is on the way to grid %1."],["PILOT","Your request went to our pilots: grid %1."],["NONE","No fire support available."],["DANGER","Too close to friendly troops. Pick a spot further away."],["WAIT","Wait a little before you call fire support again."],["AIRDANGER","Too close to friendlies for air support."],["HOLD","CAS holding, friendlies too close to grid %1."]]
 
 // CBA local event raised on the requester's machine with [code, text], for the Squad Terminal
 #define MCC_FS_REPLY_EVENT			"MCC_fireSupportReply"
@@ -49,6 +51,7 @@
 #define MCC_FS_STATUS_EN_ROUTE		"En route"
 #define MCC_FS_STATUS_ON_STATION	"On station"
 #define MCC_FS_STATUS_WAITING		"Waiting for a pilot"
+#define MCC_FS_STATUS_HOLDING		"Holding, friendlies too close"
 // An aircraft this close (m, 2D) to the target is on station
 #define MCC_FS_ON_STATION_RANGE		1000
 // Seconds between two checks of the active requests

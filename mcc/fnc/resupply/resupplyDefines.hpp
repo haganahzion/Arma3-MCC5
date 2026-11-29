@@ -6,6 +6,7 @@
 #define RESUPPLY_SET_STAY			"MCC_resupply_stayTime"
 #define RESUPPLY_SET_MAX_ACTIVE		"MCC_resupply_maxActive"
 #define RESUPPLY_SET_COOLDOWN		"MCC_resupply_cooldown"
+#define RESUPPLY_SET_SPAWN			"MCC_resupply_spawnTrucks"
 // Per side truck class settings: prefix + "West" / "East" / "Indep"
 #define RESUPPLY_SET_TRUCK			"MCC_resupply_truck"
 
@@ -45,6 +46,8 @@
 #define RESUPPLY_VAR_UNIT_NEXT		"MCC_resupplyUnitNext"
 #define RESUPPLY_VAR_VEH_NEXT		"MCC_resupplyVehicleNext"
 #define RESUPPLY_VAR_CALLED_IN		"MCC_resupplyCalledIn"
+// A truck on a resupply job (spawned or borrowed from a base)
+#define RESUPPLY_VAR_BUSY			"MCC_resupplyBusy"
 
 // Mission hash map keys
 #define RV_ID						"id"
@@ -61,6 +64,17 @@
 #define RV_STARTED					"started"
 #define RV_COOLDOWN_KEY				"cooldownKey"
 #define RV_FOLLOW					"follow"
+// Borrowed base truck: what to give back at the end
+#define RV_BORROWED					"borrowed"
+#define RV_DRIVER_CREATED			"driverCreated"
+#define RV_DRIVER_GROUP				"driverGroup"
+#define RV_LOCKED_DRIVER			"lockedDriver"
+// The driver was alone: his own group did the job and is put back as it was (MCC_fnc_resupplyRestoreGroup)
+#define RV_GROUP_SAVE				"groupSave"
+#define RV_WAS_LEADER				"wasLeader"
+// GAIA group variables
+#define RESUPPLY_GAIA_INTEND_VAR	"GAIA_ZONE_INTEND"
+#define RESUPPLY_GAIA_ORDER_VAR		"GAIA_Order"
 
 // Status shown by MCC_fnc_supportStatusSet
 #define RESUPPLY_STATUS_TYPE		"RESUPPLY"
@@ -101,6 +115,9 @@
 // Upright check: below this the truck counts as flipped
 #define RESUPPLY_UPRIGHT_MIN		0.5
 #define RESUPPLY_UNFLIP_LIFT		1
+// Base trucks are looked for this far outside the base radius
+#define RESUPPLY_BASE_TRUCK_MARGIN	300
+#define RESUPPLY_PARKED_SPEED		1
 
 // Times (s)
 #define RESUPPLY_DRIVE_TIMEOUT		900
@@ -157,6 +174,7 @@
 #define RESUPPLY_MSG_BUSY_AREA		"A supply truck is already on its way to this area."
 #define RESUPPLY_MSG_MAX_ACTIVE		"All supply trucks are busy. Try again later."
 #define RESUPPLY_MSG_NO_TRUCK		"No supply truck available."
+#define RESUPPLY_MSG_NO_BASE_TRUCK	"No supply truck available at the base."
 #define RESUPPLY_MSG_ON_WAY			"Supply truck on the way to grid %1."
 #define RESUPPLY_MSG_ARRIVED		"Supply truck arrived, it stays %1 minutes."
 #define RESUPPLY_MSG_LEAVING_SOON	"Supply truck leaving in 1 minute."

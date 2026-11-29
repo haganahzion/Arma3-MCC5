@@ -1,6 +1,7 @@
 /*
 	MCC_fnc_resupplyCleanup
-	Server: ends a mission. The status entry and the active list entry are removed at once. Then the truck and
+	Server: ends a mission. The status entry and the active list entry are removed at once. A base truck is left
+	where it is and gets its own driver back (a driver made for the job is deleted). A spawned truck and
 	its driver are deleted once no player is near them (or after RESUPPLY_DESPAWN_TIMEOUT); a truck with a
 	player inside is never deleted (only the AI driver is, and the truck is left). A destroyed truck is left
 	to the mission's garbage collector. When the truck never arrived, the requester's cooldown is shortened.
@@ -38,6 +39,22 @@ if (!_arrived) then {
 private _truck = _mission getOrDefault [RV_TRUCK, objNull];
 private _driver = _mission getOrDefault [RV_DRIVER, objNull];
 private _grp = _mission getOrDefault [RV_GROUP, grpNull];
+
+//Base truck: left where it is; a driver made for the job is deleted, the truck's own driver is given back
+if (_mission getOrDefault [RV_BORROWED, false]) exitWith {
+	if (!isNull _truck) then {
+		_truck setVariable [RESUPPLY_VAR_BUSY, false, true];
+		if (alive _truck) then {_truck lockDriver (_mission getOrDefault [RV_LOCKED_DRIVER, false])};
+	};
+	if (_mission getOrDefault [RV_DRIVER_CREATED, false]) then {
+		if (!isNull _driver) then {
+			if (!isNull _truck && {vehicle _driver isEqualTo _truck}) then {_truck deleteVehicleCrew _driver} else {deleteVehicle _driver};
+		};
+		if (!isNull _grp && {(units _grp) isEqualTo []}) then {deleteGroup _grp};
+	} else {
+		[_mission] call MCC_fnc_resupplyRestoreGroup;
+	};
+};
 
 [_truck, _driver, _grp] spawn {
 	params ["_truck", "_driver", "_grp"];

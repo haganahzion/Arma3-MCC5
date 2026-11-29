@@ -898,6 +898,22 @@ class MCC5S_Cat_MCC_GAIA_Support_Requests
 				class V2 {name = "On"; value = 1;};
 			};
 		};
+		class MCC5S_MCC_GAIA_SUPPORT_CAS_SPAWN
+		{
+			displayName = "Spawn CAS Planes";
+			tooltip = "When on, CAS support creates an off-map plane for the run. When off, only aircraft the side already has in the mission fly CAS: the best free one is sent to the fight, and there is no CAS without one\n(addon default: Off)\nCBA setting: MCC_GAIA_SUPPORT_CAS_SPAWN";
+			property = "MCC5S_MCC_GAIA_SUPPORT_CAS_SPAWN";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 		class MCC5S_MCC_GAIA_SUPPORT_CAS_OWNAIR
 		{
 			displayName = "CAS Needs Own Aircraft";
@@ -1047,6 +1063,16 @@ class MCC5S_Cat_MCC_GAIA_Air_Support
 			displayName = "Helicopter Range";
 			tooltip = "How far (meters) a GAIA helicopter goes to support a fight. Planes go 2.5 times as far\nEmpty = use addon setting. Number 1000 to 10000 (addon default: 4000).\nCBA setting: MCC_GAIA_AIR_RANGE";
 			property = "MCC5S_MCC_GAIA_AIR_RANGE";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_GAIA_AIR_DANGERCLOSE
+		{
+			displayName = "Air Danger Close";
+			tooltip = "GAIA aircraft never attack a spot with friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear, and players can't call air support that close\nEmpty = use addon setting. Number 50 to 1000 (addon default: 250).\nCBA setting: MCC_GAIA_AIR_DANGERCLOSE";
+			property = "MCC5S_MCC_GAIA_AIR_DANGERCLOSE";
 			expression = "";
 			control = "Edit";
 			typeName = "STRING";
@@ -1886,6 +1912,22 @@ class MCC5S_Cat_MCC_Medevac_Helicopters
 	collapsed = 1;
 	class Attributes
 	{
+		class MCC5S_MCC_medevac_spawnHelis
+		{
+			displayName = "Spawn Helicopters When None";
+			tooltip = "Off: a side only gets a medevac or air evac from its own helicopters placed in the mission. On: a new helicopter is spawned when none is free\n(addon default: Off)\nCBA setting: MCC_medevac_spawnHelis";
+			property = "MCC5S_MCC_medevac_spawnHelis";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 		class MCC5S_MCC_medevac_heliWest
 		{
 			displayName = "Medevac Heli BLUFOR";
@@ -2428,6 +2470,22 @@ class MCC5S_Cat_MCC_Resupply_Trucks
 			control = "Edit";
 			typeName = "STRING";
 			defaultValue = """""";
+		};
+		class MCC5S_MCC_resupply_spawnTrucks
+		{
+			displayName = "Spawn Trucks When None";
+			tooltip = "Create a supply truck at the base when no supply truck of the side is parked there. Off: only trucks already at the base are sent\n(addon default: Off)\nCBA setting: MCC_resupply_spawnTrucks";
+			property = "MCC5S_MCC_resupply_spawnTrucks";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
 		};
 	};
 };

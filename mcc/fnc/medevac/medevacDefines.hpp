@@ -9,6 +9,7 @@
 #define MEDEVAC_SET_ASK				"MCC_medevac_askPlayers"
 #define MEDEVAC_SET_COOLDOWN		"MCC_medevac_cooldown"
 #define MEDEVAC_SET_MAX_ACTIVE		"MCC_medevac_maxActive"
+#define MEDEVAC_SET_SPAWN			"MCC_medevac_spawnHelis"
 // Per side heli class settings: prefix + "West" / "East" / "Indep"
 #define MEDEVAC_SET_HELI			"MCC_medevac_heli"
 #define MEDEVAC_SET_AIREVAC_HELI	"MCC_airEvac_heli"
@@ -65,6 +66,17 @@
 #define MV_LZS						"lzs"
 #define MV_GUNNERS					"gunners"
 #define MV_LOADED					"loaded"
+#define MV_CREW_TURRETS				"crewTurrets"
+#define MV_ADDED					"added"
+#define MV_OWNED					"owned"
+#define MV_HOME						"home"
+#define MV_OLD_CREW					"oldCrew"
+#define MV_OLD_GROUP				"oldGroup"
+#define MV_OLD_LOCK					"oldLock"
+#define MV_EH						"getInEH"
+#define MV_OLD_TURRET_LOCKS			"oldTurretLocks"
+#define MV_OLD_DAMAGE				"oldDamage"
+#define MV_OLD_AI					"oldAI"
 
 #define MEDEVAC_TYPE_MEDEVAC		"medevac"
 #define MEDEVAC_TYPE_AIREVAC		"airevac"
@@ -112,6 +124,21 @@
 #define MEDEVAC_REVEAL_RADIUS		500
 #define MEDEVAC_REVEAL_LEVEL		2
 #define MEDEVAC_MEDIC_COUNT			2
+// Mission helicopters: at least this much fuel, armed ones count as this much closer (m)
+#define MEDEVAC_MIN_FUEL			0.25
+#define MEDEVAC_ARMED_BONUS			500
+// Skipped: MCC Evac helicopters, helicopters the mission locked (lock 2 or 3)
+#define MEDEVAC_VAR_EVAC_START		"MCC_evacStartPos"
+#define MEDEVAC_MISSION_LOCKED		2
+// Wait this long (s) for the server to own a borrowed helicopter
+#define MEDEVAC_LOCAL_TIMEOUT		5
+// GAIA group variables saved while a GAIA helicopter is borrowed
+#define MEDEVAC_GAIA_ZONE_VAR		"GAIA_ZONE_INTEND"
+#define MEDEVAC_GAIA_AUTO_AIR_VAR	"GAIA_autoAir"
+// AI features saved and given back on a borrowed crew
+#define MEDEVAC_SAVED_AI_FEATURES	["AUTOCOMBAT", "TARGET", "AUTOTARGET", "SUPPRESSION", "COVER"]
+// GAIA group orders that mean the helicopter is busy
+#define MEDEVAC_GAIA_BUSY_ORDERS	["DoAirSupport", "DoAirRTB", "DoTransport", "DoAttack"]
 #define MEDEVAC_IGNORE_WEAPONS		["FakeWeapon", "FakeHorn", "CMFlareLauncher", "SmokeLauncher"]
 
 // Distances (m)
@@ -241,7 +268,8 @@
 #define MEDEVAC_MSG_TOO_FAR			"That position is too far away."
 #define MEDEVAC_MSG_NO_LZ			"Medevac not possible, no landing zone."
 #define AIREVAC_MSG_NO_LZ			"Air evac not possible, no landing zone."
-#define MEDEVAC_MSG_NO_HELI			"No helicopter available."
+#define MEDEVAC_MSG_NO_HELI			"No helicopter available for medevac."
+#define AIREVAC_MSG_NO_HELI			"No helicopter available for air evac."
 #define MEDEVAC_MSG_ON_WAY			"Medevac on the way. Landing zone at grid %1."
 #define AIREVAC_MSG_ON_WAY			"Air evac on the way. Landing zone at grid %1."
 #define MEDEVAC_MSG_LOST			"Medevac helicopter lost."

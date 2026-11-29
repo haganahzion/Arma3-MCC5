@@ -268,9 +268,18 @@
 [
     "MCC_GAIA_SUPPORT_CAS",
     "CHECKBOX",
-   	["CAS Support","GAIA calls an off-map close air support run"],
+   	["CAS Support","GAIA calls close air support on strong enemy contacts: the side's own aircraft, or an off-map plane when Spawn CAS Planes is on"],
    	["MCC GAIA", "Support Requests"],
     true,
+    true
+] call CBA_fnc_addSetting;
+
+[
+    "MCC_GAIA_SUPPORT_CAS_SPAWN",
+    "CHECKBOX",
+   	["Spawn CAS Planes","When on, CAS support creates an off-map plane for the run. When off, only aircraft the side already has in the mission fly CAS: the best free one is sent to the fight, and there is no CAS without one"],
+   	["MCC GAIA", "Support Requests"],
+    false,
     true
 ] call CBA_fnc_addSetting;
 
@@ -410,6 +419,15 @@
     ["Helicopter Range","How far (meters) a GAIA helicopter goes to support a fight. Planes go 2.5 times as far"],
     ["MCC GAIA", "Air Support"],
     [1000, 10000, 4000, 0],
+    true
+] call CBA_fnc_addSetting;
+
+[
+    "MCC_GAIA_AIR_DANGERCLOSE",
+    "SLIDER",
+    ["Air Danger Close","GAIA aircraft never attack a spot with friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear, and players can't call air support that close"],
+    ["MCC GAIA", "Air Support"],
+    [50, 1000, 250, 0],
     true
 ] call CBA_fnc_addSetting;
 

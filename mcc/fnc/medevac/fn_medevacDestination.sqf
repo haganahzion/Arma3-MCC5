@@ -1,7 +1,7 @@
 /*
 	MCC_fnc_medevacDestination
 	Server: where a medevac or air evac takes its passengers. In order:
-	1. the nearest friendly base of the side (MCC 5 Friendly Base module or MCC_fnc_medevacAddBase),
+	1. the nearest friendly base of the side (MCC 5 BLUFOR / OPFOR / Independent Base modules or MCC_fnc_medevacAddBase),
 	2. the nearest helipad with no enemy within 800 m and at least 1 km from the pickup,
 	3. a safe spot about 2.5 km from the pickup, away from the enemies and toward friendly forces.
 	Call from scheduled code.

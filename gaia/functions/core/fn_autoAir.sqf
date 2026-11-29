@@ -6,11 +6,12 @@ Description:
 	GAIA_fnc_perFrame every GAIA_AUTO_AIR_INTERVAL seconds while the setting
 	MCC_GAIA_AUTO_AIR is on).
 
-	A group joins when it crews a live, flying aircraft (armed or not; its pilot or
-	the aircraft's commander is in the group) of west, east or independent and it
-	stays like this for GAIA_AUTO_AIR_GRACE seconds, so a mission maker, Zeus or a
-	script has time to give it orders first. Passengers, aircraft on the ground
-	(parked, held for a trigger, support providers) and UAVs never join.
+	A group joins when it crews a live aircraft (armed or not, in the air or parked
+	on the ground; its pilot or the aircraft's commander is in the group) of west,
+	east or independent and it stays like this for GAIA_AUTO_AIR_GRACE seconds, so a
+	mission maker, Zeus or a script has time to give it orders first. Passengers
+	and UAVs never join; an aircraft held for a trigger or a support module needs
+	GAIA_AUTO_AIR_OPTOUT on its group (or waypoints of its own).
 	Left alone:
 		- groups with a player in them, or a unit a player remote controls in Zeus,
 		- groups already under GAIA (GAIA_ZONE_INTEND) or that GAIA let go of,
@@ -92,7 +93,6 @@ private _added = 0;
 		&& {_veh isKindOf "Air"}
 		&& {alive _veh}
 		&& {!unitIsUAV _veh}
-		&& {!isTouchingGround _veh}
 		&& {(driver _veh) in (units _grp) || {(effectiveCommander _veh) in (units _grp)}}
 		&& {(side _grp) in GAIA_AUTO_AIR_SIDES}
 	) then {

@@ -1,9 +1,10 @@
 /*
 	MCC_fnc_medevacCleanup
-	Server: ends a mission. When the helicopter is still flying with passengers aboard, it first lands at the
-	nearest landing zone and lets them out (crew and helicopter are never deleted while passengers are in the
-	air). Then the crew, medics, helicopter and helipads are deleted and the mission is removed from the active
-	list. When nobody was picked up, the requester's cooldown is shortened so they can call again soon.
+	Server: ends a mission. When the helicopter is still flying with passengers aboard (or with a pilot
+	added for the job), it first lands at the nearest landing zone and lets them out (crew and helicopter
+	are never deleted while passengers are in the air). A spawned helicopter is then deleted with its crew;
+	a helicopter that was already in the mission stays (MCC_fnc_medevacReleaseHeli). Helipads are deleted
+	and the mission is removed from the active list. When nobody was picked up, the requester's cooldown is shortened so they can call again soon.
 	A destroyed helicopter wreck is left to the mission's garbage collector.
 	Call from scheduled code (the emergency landing waits).
 	Params:
@@ -20,13 +21,17 @@ if (count _mission == 0) exitWith {};
 private _heli = _mission getOrDefault [MV_HELI, objNull];
 private _crew = _mission getOrDefault [MV_CREW, []];
 
+private _owned = _mission getOrDefault [MV_OWNED, true];
+private _added = _mission getOrDefault [MV_ADDED, []];
 private _fnc_passengers = {(crew _heli) select {alive _x && {!(_x in _crew)}}};
+//A mission helicopter flown by a pilot added for the job must be down before that pilot is removed
+private _fnc_addedPilot = {!_owned && {(driver _heli) in _added}};
 private _fnc_inAir = {alive _heli && {((getPosATL _heli) select 2) >= MEDEVAC_LOW_HEIGHT}};
 
 //Passengers in the air: land first, the crew stays until they are out
-if (!isNull _heli && {canSuspend} && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo []}) then {
+if (!isNull _heli && {canSuspend} && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo [] || _fnc_addedPilot}) then {
 	private _tEnd = time + MEDEVAC_EMERGENCY_TIMEOUT;
-	while {MEDEVAC_HELI_OK(_heli) && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo []} && {time < _tEnd}} do {
+	while {MEDEVAC_HELI_OK(_heli) && {call _fnc_inAir} && {(call _fnc_passengers) isNotEqualTo [] || _fnc_addedPilot} && {time < _tEnd}} do {
 		private _lz = [getPosATL _heli, MEDEVAC_LZ_MAX_SEARCH, [_heli] call MCC_fnc_medevacClearance] call MCC_fnc_medevacFindLZ;
 		if (_lz isEqualTo []) then {_lz = _heli getPos [MEDEVAC_LZ_MAX_SEARCH, random 360]; _lz set [2, 0]};
 		[_mission, _lz] call MCC_fnc_medevacFlyTo;
@@ -71,13 +76,18 @@ if !(_mission getOrDefault [MV_PICKED, false]) then {
 	};
 };
 
-if (!_keepHeli) then {
+if (!_owned && {!_keepHeli}) then {
+	//A helicopter that was already in the mission stays; only what was added for the job goes
+	[_mission] call MCC_fnc_medevacReleaseHeli;
+};
+//Could not land with passengers aboard: the helicopter stays marked busy with its crew
+if (_owned && {!_keepHeli}) then {
 	//Crew and medics, alive or dead
 	{
 		if (!isNull _x) then {
 			if (!isNull _heli && {vehicle _x == _heli}) then {_heli deleteVehicleCrew _x} else {deleteVehicle _x};
 		};
-	} forEach _crew;
+	} forEach (_crew + _added);
 
 	if (!isNull _heli && {alive _heli}) then {deleteVehicle _heli};
 

@@ -15,6 +15,11 @@ Description:
 	An aircraft a player asked for (MCC_fnc_fireSupportRequest sets GAIA_AIR_FORCED_VAR
 	on its group) flies to that position first, until the request runs out, and gets
 	every enemy its side knows around it revealed.
+	Danger close: a fight with friendlies within MCC_GAIA_AIR_DANGERCLOSE
+	(GAIA_fnc_friendlyNear: troops, vehicles, landed or low helicopters) is never
+	picked, so an aircraft on it drops it the next cycle (GAIA_fnc_airSafetyTick
+	makes it hold off within seconds). A player's request position with friendlies
+	close makes the aircraft hold off nearby (GAIA_fnc_airHold) until it is clear.
 
 	Aircraft with no ammo, low fuel, a player aboard, transport orders or LAMBS task
 	waypoints are left to the normal GAIA orders, and so is everything when the
@@ -56,6 +61,7 @@ private _fnc_release = {
 	_grp setVariable ["GAIA_Order", "", false];
 	_grp setVariable ["GAIA_airTarget", nil, false];
 	_grp setVariable ["GAIA_airLanding", nil, false];
+	_grp setVariable [GAIA_AIR_HOLD_VAR, nil, false];
 };
 
 private _fnc_ours = {(_this getVariable ["GAIA_Order", ""]) in [GAIA_AIR_ORDER, GAIA_AIR_RTB_ORDER]};
@@ -192,8 +198,21 @@ private _fnc_reveal = {
 	if (_seen isNotEqualTo []) then {[_grp, _seen select [0, GAIA_AIR_REVEAL_MAX]] call GAIA_fnc_groupReveal};
 };
 
+// Friendlies too close to a position, looked up once per position per cycle
+private _dangerCache = createHashMap;
+private _fnc_unsafe = {
+	params ["_p"];
+	private _near = _dangerCache get _p;
+	if (isNil "_near") then {
+		_near = [_p, _side] call GAIA_fnc_friendlyNear;
+		_dangerCache set [_p, _near];
+	};
+	_near
+};
+
 private _fnc_task = {
 	params ["_grp", "_caPos"];
+	_grp setVariable [GAIA_AIR_HOLD_VAR, nil, false];
 	if ((_grp getVariable ["GAIA_airPrevCombat", ""]) == "") then {_grp setVariable ["GAIA_airPrevCombat", combatMode _grp, false]};
 	[_grp] call GAIA_fnc_removeWaypoints;
 	[_grp, "setCombatMode", "RED"] call GAIA_fnc_groupSet;
@@ -230,6 +249,13 @@ private _order = [_air, [], {
 		_grp setVariable [GAIA_AIR_FORCED_VAR, nil, false];
 		_forced = [];
 	};
+	// Friendlies at the requested spot: wait nearby until it is clear
+	if (_forced isNotEqualTo [] && {[_forced select 0] call _fnc_unsafe}) then {
+		[_grp, _forced select 0] call GAIA_fnc_airHold;
+		_grp setVariable ["GAIA_OrderTime", time, false];
+		_tasked pushBack _grp;
+		continue;
+	};
 
 	// Guided missiles (cached until the next rearm): good against armor. Guns and rockets: soft targets.
 	private _hasAT = _veh getVariable "GAIA_airAT";
@@ -257,6 +283,7 @@ private _order = [_air, [], {
 				_dist < _range
 				&& {(_taken getOrDefault [_caPos, 0]) < _max}
 				&& {!(_isHeli && {_class == "AA"})}
+				&& {!([_caPos] call _fnc_unsafe)}
 			) then {
 				private _s = _score / (1 + _dist / GAIA_AIR_DISTANCE_SCALE);
 				if (_class in GAIA_HEAVY_CLASSES) then {_s = _s * ([GAIA_AIR_NO_AT_PENALTY, GAIA_AIR_AT_BONUS] select _hasAT)};

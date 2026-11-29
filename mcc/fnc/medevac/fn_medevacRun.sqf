@@ -34,18 +34,29 @@ private _fnc_status = {
 };
 
 try {
-	//Helicopter class, then a landing zone its whole rotor disc fits in, then the destination
-	private _class = [_side, MEDEVAC_TYPE_MEDEVAC, MEDEVAC_MEDIC_COUNT + _maxWounded] call MCC_fnc_medevacHeliClass;
-	if (_class == "") then {throw MEDEVAC_MSG_NO_HELI};
-	private _clear = [_class] call MCC_fnc_medevacClearance;
+	//Helicopter: one of the side's own (default), or a new one when the setting allows and none is free.
+	//Then a landing zone its whole rotor disc fits in, then the destination.
+	private _seatsNeeded = MEDEVAC_MEDIC_COUNT + _maxWounded;
+	private _existing = [_side, _pos, _seatsNeeded] call MCC_fnc_medevacFindHeli;
+	private _class = typeOf _existing;
+	if (isNull _existing) then {
+		if !(missionNamespace getVariable [MEDEVAC_SET_SPAWN, false]) then {throw MEDEVAC_MSG_NO_HELI};
+		_class = [_side, MEDEVAC_TYPE_MEDEVAC, _seatsNeeded] call MCC_fnc_medevacHeliClass;
+		if (_class == "") then {throw MEDEVAC_MSG_NO_HELI};
+	};
+	private _clear = [[_class, _existing] select !isNull _existing] call MCC_fnc_medevacClearance;
 
 	private _lz = [_pos, MEDEVAC_LZ_MAX_SEARCH, _clear] call MCC_fnc_medevacFindLZ;
 	if (_lz isEqualTo []) then {throw MEDEVAC_MSG_NO_LZ};
 	([_lz, _side, _clear] call MCC_fnc_medevacDestination) params ["_destPos", "_destHasPad"];
 
-	private _spawn = [_lz, _destPos, _side] call MCC_fnc_medevacSpawnPos;
-	_mission set [MV_SPAWN, _spawn];
-	private _heli = [_mission, _class, _spawn, _lz, true, MEDEVAC_MEDIC_COUNT] call MCC_fnc_medevacSpawnHeli;
+	private _heli = if (isNull _existing) then {
+		private _spawn = [_lz, _destPos, _side] call MCC_fnc_medevacSpawnPos;
+		_mission set [MV_SPAWN, _spawn];
+		[_mission, _class, _spawn, _lz, true, MEDEVAC_MEDIC_COUNT] call MCC_fnc_medevacSpawnHeli
+	} else {
+		[_mission, _existing, true, MEDEVAC_MEDIC_COUNT] call MCC_fnc_medevacTakeHeli
+	};
 	if (isNull _heli) then {throw MEDEVAC_MSG_NO_HELI};
 
 	//Patients known now are kept for this medevac
@@ -186,5 +197,7 @@ try {
 } catch {
 	if (_exception isEqualType "") then {[_exception] call _fnc_tellAll};
 	diag_log format ["MCC medevac %1 ended: %2", _mission get MV_ID, _exception];
-	[_mission] call MCC_fnc_medevacCleanup;
+	//A helicopter that can still fly goes home (or away) first
+	private _heliLeft = _mission getOrDefault [MV_HELI, objNull];
+	if (MEDEVAC_HELI_OK(_heliLeft)) then {[_mission] call MCC_fnc_medevacDepart} else {[_mission] call MCC_fnc_medevacCleanup};
 };

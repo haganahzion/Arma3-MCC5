@@ -1,21 +1,27 @@
 /*
 	MCC_fnc_resupplyRun
-	Server: runs one supply truck from start to end: spawn at the base, drive to the requester, stay, drive back,
-	clean up. Every way out ends in MCC_fnc_resupplyCleanup. Run with spawn.
+	Server: runs one supply truck from start to end: take the base truck (or spawn one), drive to the requester,
+	stay, drive back to where it started, clean up. Every way out ends in MCC_fnc_resupplyCleanup. Run with spawn.
 	Params:
 		0: HASHMAP - mission (from MCC_fnc_resupplyRequest)
-		1: STRING  - truck class
+		1: STRING  - truck class (used when no base truck is given)
+		2: OBJECT  - base truck to borrow (objNull: spawn a new one)
 	Returns: nothing
-	Example: [_m, "B_Truck_01_ammo_F"] spawn MCC_fnc_resupplyRun;
+	Example: [_m, "B_Truck_01_ammo_F", objNull] spawn MCC_fnc_resupplyRun;
 */
 #include "resupplyDefines.hpp"
 
-params [["_mission", createHashMap, [createHashMap]], ["_class", "", [""]]];
+params [["_mission", createHashMap, [createHashMap]], ["_class", "", [""]], ["_baseTruck", objNull, [objNull]]];
 
 if (!isServer || {count _mission == 0}) exitWith {};
 
-private _truck = [_mission, _class] call MCC_fnc_resupplySpawnTruck;
+private _truck = if (isNull _baseTruck) then {
+	[_mission, _class] call MCC_fnc_resupplySpawnTruck
+} else {
+	[_mission, _baseTruck] call MCC_fnc_resupplyBorrowTruck
+};
 if (isNull _truck) exitWith {
+	if (!isNull _baseTruck) then {_baseTruck setVariable [RESUPPLY_VAR_BUSY, false, true]};
 	[_mission, RESUPPLY_MSG_NO_TRUCK] call MCC_fnc_resupplyTell;
 	[_mission, false] call MCC_fnc_resupplyCleanup;
 };
@@ -41,7 +47,7 @@ if (_arrived) then {
 	[_mission, RESUPPLY_MSG_NOT_REACHED] call MCC_fnc_resupplyTell;
 };
 
-//Back to the base; the truck is removed there (or wherever it ends up, once no player is near)
+//Back to where it started; a spawned truck is removed there, a base truck is left there
 private _driver = _mission getOrDefault [RV_DRIVER, objNull];
 if (RESUPPLY_TRUCK_OK(_truck,_driver)) then {
 	[_mission, RESUPPLY_STEP_LEAVING] call MCC_fnc_resupplyStatus;

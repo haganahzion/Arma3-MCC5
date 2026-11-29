@@ -1,3 +1,12 @@
+Changelog (next):
+	- Fixed GAIA task squads standing still or not going to their task (the river crossing check failed on maps with water)
+	- GAIA task squads stay on their task from arrival instead of patrol loops around the zone
+	- New BLUFOR, OPFOR and Independent base modules (the old Friendly Base module still works)
+	- Medevac, air evac, resupply and CAS use the side's own helicopters, trucks and aircraft in the mission; nothing is spawned unless a setting turns it on
+	- Borrowed helicopters and trucks are given back as they were (crew, waypoints, locks, GAIA)
+	- AI aircraft join GAIA even when parked
+	- GAIA aircraft don't attack near friendlies (Air Danger Close, 250 m) and hold off when friendlies come close; danger close player air requests are refused
+
 Changelog v5.2.0:
 	- Resupply truck: call one from the nearest friendly base (Squad Terminal, or GAIA squad leaders when low on ammo); it stays 5 minutes refilling magazines, healing and servicing vehicles, then drives back
 	- GAIA aircraft out of ammo always fly home to rearm (planes within 2 km of home, any height)

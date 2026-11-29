@@ -77,3 +77,13 @@
 	"I_Truck_02_ammo_F",
 	true
 ] call CBA_fnc_addSetting;
+
+//Off: only trucks already at the base are sent. On: a truck is created at the base when none is there
+[
+	"MCC_resupply_spawnTrucks",
+	"CHECKBOX",
+	["Spawn Trucks When None", "Create a supply truck at the base when no supply truck of the side is parked there. Off: only trucks already at the base are sent"],
+	["MCC Resupply", "Trucks"],
+	false,
+	true
+] call CBA_fnc_addSetting;

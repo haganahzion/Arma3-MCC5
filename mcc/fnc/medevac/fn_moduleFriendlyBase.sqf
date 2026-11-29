@@ -1,6 +1,6 @@
 /*
 	MCC_fnc_moduleFriendlyBase
-	Eden module "MCC 5 Friendly Base" (MCC_Module_friendlyBase): registers a friendly base for medevac and
+	Eden module "MCC 5 BLUFOR / OPFOR / Independent Base" (MCC_Module_friendlyBase): registers a friendly base for medevac and
 	air evac destinations. Server only (isGlobal = 0). The radius is the Radius attribute; while that is left
 	on its default, the module's area drawn in Eden is used instead.
 	Params (module framework):
@@ -19,8 +19,10 @@ params [
 
 if (!isServer || {isNull _logic} || {!_activated}) exitWith {};
 
-//Combo order: BLUFOR, OPFOR, Independent
-private _sideIndex = _logic getVariable ["baseSide", 0];
+//The per-side modules (MCC 5 BLUFOR / OPFOR / Independent Base) fix the side in their config (MCC_baseSide);
+//the old Friendly Base module has a Side drop-down. Order in both: BLUFOR, OPFOR, Independent.
+private _sideCfg = configOf _logic >> "MCC_baseSide";
+private _sideIndex = if (isNumber _sideCfg) then {getNumber _sideCfg} else {_logic getVariable ["baseSide", 0]};
 if !(_sideIndex isEqualType 0) then {_sideIndex = 0};
 private _side = MEDEVAC_SIDES param [_sideIndex, west];
 

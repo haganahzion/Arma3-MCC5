@@ -134,7 +134,8 @@ private _fnc_waterRoute = {
 	if (_crossing isNotEqualTo []) then {
 		private _bridges = (_crossing nearRoads GAIA_WATER_BRIDGE_SEARCH) select {(getRoadInfo _x) param [8, false]};
 		if (_bridges isNotEqualTo []) then {
-			private _best = [_bridges, [_from, _dest], {(_input0 select 0) distance2D _x + ((_input0 select 1) distance2D _x)}, "ASCEND"] call BIS_fnc_sortBy;
+			// BIS_fnc_sortBy hands its input list to the code as _input0, _input1, ...
+			private _best = [_bridges, [_from, _dest], {(_input0 distance2D _x) + (_input1 distance2D _x)}, "ASCEND"] call BIS_fnc_sortBy;
 			_result = getPosATL (_best select 0);
 		};
 	};
@@ -232,11 +233,12 @@ if (_marching && {vehicle _leader == _leader} && {behaviour _leader == "COMBAT"}
 // objective and holds it so the capture finishes. GAIA leaves a group alone while it does this (GAIA_taskHunt).
 private _fnc_finish = {
 	params ["_group", "_dest"];
+	// From the moment it arrives the group stays on its task: GAIA would otherwise send it on patrol loops around
+	// the zone, hundreds of meters away and back, while the task is still open. Its own AI still fights back.
+	_group setVariable ["GAIA_taskHunt", true, true];
 	private _since = _group getVariable ["GAIA_taskArrived", -1];
 	if (_since < 0) exitWith {_group setVariable ["GAIA_taskArrived", time]};
 	if ((time - _since) < GAIA_TASK_HUNT_DELAY) exitWith {};
-	// Still fighting: GAIA's own attack orders handle that
-	if (behaviour (leader _group) == "COMBAT" && {!(_group getVariable ["GAIA_taskHunt", false])} && {[_group] call _fnc_inContact}) exitWith {};
 
 	private _side = side _group;
 	private _enemies = (_dest nearEntities [["CAManBase", "LandVehicle", "StaticWeapon"], GAIA_TASK_HUNT_RADIUS]) select {

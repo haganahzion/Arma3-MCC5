@@ -60,13 +60,6 @@ if !((driver _truck) isEqualTo _driver) exitWith {
 };
 _mission set [RV_DRIVER, _driver];
 
-_grp selectLeader _driver;
-_grp setBehaviour RESUPPLY_BEHAVIOUR;
-_grp setSpeedMode RESUPPLY_SPEED;
-_grp setCombatMode RESUPPLY_COMBAT_MODE;
-_grp allowFleeing 0;
-{_driver disableAI _x} forEach RESUPPLY_DRIVER_AI_OFF;
-_driver allowFleeing 0;
-//Players may ride along but not take the wheel
-_truck lockDriver true;
+_truck setVariable [RESUPPLY_VAR_BUSY, true, true];
+[_grp, _driver, _truck] call MCC_fnc_resupplyPrepDriver;
 _truck

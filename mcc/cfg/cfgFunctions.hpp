@@ -371,6 +371,11 @@ class medevac
 	class medevacRearmLocal {description = "Local: give back the pickup loadout with full magazines.";};
 	class medevacStatus {description = "Server: medevac / air evac step for MCC_fnc_supportStatusSet.";};
 	class medevacStoreLoadouts {description = "Server: remember the loadouts of everyone aboard at pickup.";};
+	class medevacCrewHeli {description = "Server: fill empty crew seats (pilot, copilot, gunners, medics) and set the crew up.";};
+	class medevacFindHeli {description = "Server: pick a free helicopter of the side already in the mission.";};
+	class medevacPrepareHeli {description = "Server: put a crewed helicopter on the job (locks, enemy get-in, damage watcher).";};
+	class medevacReleaseHeli {description = "Server: end the job of a mission helicopter and give it back to its crew.";};
+	class medevacTakeHeli {description = "Server: take a mission helicopter for a medevac or air evac.";};
 	class medevacAddBase {description = "Server: registers a friendly base where medevac and air evac helicopters take their passengers.";};
 	class medevacAnswer {description = "Client: closes the 'Request medevac?' question (removes the key handler) and sends the request on yes.";};
 	class medevacAsk {description = "Client: asks the player 'Request medevac? Press Y for yes, N for no'.";};
@@ -437,6 +442,10 @@ class resupply
 	file = "mcc\fnc\resupply";
 	#endif
 
+	class resupplyRestoreGroup {description = "Server: gives a borrowed base truck's own AI driver and group back as they were.";};
+	class resupplyBorrowTruck {description = "Server: takes a base truck for a resupply job (new driver or its own AI driver).";};
+	class resupplyFindTruck {description = "Server: a free supply truck of a side parked at a base, ammo trucks first.";};
+	class resupplyPrepDriver {description = "Server: sets up the supply truck's job group and driver.";};
 	class resupplyCall {description = "Client: ask the server for a supply truck";};
 	class resupplyCleanup {};
 	class resupplyDriveTo {};

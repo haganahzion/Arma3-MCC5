@@ -18,6 +18,7 @@ Description:
 		- every ~10 s: GAIA_fnc_registrySweep.
 		- every GAIA_AUTO_AIR_INTERVAL s: GAIA_fnc_autoAir (AI aircraft without orders join GAIA),
 		  every GAIA_AUTO_AIR_WATCH_INTERVAL s: GAIA_fnc_autoAirWatch (they leave again when given orders).
+		- every GAIA_AIR_SAFETY_INTERVAL s: GAIA_fnc_airSafetyTick (aircraft hold off when friendlies come close to their target).
 		- every ~1 s: GAIA_fnc_hcBalance (headless client list, round robin
 		  transfer of newly spawned GAIA groups to the headless clients).
 	Headless client, every frame:
@@ -76,6 +77,10 @@ if (isServer) then {
 	if (_now >= (missionNamespace getVariable ["GAIA_PF_NEXT_AIRWATCH", 0])) then {
 		GAIA_PF_NEXT_AIRWATCH = _now + GAIA_AUTO_AIR_WATCH_INTERVAL;
 		[] call GAIA_fnc_autoAirWatch;
+	};
+	if (_now >= (missionNamespace getVariable ["GAIA_PF_NEXT_AIRSAFETY", 0])) then {
+		GAIA_PF_NEXT_AIRSAFETY = _now + GAIA_AIR_SAFETY_INTERVAL;
+		[] call GAIA_fnc_airSafetyTick;
 	};
 
 	//Per group tick

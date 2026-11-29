@@ -11,7 +11,13 @@ Description:
 		ARTY  - an idle GAIA mortar / artillery group in range fires
 		        (GAIA_fnc_doMortar / GAIA_fnc_doArtillery). A mortar already firing
 		        on the CA counts as the response. Not when danger close.
-		CAS   - off-map CAS run (MCC_fnc_cas). Plane: the side's plane setting,
+		CAS   - by default (MCC_GAIA_SUPPORT_CAS_SPAWN off) the side's own best GAIA
+		        aircraft is sent to the CA (GAIA_fnc_airForceTo), no plane is created;
+		        skipped when the side has none free or friendlies are within
+		        MCC_GAIA_AIR_DANGERCLOSE (GAIA_fnc_friendlyNear). Cooldown GAIA_SUPPORT_OWNAIR_COOLDOWN
+		        per side, no budget.
+		        With MCC_GAIA_SUPPORT_CAS_SPAWN on:
+		        off-map CAS run (MCC_fnc_cas). Plane: the side's plane setting,
 		        else a plane of the calling group's faction; a default plane of
 		        another faction is never used. Not when danger close. Optionally
 		        only when the side has an armed aircraft of its own
@@ -42,6 +48,8 @@ Parameters:
 Returns:
 	NUMBER - number of new support responses
 ---------------------------------------------------------------------------- */
+#include "..\gaiaDefines.hpp"
+
 params [
 	["_side", sideUnknown, [sideUnknown]],
 	["_caList", [], [[]]],
@@ -138,8 +146,19 @@ private _fnc_planeClass = {
 	if (_list isEqualTo []) then {""} else {_list select 0}
 };
 
+// The side's own aircraft: the best free GAIA aircraft flies to the CA
+private _fnc_casOwnAir = {
+	// Air danger close: friendlies, landed helicopters included, near the CA (MCC_GAIA_AIR_DANGERCLOSE)
+	if ([_caPos, _side] call GAIA_fnc_friendlyNear) exitWith {false};
+	if !(["CASAIR", "MCC_GAIA_SUPPORT_OWNAIR_COOLDOWN", GAIA_SUPPORT_OWNAIR_COOLDOWN, "MCC_GAIA_SUPPORT_OWNAIR_BUDGET", GAIA_SUPPORT_OWNAIR_BUDGET] call _fnc_available) exitWith {false};
+	if (isNull ([_side, _caPos] call GAIA_fnc_airForceTo)) exitWith {false};
+	["CASAIR"] call _fnc_spend;
+	true
+};
+
 private _fnc_cas = {
 	if !(missionNamespace getVariable ["MCC_GAIA_SUPPORT_CAS", true]) exitWith {false};
+	if !(missionNamespace getVariable ["MCC_GAIA_SUPPORT_CAS_SPAWN", false]) exitWith {call _fnc_casOwnAir};
 	if (_dangerClose || {isNil "MCC_fnc_cas"}) exitWith {false};
 	if !(["CAS", "MCC_GAIA_SUPPORT_CAS_COOLDOWN", 300, "MCC_GAIA_SUPPORT_CAS_BUDGET", 2] call _fnc_available) exitWith {false};
 	if (

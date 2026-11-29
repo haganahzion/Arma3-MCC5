@@ -1,7 +1,7 @@
 /*
 	MCC_fnc_medevacAddBase
 	Server: registers a friendly base where medevac and air evac helicopters take their passengers
-	(nearest base of the side wins). Used by the MCC 5 Friendly Base module; can be called from scripts.
+	(nearest base of the side wins). Used by the MCC 5 BLUFOR / OPFOR / Independent Base modules; can be called from scripts.
 	Params:
 		0: ARRAY  - base position
 		1: NUMBER - radius (m), the landing zone is searched inside it

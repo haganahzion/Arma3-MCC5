@@ -4,8 +4,8 @@ Function: GAIA_fnc_airCanSupport
 Description:
 	Can this GAIA air group fly air support right now? Alive leader in a live
 	aircraft that can fire, has real ammo and enough fuel, no player in the
-	group, no transport order, no LAMBS task waypoint and not flying home to
-	rearm. Used by GAIA_fnc_airSupport and by player fire support requests.
+	group, no transport order, no LAMBS task waypoint, not flying home to
+	rearm and not borrowed by a medevac / air evac (MCC_medevacCrew). Used by GAIA_fnc_airSupport and by player fire support requests.
 
 Parameters:
 	0: GROUP
@@ -26,6 +26,7 @@ private _veh = vehicle leader _grp;
 alive leader _grp
 && {_veh isKindOf "Air"}
 && {alive _veh}
+&& {!(_veh getVariable ["MCC_medevacCrew", false])}
 && {canFire _veh}
 && {[_veh] call GAIA_fnc_airHasAmmo}
 && {fuel _veh > GAIA_AIR_MIN_FUEL}

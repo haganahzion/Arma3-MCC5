@@ -228,3 +228,26 @@
 #define GAIA_WATER_SWIM_MAX			300
 // Enemies the leader knows of within this distance (m) count as contact for a task group
 #define GAIA_TASK_CONTACT_RANGE		600
+
+//------------------------------ Support requests: CAS with the side's own aircraft (GAIA_fnc_requestSupport) ------------------------------
+// Seconds between two CAS calls of a side answered by its own aircraft; no budget for those (nothing is created).
+// A mission can override them with missionNamespace MCC_GAIA_SUPPORT_OWNAIR_COOLDOWN / _BUDGET.
+#define GAIA_SUPPORT_OWNAIR_COOLDOWN	120
+#define GAIA_SUPPORT_OWNAIR_BUDGET		1e9
+
+//------------------------------ Air danger close (GAIA_fnc_friendlyNear, GAIA_fnc_airHold) ------------------------------
+// Setting fallback: no air attack with friendlies this close to the target (m)
+#define GAIA_AIR_DANGERCLOSE_DEFAULT	250
+// Friendly if the side's friendship is at least this (own side always)
+#define GAIA_FRIENDLY_FRIENDSHIP	0.6
+// Objects looked at around a target
+#define GAIA_FRIENDLY_KINDS			["CAManBase", "LandVehicle", "Air", "Ship", "StaticWeapon"]
+// A crewed aircraft counts when it is landed or lower than this (m above ground): landing or hovering
+#define GAIA_FRIENDLY_AIR_LOW		30
+// Holding aircraft: wait this far (m) from the target, holding fire unless fired upon
+#define GAIA_AIR_HOLD_OFFSET		800
+#define GAIA_AIR_HOLD_COMBAT		"GREEN"
+// Group variable: target position an aircraft is holding off from
+#define GAIA_AIR_HOLD_VAR			"GAIA_airHolding"
+// Seconds between two checks of aircraft on a fight for friendlies coming close (GAIA_fnc_airSafetyTick)
+#define GAIA_AIR_SAFETY_INTERVAL	5

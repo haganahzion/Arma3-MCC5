@@ -8,6 +8,7 @@
 		2: ARRAY  - target position
 		3: GROUP  - firing group or aircraft group, grpNull for a pilot callout
 		4: NUMBER - mission time the request ends at the latest
+		5: OBJECT - (optional) requester, told when the aircraft has to hold off
 	Returns: STRING - request id
 */
 #include "fireSupportDefines.hpp"
@@ -17,7 +18,8 @@ params [
 	["_kind", "", [""]],
 	["_pos", [], [[]]],
 	["_grp", grpNull, [grpNull]],
-	["_until", 0, [0]]
+	["_until", 0, [0]],
+	["_requester", objNull, [objNull]]
 ];
 
 if (!isServer) exitWith {""};
@@ -28,7 +30,8 @@ private _id = MCC_FS_ID_PREFIX + str _n;
 
 private _active = localNamespace getVariable [MCC_FS_ACTIVE_VAR, createHashMap];
 localNamespace setVariable [MCC_FS_ACTIVE_VAR, _active];
-_active set [_id, [_side, _kind, _pos, _grp, _until, ""]];
+// [side, kind, position, group, until, status, requester, told about holding]
+_active set [_id, [_side, _kind, _pos, _grp, _until, "", _requester, false]];
 
 // First status right away
 [_id] call MCC_fnc_fireSupportTick;

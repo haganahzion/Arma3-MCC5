@@ -1,7 +1,9 @@
 /*
 	MCC_fnc_resupplyRequest
-	Server: sends a supply truck from the side's nearest friendly base to a position. It drives there, stays for
-	the stay time while it rearms, heals, refuels and repairs friends near it, then drives back and is removed.
+	Server: sends a supply truck from the side's nearest friendly base to a position. A supply truck of the side
+	parked at the base is used (and driven back to where it stood at the end); only when none is there and the
+	"Spawn Trucks When None" setting is on, a new truck is created there (and removed at the end). It drives
+	there and stays for the stay time while it rearms, heals, refuels and repairs friends near it.
 	May be remoteExec'd to the server (target 2); the sender's own unit becomes the requester and must be of
 	that side. Tells the requester why a request was refused.
 	Params:
@@ -56,10 +58,16 @@ if (_base isEqualTo []) exitWith {
 	false
 };
 
-//Missions left over after an error are dropped
-private _active = (missionNamespace getVariable [RESUPPLY_ACTIVE_VAR, []]) select {
-	(time - (_x getOrDefault [RV_STARTED, 0])) < RESUPPLY_MISSION_MAX
-};
+//Missions left over after an error are dropped, and their truck is free again
+private _active = [];
+{
+	if ((time - (_x getOrDefault [RV_STARTED, 0])) < RESUPPLY_MISSION_MAX) then {
+		_active pushBack _x;
+	} else {
+		private _old = _x getOrDefault [RV_TRUCK, objNull];
+		if (!isNull _old) then {_old setVariable [RESUPPLY_VAR_BUSY, false, true]};
+	};
+} forEach (missionNamespace getVariable [RESUPPLY_ACTIVE_VAR, []]);
 missionNamespace setVariable [RESUPPLY_ACTIVE_VAR, _active];
 private _cooldowns = missionNamespace getVariable [RESUPPLY_COOLDOWN_VAR, createHashMap];
 
@@ -82,9 +90,16 @@ if ((count _sideActive) >= (missionNamespace getVariable [RESUPPLY_SET_MAX_ACTIV
 	false
 };
 
-private _class = [_side] call MCC_fnc_resupplyTruckClass;
+//A truck parked at the base first; a new one only when the mission allows it
+private _baseTruck = [_base, _side] call MCC_fnc_resupplyFindTruck;
+private _class = "";
+if (isNull _baseTruck) then {
+	if (missionNamespace getVariable [RESUPPLY_SET_SPAWN, false]) then {_class = [_side] call MCC_fnc_resupplyTruckClass};
+} else {
+	_class = typeOf _baseTruck;
+};
 if (_class == "") exitWith {
-	[_requester, RESUPPLY_MSG_NO_TRUCK] call MCC_fnc_medevacTell;
+	[_requester, [RESUPPLY_MSG_NO_TRUCK, RESUPPLY_MSG_NO_BASE_TRUCK] select (isNull _baseTruck && {!(missionNamespace getVariable [RESUPPLY_SET_SPAWN, false])})] call MCC_fnc_medevacTell;
 	false
 };
 
@@ -114,11 +129,14 @@ private _mission = createHashMapFromArray [
 	[RV_GROUP, grpNull],
 	[RV_STARTED, time],
 	[RV_COOLDOWN_KEY, _key],
-	[RV_FOLLOW, !isPlayer _requester]
+	[RV_FOLLOW, !isPlayer _requester],
+	[RV_BORROWED, false]
 ];
+//Reserved so no other request takes it
+if (!isNull _baseTruck) then {_baseTruck setVariable [RESUPPLY_VAR_BUSY, true, true]};
 _active pushBack _mission;
 missionNamespace setVariable [RESUPPLY_ACTIVE_VAR, _active];
 [_mission, RESUPPLY_STEP_REQUESTED] call MCC_fnc_resupplyStatus;
 
-[_mission, _class] spawn MCC_fnc_resupplyRun;
+[_mission, _class, _baseTruck] spawn MCC_fnc_resupplyRun;
 true

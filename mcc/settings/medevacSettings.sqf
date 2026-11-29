@@ -77,7 +77,17 @@
 	true
 ] call CBA_fnc_addSetting;
 
-//Medevac helicopter per side (armed transport, door gunners are filled). When the class does not exist or has too few seats, a fallback of the side is used
+//Helicopters: by default only the side's own helicopters already in the mission are used
+[
+	"MCC_medevac_spawnHelis",
+	"CHECKBOX",
+	["Spawn Helicopters When None", "Off: a side only gets a medevac or air evac from its own helicopters placed in the mission. On: a new helicopter is spawned when none is free"],
+	["MCC Medevac", "Helicopters"],
+	false,
+	true
+] call CBA_fnc_addSetting;
+
+//Medevac helicopter per side (only used to spawn one) (armed transport, door gunners are filled). When the class does not exist or has too few seats, a fallback of the side is used
 [
 	"MCC_medevac_heliWest",
 	"EDITBOX",

@@ -1,6 +1,6 @@
 /*
 	MCC_fnc_resupplyNearestBase
-	The friendly base of a side nearest to a position (bases registered by the "MCC 5 Friendly Base" module,
+	The friendly base of a side nearest to a position (bases registered by the MCC 5 BLUFOR / OPFOR / Independent Base modules,
 	MCC_fnc_medevacAddBase).
 	Params:
 		0: ARRAY - position

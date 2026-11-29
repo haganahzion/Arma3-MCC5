@@ -152,7 +152,7 @@ The three kinds:
 | Support | What happens | Limits |
 |---|---|---|
 | Artillery | An idle GAIA mortar or artillery group in range fires on the contact. | Not when friendlies are within **Danger Close Distance** (200 m). **Artillery Cooldown** 60 s, **Artillery Budget** 20 per side per mission. Needs a GAIA artillery group. |
-| CAS | An off-map close air support run with the side's CAS plane (or the vanilla default). | Not danger close. **CAS Cooldown** 300 s, **CAS Budget** 2 per mission. With **CAS Needs Own Aircraft** on, only when the side has an armed aircraft of its own. |
+| CAS | The side's own armed aircraft in the mission is sent onto the fight. Nothing is spawned: a side with no free aircraft gets no CAS. With **Spawn CAS Planes** on (off by default), an off-map CAS plane is used instead, as in older versions. | Own aircraft: a 120 s cooldown per side. Spawned planes: not danger close, **CAS Cooldown** 300 s, **CAS Budget** 2 per mission. |
 | Reinforcements | Motorized reinforcements spawn about 2 km behind the friendly group, unload near it, then join GAIA in that group's zone. **Reinforcement Size**: small 2, medium 3, large 4 vehicles. | **Reinforcement Cooldown** 600 s, **Reinforcement Budget** 2 per mission. |
 
 Which one GAIA tries first:

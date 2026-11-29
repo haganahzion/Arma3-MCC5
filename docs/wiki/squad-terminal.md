@@ -10,7 +10,7 @@ What it shows:
 
 - your squad (highlighted) and the other friendly groups of your side, with NATO icons and the leader's name,
 - enemies your side knows about, at the position they were last seen: what GAIA knows, what any friendly squad leader or you can see, and the pilot callouts. Older contacts fade out (**Contact Age**, 300 s). Enemies nobody on your side has seen are never shown,
-- friendly bases (from the **MCC 5 Friendly Base** module).
+- your side's bases (from the **MCC 5 BLUFOR / OPFOR / Independent Base** modules).
 
 Buttons:
 
@@ -21,7 +21,7 @@ Buttons:
 
 ## Medevac
 
-A medical helicopter of your side flies in, lands as close to the wounded as it can (a bush or a single tree doesn't stop it; with no landing zone within 300 m you get "Medevac not possible, no landing zone"), and two medics get out. They look for wounded friendlies within 150 m: unconscious ones are carried to the helicopter, wounded ones walk to it. Up to two wounded per trip. Treatment starts in flight, and the patients are dropped off healed at the destination.
+A helicopter your side already has in the mission (placed in Eden or Zeus, e.g. a Blackhawk) flies in, lands as close to the wounded as it can (a bush or a single tree doesn't stop it; with no landing zone within 300 m you get "Medevac not possible, no landing zone"), and two medics get out. They look for wounded friendlies within 150 m: unconscious ones are carried to the helicopter, wounded ones walk to it. Up to two wounded per trip. Treatment starts in flight, and the patients are dropped off healed and rearmed at the destination. The helicopter then flies back to where it started and is left there. With no free helicopter you get "No helicopter available for medevac": MCC doesn't create one unless **Spawn Helicopters When None** is on. If the helicopter has no crew, a pilot, copilot, gunners and two medics are put in it for the trip.
 
 Who can call one:
 
@@ -29,25 +29,25 @@ Who can call one:
 - a player who is badly wounded (not unconscious) is asked "Request medevac? Press Y for yes, N for no",
 - GAIA squad leaders, for their unconscious or badly wounded men when no enemy is close.
 
-Settings are under **MCC Medevac**: on/off, wounded per trip, search radius, helicopters per side at once, cooldown, GAIA requests, asking players, and the helicopter class per side (by default any medical helicopter of the side's faction).
+Settings are under **MCC Medevac**: on/off, wounded per trip, search radius, helicopters per side at once, cooldown, GAIA requests, asking players, **Spawn Helicopters When None** (off), and the helicopter class per side used only when spawning.
 
 ## Air evac
 
-From the Squad Terminal only. A transport helicopter picks up you and your squad: the one of your side with the most seats that still fits the squad, crewed only by a pilot, copilot and up to two door gunners. It lands at the nearest landing zone to the pickup point, waits for the squad to board, and flies you to the destination.
+From the Squad Terminal only. One of your side's helicopters already in the mission picks up you and your squad (it needs seats for the whole squad; empty seats in the crew are filled with a pilot, copilot and door gunners). Like medevac, nothing is spawned unless **Spawn Helicopters When None** is on. It lands at the nearest landing zone to the pickup point, waits for the squad to board, and flies you to the destination.
 
 ## Resupply truck
 
-From the Squad Terminal (**Resupply**, then click the spot or **Here**), or called by GAIA squad leaders whose men are low on ammo. A supply truck of your side drives from the nearest **MCC 5 Friendly Base** (no base, no truck) to the spot and stays 5 minutes: every friendly soldier within 30 m gets his magazines refilled and is healed, and vehicles within 40 m are rearmed, refuelled and repaired. Then it drives back to the base. Settings are under **MCC Resupply**.
+From the Squad Terminal (**Resupply**, then click the spot or **Here**), or called by GAIA squad leaders whose men are low on ammo. A supply truck your side has parked at its nearest base (ammo trucks first) drives from there (no base or no truck, no resupply; **Spawn Trucks When None** turns spawning back on) to the spot and stays 5 minutes: every friendly soldier within 30 m gets his magazines refilled and is healed, and vehicles within 40 m are rearmed, refuelled and repaired. Then it drives back to where it was parked. Settings are under **MCC Resupply**.
 
 ## Where medevac and air evac fly to
 
-1. the nearest **MCC 5 Friendly Base** of your side,
+1. the nearest base module of your side,
 2. else the nearest helipad at least 1 km away with no enemy within 800 m,
 3. else a spot about 2.5 km away from the enemy, toward friendly forces.
 
-## MCC 5 Friendly Base module
+## Base modules
 
-Place it in Eden (Modules, MCC, **MCC 5 Friendly Base**), set its **Side** (BLUFOR, OPFOR, Independent) and **Radius**. Its area shows as a circle around the module in Eden. Medevac and air evac fly there, and the Squad Terminal shows it.
+There is one per side: **MCC 5 BLUFOR Base**, **MCC 5 OPFOR Base** and **MCC 5 Independent Base** (Eden, Modules, MCC). Place one where that side's base is and set its **Radius** (or drag the circle around it). Its area shows as a circle around the module in Eden. That side's medevac and air evac fly there, its supply trucks start from there, and the Squad Terminal shows it. Each side can have several bases; the nearest one is used. The older single "MCC 5 Friendly Base" module still works in missions that already use it.
 
 ## Reinforcements and insertion
 
@@ -62,4 +62,8 @@ Settings are under **MCC Insertion**: parachute class, jump height, safe descent
 
 ## Aircraft and GAIA
 
-AI aircraft in the air with no orders of their own join GAIA automatically after about 20 seconds (**Aircraft Join GAIA**, on by default), so they fly air support for their side. Aircraft flown by players, aircraft with waypoints or a task, transports carrying other troops, UAVs, and MCC's own CAS, evac, medevac and insertion flights are left alone. Mission makers can keep any group out with `_group setVariable ["MCC_noAutoGAIA", true, true];`.
+AI-crewed aircraft with no orders of their own, flying or parked, join GAIA automatically after about 20 seconds (**Aircraft Join GAIA**, on by default), so they fly air support for their side. Aircraft flown by players, aircraft with waypoints or a task (give a parked aircraft a waypoint, or the opt-out below, to keep it waiting), transports carrying other troops, UAVs, and MCC's own CAS, evac, medevac and insertion flights are left alone. Mission makers can keep any group out with `_group setVariable ["MCC_noAutoGAIA", true, true];`.
+
+## Nothing is spawned by default
+
+Medevac, air evac, resupply and GAIA's CAS only use what each side already has in the mission: its helicopters, trucks and armed aircraft. Every side works the same, enemy GAIA sides included. Each system has its own setting to spawn vehicles again when a side has none (off by default): **Spawn Helicopters When None**, **Spawn Trucks When None** and **Spawn CAS Planes**.

@@ -3,7 +3,8 @@
 	Updates the live status of accepted fire support requests (MCC_fnc_fireSupportTrack) and ends them.
 		ARTY  - "Firing" while the group's fire mission on the target runs; ends when its rounds are done,
 		        the mission was cancelled or the group is gone.
-		AIR   - "En route", then "On station" within MCC_FS_ON_STATION_RANGE; ends when the request time
+		AIR   - "En route", then "On station" within MCC_FS_ON_STATION_RANGE, "Holding" while friendlies are
+		        too close (GAIA_fnc_airHold; the requester is told once); ends when the request time
 		        runs out, another request took the aircraft, it can no longer fly support (lost, out of
 		        ammo, left GAIA) or no able enemy is left there. Ending it lets the aircraft go back to GAIA.
 		PILOT - "Waiting for a pilot" while the callout is listed; ends when it runs out or the area is clear
@@ -27,7 +28,7 @@ private _ids = if (_only == "") then {keys _active} else {[_only]};
 	private _id = _x;
 	private _entry = _active getOrDefault [_id, []];
 	if (_entry isNotEqualTo []) then {
-		_entry params ["_side", "_kind", "_pos", "_grp", "_until", "_last"];
+		_entry params ["_side", "_kind", "_pos", "_grp", "_until", "_last", ["_requester", objNull], ["_toldHold", false]];
 		private _status = "";
 		private _type = MCC_FS_STATUS_TYPE_CAS;
 
@@ -52,7 +53,15 @@ private _ids = if (_only == "") then {keys _active} else {[_only]};
 					&& {[_grp] call GAIA_fnc_airCanSupport}
 					&& {!([_pos, _side] call MCC_fnc_fireSupportAreaClear)}
 				) then {
-					_status = [MCC_FS_STATUS_EN_ROUTE, MCC_FS_STATUS_ON_STATION] select (((vehicle leader _grp) distance2D _pos) < MCC_FS_ON_STATION_RANGE);
+					if ((_grp getVariable [GAIA_AIR_HOLD_VAR, []]) isEqualTo (_forced select 0)) then {
+						_status = MCC_FS_STATUS_HOLDING;
+						if (!_toldHold && {!isNull _requester} && {isPlayer _requester}) then {
+							[MCC_FS_REPLY_HOLD, mapGridPosition _pos, ""] remoteExecCall ["MCC_fnc_fireSupportNotify", owner _requester];
+							_entry set [7, true];
+						};
+					} else {
+						_status = [MCC_FS_STATUS_EN_ROUTE, MCC_FS_STATUS_ON_STATION] select (((vehicle leader _grp) distance2D _pos) < MCC_FS_ON_STATION_RANGE);
+					};
 				} else {
 					// Over: the aircraft goes back to GAIA's own fights (unless another request has it now)
 					if (_ours) then {_grp setVariable [GAIA_AIR_FORCED_VAR, nil, false]};
