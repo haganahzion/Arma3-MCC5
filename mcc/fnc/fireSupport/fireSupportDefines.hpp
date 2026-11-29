@@ -68,3 +68,5 @@
 #define MCC_FS_ENEMY_FRIENDSHIP		0.6
 // Kinds of objects looked at around a target
 #define MCC_FS_CLEAR_KINDS			["CAManBase", "LandVehicle", "Air", "Ship", "StaticWeapon"]
+// MCC_fnc_fireSupportAreaClear: an enemy counts only when the side's knowledge of him is at least this
+#define MCC_FS_CLEAR_KNOWS			1.5

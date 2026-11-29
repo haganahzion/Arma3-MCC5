@@ -30,6 +30,9 @@ private _fnc_able = {
 	}
 };
 
+// Only enemies the side knows about count: once the ones it was fighting are dead the area is clear, even if an
+// enemy nobody has seen is still close
 (([_pos select 0, _pos select 1, 0] nearEntities [MCC_FS_CLEAR_KINDS, _radius]) findIf {
-	if (_x isKindOf "CAManBase") then {call _fnc_able} else {((crew _x) findIf _fnc_able) > -1}
+	(_side knowsAbout _x) >= MCC_FS_CLEAR_KNOWS
+	&& {if (_x isKindOf "CAManBase") then {call _fnc_able} else {((crew _x) findIf _fnc_able) > -1}}
 }) < 0

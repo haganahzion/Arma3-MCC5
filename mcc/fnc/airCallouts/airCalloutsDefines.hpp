@@ -1,7 +1,7 @@
 // Pilot callouts: shared numbers and names (server builds, clients draw)
 
 // Seconds between two server updates
-#define MCC_CALLOUT_INTERVAL		10
+#define MCC_CALLOUT_INTERVAL		5
 // Most callouts sent per side
 #define MCC_CALLOUT_MAX				12
 // missionNamespace variable with a side's callouts (+ GAIA_fnc_sideSuffix), public
@@ -31,3 +31,6 @@
 #define MCC_CALLOUT_HEIGHT			3
 // Weapons that don't make an aircraft armed (countermeasures, lasers, horns, smoke)
 #define MCC_CALLOUT_UNARMED_WEAPONS	["flare","laser","horn","smoke","cmlauncher","chaff"]
+// A callout stays only while the side knows of an able enemy this close (m) to it, knowledge at least this much
+#define MCC_CALLOUT_ENEMY_RADIUS	150
+#define MCC_CALLOUT_KNOWS			1.5

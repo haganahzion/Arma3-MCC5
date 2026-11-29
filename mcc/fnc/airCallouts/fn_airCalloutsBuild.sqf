@@ -37,6 +37,31 @@ if (!_gaiaRuns) then {
 	[_side] call GAIA_fnc_getConflictAreas;
 };
 
+// Enemies near a spot that can still fight AND that the side knows about. A marker stays only while there are
+// some: when the enemies the squads were fighting are dead it goes, even if some unseen enemy is still close.
+private _fnc_knownAlive = {
+	params ["_pos", "_radius"];
+	([_pos select 0, _pos select 1, 0] nearEntities [["CAManBase", "LandVehicle", "StaticWeapon", "Ship"], _radius]) select {
+		private _crew = if (_x isKindOf "CAManBase") then {[_x]} else {crew _x};
+		(_side knowsAbout _x) >= MCC_CALLOUT_KNOWS
+		&& {(_crew findIf {
+			alive _x
+			&& {!captive _x}
+			&& {lifeState _x != "INCAPACITATED"}
+			&& {!(_x getVariable ["ACE_isUnconscious", false])}
+			&& {private _s = side group _x; _s != civilian && {(_s getFriend _side) < MCC_FS_ENEMY_FRIENDSHIP}}
+		}) > -1}
+	}
+};
+// Middle of a list of objects
+private _fnc_centre = {
+	params ["_objs"];
+	private _sx = 0;
+	private _sy = 0;
+	{private _p = getPosATL _x; _sx = _sx + (_p select 0); _sy = _sy + (_p select 1)} forEach _objs;
+	[round (_sx / count _objs), round (_sy / count _objs), 0]
+};
+
 private _caList = missionNamespace getVariable ["MCC_GAIA_CA_" + _suffix, []];
 private _groups = (groups _side) select {(units _x) isNotEqualTo []};
 
@@ -53,12 +78,15 @@ if (_caList isNotEqualTo []) then {
 		if (
 			(count _callouts) < MCC_CALLOUT_MAX
 			&& {(_fighting findIf {(_x distance2D _caPos) < MCC_CALLOUT_CONTACT_RANGE}) > -1}
-			&& {!([_caPos, _side] call MCC_fnc_fireSupportAreaClear)}
 		) then {
-			private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
-				(_class in MCC_CALLOUT_RED_CLASSES) || {_enemy >= MCC_CALLOUT_RED_POINTS}
-			);
-			_callouts pushBack [[round (_caPos select 0), round (_caPos select 1), 0], _urgency, _class, round _enemy];
+			private _alive = [_caPos, MCC_CALLOUT_ENEMY_RADIUS] call _fnc_knownAlive;
+			if (_alive isNotEqualTo []) then {
+				private _urgency = [MCC_CALLOUT_SEMI, MCC_CALLOUT_URGENT] select (
+					(_class in MCC_CALLOUT_RED_CLASSES) || {_enemy >= MCC_CALLOUT_RED_POINTS}
+				);
+				// On the enemies still alive, not where the dead ones were
+				_callouts pushBack [[_alive] call _fnc_centre, _urgency, _class, round _enemy];
+			};
 		};
 	} forEach _sorted;
 	_callouts resize ((count _callouts) min MCC_CALLOUT_MAX);
@@ -70,7 +98,7 @@ private _requests = [];
 // Unscheduled, so a request that arrives right now is not lost
 isNil {
 	_requests = (missionNamespace getVariable [_reqVar, []]) select {
-		time < (_x select 1) && {!([_x select 0, _side] call MCC_fnc_fireSupportAreaClear)}
+		time < (_x select 1) && {([_x select 0, MCC_CALLOUT_ENEMY_RADIUS] call _fnc_knownAlive) isNotEqualTo []}
 	};
 	missionNamespace setVariable [_reqVar, _requests];
 };
