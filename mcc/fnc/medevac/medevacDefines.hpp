@@ -206,8 +206,10 @@
 //------------------------------ ROS AI Revive compatibility ------------------------------
 // ROS AI Revive downs AI with setUnconscious + setCaptive and its own medics drag and revive them.
 #define MEDEVAC_ROS_LOADED			(!isNil "ROS_fnc_ResetPostRev")
-// A ROS medic is on the way, dragging or reviving this unit: leave it to ROS
-#define MEDEVAC_ROS_BUSY(UNIT)		(alive (UNIT getVariable ["assignedMedic", objNull]) || {UNIT getVariable ["dragged", false]} || {UNIT getVariable ["ROS_reviving", false]})
-// With ROS loaded, GAIA leaders only call a medevac for a man ROS hasn't revived after this many seconds
+// A ROS medic is dragging or reviving this unit right now: never take him from under it.
+// (A medic only on the way doesn't count: after MEDEVAC_ROS_GRACE the medevac may take over.)
+#define MEDEVAC_ROS_ACTIVE(UNIT)	((UNIT getVariable ["dragged", false]) || {private _rosMedic = UNIT getVariable ["assignedMedic", objNull]; alive _rosMedic && {_rosMedic getVariable ["ROS_reviving", false]} && {(_rosMedic getVariable ["ROS_medicTarget", objNull]) isEqualTo UNIT}})
+// With ROS loaded, GAIA leaders only call a medevac for an unconscious man ROS hasn't revived after this many
+// seconds. Badly wounded men who are awake are not ROS's job (it only treats downed men), so they don't wait.
 #define MEDEVAC_ROS_GRACE			90
 #define MEDEVAC_VAR_DOWN_SINCE		"MCC_medevacDownSince"

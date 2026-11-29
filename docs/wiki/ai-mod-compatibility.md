@@ -47,8 +47,9 @@ GAIA still picks rides, dismounts and remounts.
 
 Works alongside MCC. ROS medics get the first go at downed men:
 
-- medevac never takes a man a ROS medic is on the way to, dragging or reviving,
-- GAIA squad leaders only call a medevac for a man ROS hasn't revived after 90 seconds,
+- badly wounded men who are awake get a medevac right away (ROS only treats downed men),
+- for an unconscious man, GAIA squad leaders give ROS 90 seconds to revive him before they call a medevac; after that the medevac takes him even if a ROS medic is still on the way,
+- a medevac never takes a man while a ROS medic is dragging or reviving him,
 - a man the medevac heals is handed back to ROS's own reset, so he isn't left "captive" (ROS makes downed men captive, which enemies ignore),
 - Squad Switch never puts you into a downed man or a ROS medic in the middle of a drag or revive.
 

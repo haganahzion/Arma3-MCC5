@@ -1,3 +1,6 @@
+Changelog v5.1.9:
+	- Badly wounded men get a medevac right away with ROS AI Revive; unconscious men wait 90 s for ROS, then the medevac takes over unless a ROS medic is dragging or reviving them
+
 Changelog v5.1.8:
 	- Works with ROS AI Revive: medevac and GAIA leave men to ROS medics first, medevac clears ROS's captive state, Squad Switch avoids ROS medics mid-revive
 
