@@ -2538,6 +2538,22 @@ class MCC5S_Cat_MCC_Squad_Terminal
 			typeName = "STRING";
 			defaultValue = """""";
 		};
+		class MCC5S_MCC_squadTerminalStyle
+		{
+			displayName = "Screen style";
+			tooltip = "How the Squad Terminal looks. Vietnam era is an old green screen in an olive case, like a 1960s and 70s army console. On a server the server or admin choice is used by everyone.\n(addon default: Modern)\nCBA setting: MCC_squadTerminalStyle";
+			property = "MCC5S_MCC_squadTerminalStyle";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Modern"; value = 0;};
+				class V2 {name = "Vietnam era (1960s and 70s)"; value = 1;};
+			};
+		};
 	};
 };
 

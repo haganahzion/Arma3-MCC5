@@ -171,6 +171,7 @@
 	["MCC5S_MCC_resupply_spawnTrucks", "MCC_resupply_spawnTrucks", "bool"],
 	["MCC5S_MCC_squadTerminal", "MCC_squadTerminal", "bool"],
 	["MCC5S_MCC_squadTerminalContactAge", "MCC_squadTerminalContactAge", "slider", 60, 1200],
+	["MCC5S_MCC_squadTerminalStyle", "MCC_squadTerminalStyle", "list_number", -1],
 	["MCC5S_MCC_Settings_ViewDistance", "MCC_Settings_ViewDistance", "slider", 0, 15000],
 	["MCC5S_MCC_Settings_terrainDetail", "MCC_Settings_terrainDetail", "list_number", -1],
 	["MCC5S_MCC_showActionKey", "MCC_showActionKey", "bool"],

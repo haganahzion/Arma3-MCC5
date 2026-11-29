@@ -352,6 +352,7 @@ class squadTerminal
 	class squadTerminalIcon {};
 	class squadTerminalUnitType {};
 	class squadTerminalSideColor {};
+	class squadTerminalTheme {};
 };
 
 class medevac

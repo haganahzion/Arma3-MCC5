@@ -24,6 +24,7 @@
 #define MCC_ST_CLASS_TEXT			"MCC_SquadTerminal_Text"
 #define MCC_ST_CLASS_STEXT			"MCC_SquadTerminal_StructuredText"
 #define MCC_ST_CLASS_BUTTON			"MCC_SquadTerminal_Button"
+#define MCC_ST_CLASS_BUTTON_OLD		"MCC_SquadTerminal_ButtonVintage"
 #define MCC_ST_CLASS_MAP			"RscMapControl"
 
 // uiNamespace keys
@@ -40,6 +41,7 @@
 #define MCC_ST_UI_LAST_SEND			"MCC_squadTerminal_lastSend"
 #define MCC_ST_UI_CALLOUTS			"MCC_squadTerminal_callouts"
 #define MCC_ST_UI_SUPPORT			"MCC_squadTerminal_support"
+#define MCC_ST_UI_THEME				"MCC_squadTerminal_theme"
 // localNamespace key of the marker icon cache
 #define MCC_ST_ICON_CACHE			"MCC_squadTerminal_icons"
 
@@ -57,6 +59,9 @@
 #define MCC_ST_SETTING_ON			"MCC_squadTerminal"
 #define MCC_ST_SETTING_AGE			"MCC_squadTerminalContactAge"
 #define MCC_ST_DEFAULT_AGE			300
+#define MCC_ST_SETTING_STYLE		"MCC_squadTerminalStyle"
+#define MCC_ST_STYLE_MODERN			0
+#define MCC_ST_STYLE_VINTAGE		1
 
 // Pick modes: what a map click sends
 #define MCC_ST_MODE_NONE			""
@@ -170,6 +175,62 @@
 #define MCC_ST_COLOR_BUTTON			[0.16, 0.17, 0.17, 1]
 #define MCC_ST_HEX_ACCENT			"#F29E26"
 #define MCC_ST_HEX_DIM				"#9AA39A"
+
+// Screen style (MCC_fnc_squadTerminalTheme): keys of the theme hash map
+#define MCC_ST_TH_BG				"bg"
+#define MCC_ST_TH_HEADER			"header"
+#define MCC_ST_TH_PANEL				"panel"
+#define MCC_ST_TH_TEXT				"text"
+#define MCC_ST_TH_DIM				"dim"
+#define MCC_ST_TH_ACCENT			"accent"
+#define MCC_ST_TH_BUTTON			"button"
+#define MCC_ST_TH_ACTIVE			"active"
+#define MCC_ST_TH_ACTIVE_TEXT		"activeText"
+#define MCC_ST_TH_OK				"ok"
+#define MCC_ST_TH_BAD				"bad"
+#define MCC_ST_TH_CURSOR			"cursor"
+#define MCC_ST_TH_HEX_ACCENT		"hexAccent"
+#define MCC_ST_TH_HEX_DIM			"hexDim"
+#define MCC_ST_TH_FONT				"font"
+#define MCC_ST_TH_FONT_BOLD			"fontBold"
+#define MCC_ST_TH_FONT_LABEL		"fontLabel"
+#define MCC_ST_TH_FONT_MONO			"fontMono"
+#define MCC_ST_TH_BUTTON_CLASS		"buttonClass"
+#define MCC_ST_TH_TITLE				"title"
+#define MCC_ST_TH_UPPER				"upper"
+#define MCC_ST_TH_PROMPT			"prompt"
+#define MCC_ST_TH_FRAME				"frame"
+#define MCC_ST_TH_TINT				"tint"
+#define MCC_ST_TH_SCANLINE			"scanline"
+
+// Vietnam era screen: olive drab case, green phosphor glass, amber lamps, teletype letters
+#define MCC_ST_OLD_COLOR_BG			[0.16, 0.18, 0.11, 0.97]
+#define MCC_ST_OLD_COLOR_HEADER		[0.09, 0.1, 0.06, 1]
+#define MCC_ST_OLD_COLOR_PANEL		[0.02, 0.05, 0.03, 1]
+#define MCC_ST_OLD_COLOR_TEXT		[0.45, 0.95, 0.5, 1]
+#define MCC_ST_OLD_COLOR_DIM		[0.27, 0.62, 0.33, 1]
+#define MCC_ST_OLD_COLOR_ACCENT		[1, 0.69, 0, 1]
+#define MCC_ST_OLD_COLOR_BUTTON		[0.05, 0.13, 0.07, 1]
+#define MCC_ST_OLD_COLOR_ACTIVE		[0.45, 0.95, 0.5, 0.9]
+#define MCC_ST_OLD_COLOR_ACTIVE_TEXT	[0.02, 0.05, 0.03, 1]
+#define MCC_ST_OLD_COLOR_OK			[0.6, 1, 0.6, 1]
+#define MCC_ST_OLD_COLOR_BAD		[1, 0.35, 0.2, 1]
+#define MCC_ST_OLD_COLOR_CURSOR		[0.75, 1, 0.75, 1]
+#define MCC_ST_OLD_COLOR_FRAME		[0.27, 0.62, 0.33, 0.8]
+// Laid over the map: a green wash, then dark lines like the rows of an old tube screen
+#define MCC_ST_OLD_COLOR_TINT		[0.05, 0.3, 0.1, 0.35]
+#define MCC_ST_OLD_COLOR_SCANLINE	[0, 0.08, 0.02, 0.2]
+#define MCC_ST_OLD_HEX_ACCENT		"#FFB000"
+#define MCC_ST_OLD_HEX_DIM			"#45A054"
+#define MCC_ST_OLD_FONT				"EtelkaMonospacePro"
+#define MCC_ST_OLD_FONT_TITLE		"LucidaConsoleB"
+#define MCC_ST_OLD_PROMPT			"> "
+#define MCC_ST_TXT_TITLE_OLD		"SQUAD TERMINAL  MOD 67"
+// Screen units between two scan lines, and the frame line thickness (parts of W and H)
+#define MCC_ST_SCANLINE_STEP		0.006
+#define MCC_ST_FRAME_W				0.0015
+#define MCC_ST_FRAME_H				0.0025
+#define MCC_ST_FILL_SOLID			"#(rgb,8,8,3)color(1,1,1,1)"
 
 // Layout, in parts of the safe zone width (W) or height (H)
 #define MCC_ST_PAD_W				0.008

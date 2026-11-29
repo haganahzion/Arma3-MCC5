@@ -41,7 +41,7 @@ switch (true) do {
 				case (_action == MCC_ST_MODE_RESUPPLY): {MCC_ST_TXT_PICK_RESUPPLY};
 				default {MCC_ST_TXT_PICK_PICKUP};
 			};
-			[_hint, MCC_ST_COLOR_ACCENT] call MCC_fnc_squadTerminalStatus;
+			[_hint, ([] call MCC_fnc_squadTerminalTheme) get MCC_ST_TH_ACCENT] call MCC_fnc_squadTerminalStatus;
 		};
 	};
 	case (_action == MCC_ST_BTN_HERE): {

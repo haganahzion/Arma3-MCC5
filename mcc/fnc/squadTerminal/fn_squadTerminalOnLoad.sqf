@@ -12,6 +12,10 @@
 params [["_display", displayNull, [displayNull]]];
 if (isNull _display) exitWith {};
 
+uiNamespace setVariable [MCC_ST_UI_THEME, nil];
+private _theme = [] call MCC_fnc_squadTerminalTheme;
+uiNamespace setVariable [MCC_ST_UI_THEME, _theme];
+private _upper = _theme get MCC_ST_TH_UPPER;
 uiNamespace setVariable [MCC_ST_UI_DISPLAY, _display];
 uiNamespace setVariable [MCC_ST_UI_MODE, MCC_ST_MODE_NONE];
 uiNamespace setVariable [MCC_ST_UI_FIRE_OPEN, false];
@@ -20,7 +24,9 @@ uiNamespace setVariable [MCC_ST_UI_DOWN, []];
 {uiNamespace setVariable [_x, []]} forEach [MCC_ST_UI_FRIENDLY, MCC_ST_UI_SQUAD, MCC_ST_UI_ENEMY, MCC_ST_UI_CALLOUTS, MCC_ST_UI_BASES, MCC_ST_UI_SUPPORT];
 
 private _fnc_ctrl = {
-	params ["_class", "_idc", "_pos", ["_color", []], ["_text", ""], ["_font", MCC_ST_FONT_MEDIUM], ["_size", MCC_ST_TEXT_BUTTON]];
+	params ["_class", "_idc", "_pos", ["_color", []], ["_text", ""], ["_font", ""], ["_size", MCC_ST_TEXT_BUTTON]];
+	if (_font == "") then {_font = _theme get MCC_ST_TH_FONT};
+	if (_upper) then {_text = toUpper _text};
 	private _ctrl = _display ctrlCreate [_class, _idc];
 	_ctrl ctrlSetPosition _pos;
 	if (_color isNotEqualTo []) then {_ctrl ctrlSetBackgroundColor _color};
@@ -35,9 +41,10 @@ private _fnc_ctrl = {
 
 private _fnc_button = {
 	params ["_idc", "_pos", "_text", "_action", ["_tooltip", ""]];
-	private _ctrl = [MCC_ST_CLASS_BUTTON, _idc, _pos, MCC_ST_COLOR_BUTTON, _text] call _fnc_ctrl;
+	private _ctrl = [_theme get MCC_ST_TH_BUTTON_CLASS, _idc, _pos, _theme get MCC_ST_TH_BUTTON, _text] call _fnc_ctrl;
+	_ctrl ctrlSetTextColor (_theme get MCC_ST_TH_TEXT);
 	_ctrl setVariable ["MCC_squadTerminal_action", _action];
-	if (_tooltip != "") then {_ctrl ctrlSetTooltip _tooltip};
+	if (_tooltip != "") then {_ctrl ctrlSetTooltip ([_tooltip, toUpper _tooltip] select _upper)};
 	_ctrl ctrlAddEventHandler ["ButtonClick", {
 		params ["_ctrl"];
 		[_ctrl getVariable ["MCC_squadTerminal_action", ""]] call MCC_fnc_squadTerminalButton;
@@ -47,8 +54,8 @@ private _fnc_button = {
 
 private _fnc_label = {
 	params ["_pos", "_text"];
-	private _ctrl = [MCC_ST_CLASS_TEXT, -1, _pos, [], _text, MCC_ST_FONT_BOLD, MCC_ST_TEXT_LABEL] call _fnc_ctrl;
-	_ctrl ctrlSetTextColor MCC_ST_COLOR_DIM;
+	private _ctrl = [MCC_ST_CLASS_TEXT, -1, _pos, [], _text, _theme get MCC_ST_TH_FONT_LABEL, MCC_ST_TEXT_LABEL] call _fnc_ctrl;
+	_ctrl ctrlSetTextColor (_theme get MCC_ST_TH_DIM);
 	_ctrl
 };
 
@@ -77,13 +84,21 @@ private _innerX = _panelX + _padW;
 private _innerW = _panelW - 2 * _padW;
 
 // Background and header
-[MCC_ST_CLASS_TEXT, -1, [_x0, _y0, _w, _h], MCC_ST_COLOR_BG] call _fnc_ctrl;
-[MCC_ST_CLASS_TEXT, -1, [_x0, _y0, _w, _headerH], MCC_ST_COLOR_HEADER] call _fnc_ctrl;
-[MCC_ST_CLASS_TEXT, -1, [_mapX, _y0 + _headerH * 0.2, MCC_ST_STRIPE_W * _w, _headerH * 0.6], MCC_ST_COLOR_ACCENT] call _fnc_ctrl;
-private _title = [MCC_ST_CLASS_TEXT, -1, [_mapX + MCC_ST_STRIPE_W * _w + _padW, _y0, _w * 0.5, _headerH], [], MCC_ST_TXT_TITLE, MCC_ST_FONT_MEDIUM, MCC_ST_TEXT_TITLE] call _fnc_ctrl;
-_title ctrlSetTextColor MCC_ST_COLOR_TEXT;
+[MCC_ST_CLASS_TEXT, -1, [_x0, _y0, _w, _h], _theme get MCC_ST_TH_BG] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, -1, [_x0, _y0, _w, _headerH], _theme get MCC_ST_TH_HEADER] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, -1, [_mapX, _y0 + _headerH * 0.2, MCC_ST_STRIPE_W * _w, _headerH * 0.6], _theme get MCC_ST_TH_ACCENT] call _fnc_ctrl;
+private _title = [MCC_ST_CLASS_TEXT, -1, [_mapX + MCC_ST_STRIPE_W * _w + _padW, _y0, _w * 0.5, _headerH], [], _theme get MCC_ST_TH_TITLE, _theme get MCC_ST_TH_FONT_LABEL, MCC_ST_TEXT_TITLE] call _fnc_ctrl;
+_title ctrlSetTextColor (_theme get MCC_ST_TH_TEXT);
 private _clockH = MCC_ST_TEXT_UNIT * MCC_ST_TEXT_TITLE * 1.3;
 [MCC_ST_CLASS_STEXT, MCC_ST_IDC_CLOCK, [_x0 + _w * 0.5, _y0 + (_headerH - _clockH) / 2, _w * 0.5 - _padW, _clockH]] call _fnc_ctrl;
+
+// Vietnam era: a thin phosphor frame around the map glass, drawn before the map so it stays under it
+private _frame = _theme get MCC_ST_TH_FRAME;
+if (_frame isNotEqualTo []) then {
+	private _fw = MCC_ST_FRAME_W * _w;
+	private _fh = MCC_ST_FRAME_H * _h;
+	[MCC_ST_CLASS_TEXT, -1, [_mapX - _fw, _bodyY - _fh, _mapW + 2 * _fw, _mapH + 2 * _fh], _frame] call _fnc_ctrl;
+};
 
 // Map
 private _map = _display ctrlCreate [MCC_ST_CLASS_MAP, MCC_ST_IDC_MAP];
@@ -92,12 +107,12 @@ _map ctrlMapAnimAdd [0, MCC_ST_CENTER_ZOOM, getPosASLVisual player];
 ctrlMapAnimCommit _map;
 
 // Status line under the map
-[MCC_ST_CLASS_TEXT, -1, [_mapX, _bodyY + _mapH + _padH, _mapW, _footerH], MCC_ST_COLOR_PANEL] call _fnc_ctrl;
-[MCC_ST_CLASS_TEXT, -1, [_mapX, _bodyY + _mapH + _padH, MCC_ST_STRIPE_W * _w, _footerH], MCC_ST_COLOR_ACCENT] call _fnc_ctrl;
-[MCC_ST_CLASS_TEXT, MCC_ST_IDC_STATUS, [_mapX + MCC_ST_STRIPE_W * _w + _padW, _bodyY + _mapH + _padH, _mapW - 2 * _padW, _footerH], [], "", MCC_ST_FONT_MEDIUM, MCC_ST_TEXT_STATUS] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, -1, [_mapX, _bodyY + _mapH + _padH, _mapW, _footerH], _theme get MCC_ST_TH_PANEL] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, -1, [_mapX, _bodyY + _mapH + _padH, MCC_ST_STRIPE_W * _w, _footerH], _theme get MCC_ST_TH_ACCENT] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, MCC_ST_IDC_STATUS, [_mapX + MCC_ST_STRIPE_W * _w + _padW, _bodyY + _mapH + _padH, _mapW - 2 * _padW, _footerH], [], "", _theme get MCC_ST_TH_FONT_MONO, MCC_ST_TEXT_STATUS] call _fnc_ctrl;
 
 // Side panel
-[MCC_ST_CLASS_TEXT, -1, [_panelX, _bodyY, _panelW, _panelH], MCC_ST_COLOR_PANEL] call _fnc_ctrl;
+[MCC_ST_CLASS_TEXT, -1, [_panelX, _bodyY, _panelW, _panelH], _theme get MCC_ST_TH_PANEL] call _fnc_ctrl;
 private _y = _bodyY + _padH;
 
 [[_innerX, _y, _innerW, _labelH], MCC_ST_TXT_SUPPORT] call _fnc_label;
@@ -143,7 +158,7 @@ private _legend = [MCC_ST_CLASS_STEXT, -1, [_innerX, _y, _innerW, MCC_ST_LEGEND_
 private _side = side group player;
 private _sideHex = ([_side] call MCC_fnc_squadTerminalSideColor) call BIS_fnc_colorRGBAtoHTML;
 private _rows = [
-	[[MCC_ST_FRIENDLY_PREFIX, MCC_ST_TYPE_INF] call MCC_fnc_squadTerminalIcon, MCC_ST_HEX_ACCENT, MCC_ST_TXT_LEG_SQUAD],
+	[[MCC_ST_FRIENDLY_PREFIX, MCC_ST_TYPE_INF] call MCC_fnc_squadTerminalIcon, _theme get MCC_ST_TH_HEX_ACCENT, MCC_ST_TXT_LEG_SQUAD],
 	[[MCC_ST_FRIENDLY_PREFIX, MCC_ST_TYPE_INF] call MCC_fnc_squadTerminalIcon, _sideHex, MCC_ST_TXT_LEG_FRIENDLY],
 	[[MCC_ST_ENEMY_PREFIX, MCC_ST_TYPE_INF] call MCC_fnc_squadTerminalIcon, (MCC_ST_COLOR_ENEMY) call BIS_fnc_colorRGBAtoHTML, MCC_ST_TXT_LEG_ENEMY],
 	[MCC_ST_ICON_CALLOUT, (MCC_ST_COLOR_CALLOUT) call BIS_fnc_colorRGBAtoHTML, MCC_ST_TXT_LEG_CALLOUT],
@@ -151,13 +166,13 @@ private _rows = [
 ];
 private _legendText = _rows apply {
 	_x params ["_icon", "_hex", "_text"];
-	format ["<img image='%1' color='%2' size='1.1'/>  <t font='%3' color='%4'>%5</t>", _icon, _hex, MCC_ST_FONT_MEDIUM, MCC_ST_HEX_DIM, _text]
+	format ["<img image='%1' color='%2' size='1.1'/>  <t font='%3' color='%4'>%5</t>", _icon, _hex, _theme get MCC_ST_TH_FONT, _theme get MCC_ST_TH_HEX_DIM, [_text, toUpper _text] select _upper]
 };
 _legend ctrlSetStructuredText parseText format ["<t size='%1'>%2</t>", MCC_ST_TEXT_LEGEND, _legendText joinString "<br/>"];
 _y = _y + MCC_ST_LEGEND_H * _h + _gapH;
 
-private _count = [MCC_ST_CLASS_TEXT, MCC_ST_IDC_COUNT, [_innerX, _y, _innerW, _labelH], [], "", MCC_ST_FONT_MONO, MCC_ST_TEXT_LABEL] call _fnc_ctrl;
-_count ctrlSetTextColor MCC_ST_COLOR_DIM;
+private _count = [MCC_ST_CLASS_TEXT, MCC_ST_IDC_COUNT, [_innerX, _y, _innerW, _labelH], [], "", _theme get MCC_ST_TH_FONT_MONO, MCC_ST_TEXT_LABEL] call _fnc_ctrl;
+_count ctrlSetTextColor (_theme get MCC_ST_TH_DIM);
 _y = _y + _labelH + _gapH;
 
 [[_innerX, _y, _innerW, _labelH], MCC_ST_TXT_CALLS] call _fnc_label;

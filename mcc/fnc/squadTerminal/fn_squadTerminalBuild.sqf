@@ -133,6 +133,10 @@ private _bases = [];
 	};
 } forEach (missionNamespace getVariable [MCC_ST_BASES_VAR, []]);
 
+private _theme = [] call MCC_fnc_squadTerminalTheme;
+private _upper = _theme get MCC_ST_TH_UPPER;
+private _fnc_case = {[_this, toUpper _this] select _upper};
+
 // Support calls in progress: map [position, icon, colour, label], panel rows "TYPE  grid  status"
 private _support = [];
 private _rows = [];
@@ -148,18 +152,19 @@ if (_suffix != "") then {
 			};
 			_style params ["_icon", "_color"];
 			_support pushBack [_pos, _icon, _color, format [MCC_ST_TXT_CALL_LABEL, _type, _status]];
-			_rows pushBack format ["<t color='%1'>%2</t>", _color call BIS_fnc_colorRGBAtoHTML, format [MCC_ST_TXT_CALL_ROW, _type, mapGridPosition _pos, _status]];
+			_rows pushBack format ["<t color='%1'>%2</t>", _color call BIS_fnc_colorRGBAtoHTML, (format [MCC_ST_TXT_CALL_ROW, _type, mapGridPosition _pos, _status]) call _fnc_case];
 		};
 	} forEach (missionNamespace getVariable [MCC_ST_SUPPORT_VAR + _suffix, []]);
 };
 private _more = count _rows - MCC_ST_SUPPORT_ROWS;
 if (_more > 0) then {
 	_rows resize MCC_ST_SUPPORT_ROWS;
-	_rows pushBack format [MCC_ST_TXT_MORE_CALLS, _more];
+	_rows pushBack ((format [MCC_ST_TXT_MORE_CALLS, _more]) call _fnc_case);
 };
-if (_rows isEqualTo []) then {_rows = [MCC_ST_TXT_NO_CALLS]};
+if (_rows isEqualTo []) then {_rows = [MCC_ST_TXT_NO_CALLS call _fnc_case]};
+private _callsText = _rows joinString "<br/>";
 (_display displayCtrl MCC_ST_IDC_CALLS) ctrlSetStructuredText parseText format [
-	"<t size='%1' font='%2' color='%3'>%4</t>", MCC_ST_TEXT_CALLS, MCC_ST_FONT_MONO, MCC_ST_HEX_DIM, _rows joinString "<br/>"
+	"<t size='%1' font='%2' color='%3'>%4</t>", MCC_ST_TEXT_CALLS, _theme get MCC_ST_TH_FONT_MONO, _theme get MCC_ST_TH_HEX_DIM, _callsText
 ];
 
 uiNamespace setVariable [MCC_ST_UI_FRIENDLY, _friendly];
@@ -169,9 +174,10 @@ uiNamespace setVariable [MCC_ST_UI_ENEMY, _enemy];
 uiNamespace setVariable [MCC_ST_UI_CALLOUTS, _callouts];
 uiNamespace setVariable [MCC_ST_UI_BASES, [_bases, _sideColor]];
 
-(_display displayCtrl MCC_ST_IDC_COUNT) ctrlSetText format [MCC_ST_TXT_COUNT, count _enemy + count _callouts];
+private _countText = format [MCC_ST_TXT_COUNT, count _enemy + count _callouts];
+(_display displayCtrl MCC_ST_IDC_COUNT) ctrlSetText (_countText call _fnc_case);
 (_display displayCtrl MCC_ST_IDC_CLOCK) ctrlSetStructuredText parseText format [
 	"<t align='right' font='%1' color='%2'>%3</t>",
-	MCC_ST_FONT_MONO, MCC_ST_HEX_DIM,
+	_theme get MCC_ST_TH_FONT_MONO, _theme get MCC_ST_TH_HEX_DIM,
 	format [MCC_ST_TXT_CLOCK, mapGridPosition _player, [dayTime, "HH:MM"] call BIS_fnc_timeToString]
 ];

@@ -1,7 +1,7 @@
 // MCC 5 Squad Terminal
 // The dialog is empty: MCC_fnc_squadTerminalOnLoad creates every control at runtime with ctrlCreate,
-// using the three control classes below and the vanilla RscMapControl.
-// The classes are complete (no base classes), so they work in the mod and in the mission version.
+// using the control classes below and the vanilla RscMapControl.
+// The classes don't use vanilla base classes, so they work in the mod and in the mission version.
 // idd must match MCC_ST_IDD in mcc\fnc\squadTerminal\squadTerminalDefines.hpp
 
 class MCC_SquadTerminal_Text
@@ -87,6 +87,21 @@ class MCC_SquadTerminal_Button
 	tooltipColorText[] = {1, 1, 1, 1};
 	tooltipColorBox[] = {0.95, 0.62, 0.15, 1};
 	tooltipColorShade[] = {0, 0, 0, 0.8};
+};
+
+// Vietnam era screen style: green phosphor hover and focus instead of orange
+class MCC_SquadTerminal_ButtonVintage: MCC_SquadTerminal_Button
+{
+	font = "EtelkaMonospacePro";
+	colorText[] = {0.45, 0.95, 0.5, 1};
+	colorDisabled[] = {0.2, 0.4, 0.25, 1};
+	colorBackground[] = {0.05, 0.13, 0.07, 1};
+	colorBackgroundDisabled[] = {0.03, 0.07, 0.04, 1};
+	colorBackgroundActive[] = {0.45, 0.95, 0.5, 0.35};
+	colorFocused[] = {0.08, 0.2, 0.1, 1};
+	tooltipColorText[] = {0.45, 0.95, 0.5, 1};
+	tooltipColorBox[] = {0.45, 0.95, 0.5, 1};
+	tooltipColorShade[] = {0.02, 0.05, 0.03, 0.95};
 };
 
 class MCC_RscSquadTerminal

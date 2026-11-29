@@ -17,7 +17,7 @@ params [["_mode", "", [""]], ["_pos", [], [[]], [2, 3]]];
 if (_mode == MCC_ST_MODE_NONE || {count _pos < 2}) exitWith {false};
 
 if ((diag_tickTime - (uiNamespace getVariable [MCC_ST_UI_LAST_SEND, -1e10])) < MCC_ST_SEND_COOLDOWN) exitWith {
-	[MCC_ST_TXT_WAIT, MCC_ST_COLOR_BAD] call MCC_fnc_squadTerminalStatus;
+	[MCC_ST_TXT_WAIT, (([] call MCC_fnc_squadTerminalTheme) get MCC_ST_TH_BAD)] call MCC_fnc_squadTerminalStatus;
 	false
 };
 
@@ -36,7 +36,7 @@ _call params ["_fncName", "_args", "_label"];
 
 private _fnc = missionNamespace getVariable [_fncName, 0];
 if !(_fnc isEqualType {}) exitWith {
-	[format [MCC_ST_TXT_MISSING, _label], MCC_ST_COLOR_BAD] call MCC_fnc_squadTerminalStatus;
+	[format [MCC_ST_TXT_MISSING, _label], (([] call MCC_fnc_squadTerminalTheme) get MCC_ST_TH_BAD)] call MCC_fnc_squadTerminalStatus;
 	false
 };
 
@@ -47,9 +47,9 @@ uiNamespace setVariable [MCC_ST_UI_FIRE_OPEN, false];
 
 private _result = _args call _fnc;
 if (!isNil "_result" && {_result isEqualTo false}) exitWith {
-	[format [MCC_ST_TXT_REFUSED, _label], MCC_ST_COLOR_BAD] call MCC_fnc_squadTerminalStatus;
+	[format [MCC_ST_TXT_REFUSED, _label], (([] call MCC_fnc_squadTerminalTheme) get MCC_ST_TH_BAD)] call MCC_fnc_squadTerminalStatus;
 	false
 };
 
-[format [MCC_ST_TXT_SENT, _label, mapGridPosition _target], MCC_ST_COLOR_OK] call MCC_fnc_squadTerminalStatus;
+[format [MCC_ST_TXT_SENT, _label, mapGridPosition _target], (([] call MCC_fnc_squadTerminalTheme) get MCC_ST_TH_OK)] call MCC_fnc_squadTerminalStatus;
 true

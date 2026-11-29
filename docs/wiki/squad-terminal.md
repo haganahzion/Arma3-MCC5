@@ -19,6 +19,13 @@ Buttons:
 - **Air evac**: click the pickup point (or **Here**) to have your whole squad picked up.
 - **Center on me** and **Close**. Right click or Esc cancels a pick.
 
+Screen style (**Screen style** under **MCC Squad Terminal**):
+
+- **Modern** (default): the dark grey screen with orange highlights.
+- **Vietnam era (1960s and 70s)**: an old army console. Olive case, green screen glass with scan lines over the map, amber lamps, and typewriter style capital letters.
+
+The server or admin picks the style for everyone on a server (it is a server setting). In single player you pick it yourself. A mission maker can also set it in Eden under **MCC 5 Mission Settings**. The new style shows the next time the terminal is opened.
+
 ## Medevac
 
 A helicopter your side already has in the mission (placed in Eden or Zeus, e.g. a Blackhawk) flies in, lands as close to the wounded as it can (a bush or a single tree doesn't stop it; with no landing zone within 300 m you get "Medevac not possible, no landing zone"), and two medics get out. They look for wounded friendlies within 150 m: unconscious ones are carried to the helicopter, wounded ones walk to it. Up to two wounded per trip. Treatment starts in flight, and the patients are dropped off healed and rearmed at the destination. A healed player's screen is cleared too (blur, blood, dirt and debris). The helicopter then flies back to where it started and is left there. With no free helicopter you get "No helicopter available for medevac": MCC doesn't create one unless **Spawn Helicopters When None** is on. If the helicopter has no crew, a pilot, copilot, gunners and two medics are put in it for the trip.

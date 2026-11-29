@@ -13,11 +13,12 @@ if (isNull _display) exitWith {};
 private _mode = uiNamespace getVariable [MCC_ST_UI_MODE, MCC_ST_MODE_NONE];
 private _fireOpen = (uiNamespace getVariable [MCC_ST_UI_FIRE_OPEN, false]) || {_mode in MCC_ST_FIRE_MODES};
 
+private _theme = [] call MCC_fnc_squadTerminalTheme;
 private _fnc_mark = {
 	params ["_idc", "_active"];
 	private _ctrl = _display displayCtrl _idc;
-	_ctrl ctrlSetBackgroundColor ([MCC_ST_COLOR_BUTTON, MCC_ST_COLOR_ACTIVE] select _active);
-	_ctrl ctrlSetTextColor ([MCC_ST_COLOR_TEXT, MCC_ST_COLOR_ACTIVE_TEXT] select _active);
+	_ctrl ctrlSetBackgroundColor ([_theme get MCC_ST_TH_BUTTON, _theme get MCC_ST_TH_ACTIVE] select _active);
+	_ctrl ctrlSetTextColor ([_theme get MCC_ST_TH_TEXT, _theme get MCC_ST_TH_ACTIVE_TEXT] select _active);
 };
 
 [MCC_ST_IDC_FIRE, _fireOpen] call _fnc_mark;
