@@ -1,5 +1,5 @@
 Changelog v5.2.4:
-	- Squad Terminal: new Screen style setting. Vietnam era turns it into a 1960s and 70s army console: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by every player
+	- Squad Terminal: new Screen style setting (off by default). Vietnam era turns it into a 1960s and 70s army console: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by every player
 
 Changelog v5.2.3:
 	- Clear Area and seek and destroy tasks complete: unconscious and captive enemies no longer hold the area, and 2 or fewer enemies hiding there can't keep it while your side stands in it

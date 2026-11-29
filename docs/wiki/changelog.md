@@ -3,6 +3,10 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.4
+
+- Squad Terminal: new Screen style setting (off by default). Vietnam era gives it an old 1960s and 70s army console look: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by everyone
+
 ## v5.2.3
 
 - GAIA CAS helicopters and jets circle the fight in their own orbit and height, above the highest ground around it, so they stop crashing into the ground and into each other

@@ -1,6 +1,6 @@
-![MCC 5](https://raw.githubusercontent.com/haganahzion/Arma3-MCC5/ARMA3-MCC5-v5.2.3/docs/mcc5_banner.png)
+![MCC 5](https://raw.githubusercontent.com/haganahzion/Arma3-MCC5/ARMA3-MCC5-v5.2.4/docs/mcc5_banner.png)
 
-# MCC Sandbox 5 for Arma 3 (v5.2.3)
+# MCC Sandbox 5 for Arma 3 (v5.2.4)
 
 **Wiki:** https://mcc5-wiki.pages.dev/ · **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3840123393
 
@@ -22,6 +22,9 @@ The full MCC 5 overhaul: a new Eden and Zeus interface, a rewritten GAIA AI comm
   - **Mission Wizard... / Generate Mission**: set the options, then the whole mission is built in the editor so you can see and edit it before playing (Ctrl+Z undoes it)
   - **Place MCC Module / Place Settings Module**: quick placement of MCC modules
 - **In game:** MCC users get **Zeus** (Ctrl+Delete or Y). Every MCC tool is in the Zeus **Modules** tab. Right-click an AI soldier for quick GAIA orders.
+
+## New in 5.2.4
+- Squad Terminal: new Screen style setting (off by default). Vietnam era gives it an old 1960s and 70s army console look: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by everyone
 
 ## New in 5.2.3
 - GAIA CAS helicopters and jets circle the fight in their own orbit and height, above the highest ground around it, so they stop crashing into the ground and into each other

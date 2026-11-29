@@ -1,5 +1,5 @@
 #define MCCPATH "\mcc_sandbox_mod\"
-#define MCCVersion "(v5.2.3)"
+#define MCCVersion "(v5.2.4)"
 #define MCCMODE true
 
 class RscMapControl;
