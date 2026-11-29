@@ -1,3 +1,8 @@
+Changelog v5.2.5:
+	- CAS fires much closer to friendlies: danger close is measured from the enemies themselves, not the old middle of the fight, and friendly aircraft flying by no longer count as friendlies on the ground
+	- Air Danger Close is 150 m (was 250 m); new Player Air Danger Close (100 m, 0 = off) for air support players call
+	- Fixed a medevac or air evac helicopter waiting forever when a medic or crewman died outside
+
 Changelog v5.2.4:
 	- Squad Terminal: new Screen style setting (off by default). Vietnam era turns it into a 1960s and 70s army console: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by every player
 

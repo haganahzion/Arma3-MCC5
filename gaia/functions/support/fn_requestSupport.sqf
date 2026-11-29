@@ -148,8 +148,8 @@ private _fnc_planeClass = {
 
 // The side's own aircraft: the best free GAIA aircraft flies to the CA
 private _fnc_casOwnAir = {
-	// Air danger close: friendlies, landed helicopters included, near the CA (MCC_GAIA_AIR_DANGERCLOSE)
-	if ([_caPos, _side] call GAIA_fnc_friendlyNear) exitWith {false};
+	// Air danger close: friendlies, landed helicopters included, near every enemy of the CA (MCC_GAIA_AIR_DANGERCLOSE)
+	if !([_caPos, _side] call GAIA_fnc_airFightSafe) exitWith {false};
 	if !(["CASAIR", "MCC_GAIA_SUPPORT_OWNAIR_COOLDOWN", GAIA_SUPPORT_OWNAIR_COOLDOWN, "MCC_GAIA_SUPPORT_OWNAIR_BUDGET", GAIA_SUPPORT_OWNAIR_BUDGET] call _fnc_available) exitWith {false};
 	if (isNull ([_side, _caPos] call GAIA_fnc_airForceTo)) exitWith {false};
 	["CASAIR"] call _fnc_spend;

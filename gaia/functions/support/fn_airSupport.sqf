@@ -15,11 +15,13 @@ Description:
 	An aircraft a player asked for (MCC_fnc_fireSupportRequest sets GAIA_AIR_FORCED_VAR
 	on its group) flies to that position first, until the request runs out, and gets
 	every enemy its side knows around it revealed.
-	Danger close: a fight with friendlies within MCC_GAIA_AIR_DANGERCLOSE
-	(GAIA_fnc_friendlyNear: troops, vehicles, landed or low helicopters) is never
-	picked, so an aircraft on it drops it the next cycle (GAIA_fnc_airSafetyTick
-	makes it hold off within seconds). A player's request position with friendlies
-	close makes the aircraft hold off nearby (GAIA_fnc_airHold) until it is clear.
+	Danger close: a fight where every known enemy has friendlies within
+	MCC_GAIA_AIR_DANGERCLOSE (GAIA_fnc_airFightSafe: troops, vehicles, landed or
+	hovering helicopters) is never picked, so an aircraft on it drops it the next
+	cycle (GAIA_fnc_airSafetyTick makes it hold off within seconds). Only enemies with
+	no friendlies that close are revealed to the crew. A player's request position with
+	friendlies within MCC_GAIA_AIR_DANGERCLOSE_PLAYER makes the aircraft hold off nearby
+	(GAIA_fnc_airHold) until it is clear.
 
 	Aircraft with no ammo, low fuel, a player aboard, transport orders or LAMBS task
 	waypoints are left to the normal GAIA orders, and so is everything when the
@@ -197,22 +199,25 @@ private _fnc_antiArmor = {
 private _fnc_reveal = {
 	params ["_grp", "_caPos", ["_radius", _caSize]];
 	private _seen = _known select {
-		alive _x && {(((_x getVariable [_infoVar, []]) param [1, [0,0,0]]) distance2D _caPos) < _radius}
+		private _p = (_x getVariable [_infoVar, []]) param [1, [0,0,0]];
+		alive _x && {(_p distance2D _caPos) < _radius} && {!([_p, _side, -1, vehicle leader _grp] call GAIA_fnc_friendlyNear)}
 	};
 	if (_seen isNotEqualTo []) then {[_grp, _seen select [0, GAIA_AIR_REVEAL_MAX]] call GAIA_fnc_groupReveal};
 };
 
-// Friendlies too close to a position, looked up once per position per cycle
+// Friendlies too close to every enemy of a fight, looked up once per fight per cycle (GAIA_fnc_airFightSafe)
 private _dangerCache = createHashMap;
 private _fnc_unsafe = {
 	params ["_p"];
 	private _near = _dangerCache get _p;
 	if (isNil "_near") then {
-		_near = [_p, _side] call GAIA_fnc_friendlyNear;
+		_near = !([_p, _side] call GAIA_fnc_airFightSafe);
 		_dangerCache set [_p, _near];
 	};
 	_near
 };
+// A player's request spot: the player distance (MCC_GAIA_AIR_DANGERCLOSE_PLAYER), the aircraft itself left out
+private _playerDanger = missionNamespace getVariable ["MCC_GAIA_AIR_DANGERCLOSE_PLAYER", GAIA_AIR_DANGERCLOSE_PLAYER_DEFAULT];
 
 private _fnc_task = {
 	params ["_grp", "_caPos", ["_slot", 0]];
@@ -252,7 +257,7 @@ private _order = [_air, [], {
 		_forced = [];
 	};
 	// Friendlies at the requested spot: wait nearby until it is clear
-	if (_forced isNotEqualTo [] && {[_forced select 0] call _fnc_unsafe}) then {
+	if (_forced isNotEqualTo [] && {[_forced select 0, _side, _playerDanger, _veh] call GAIA_fnc_friendlyNear}) then {
 		[_grp, _forced select 0] call GAIA_fnc_airHold;
 		_grp setVariable ["GAIA_OrderTime", time, false];
 		_tasked pushBack _grp;

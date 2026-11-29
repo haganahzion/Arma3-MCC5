@@ -167,8 +167,9 @@ if (_type in [MCC_FS_TYPE_ARTY, MCC_FS_TYPE_AUTO]) then {
 	};
 };
 
-// Air danger close (MCC_GAIA_AIR_DANGERCLOSE): friendlies near the target, the requester too when he is that close
-if (_tryAir && {[_pos, _side] call GAIA_fnc_friendlyNear}) then {
+// Air danger close for player calls (MCC_GAIA_AIR_DANGERCLOSE_PLAYER): friendlies near the target, the requester too when he is that close
+private _playerDanger = missionNamespace getVariable ["MCC_GAIA_AIR_DANGERCLOSE_PLAYER", GAIA_AIR_DANGERCLOSE_PLAYER_DEFAULT];
+if (_tryAir && {[_pos, _side, _playerDanger] call GAIA_fnc_friendlyNear}) then {
 	_tryAir = false;
 	_reply = MCC_FS_REPLY_AIR_DANGER;
 };

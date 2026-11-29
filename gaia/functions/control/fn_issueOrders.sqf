@@ -163,13 +163,13 @@ private _fnc_caCost = {
 	_cost
 };
 
-//Friendlies too close to a CA for an air attack, looked up once per CA per cycle
+//Friendlies too close to every enemy of a CA for an air attack (GAIA_fnc_airFightSafe), looked up once per CA per cycle
 private _airDangerCache = createHashMap;
 private _fnc_airDangerClose = {
 	params ["_caPos"];
 	private _near = _airDangerCache get _caPos;
 	if (isNil "_near") then {
-		_near = [_caPos, _side] call GAIA_fnc_friendlyNear;
+		_near = !([_caPos, _side] call GAIA_fnc_airFightSafe);
 		_airDangerCache set [_caPos, _near];
 	};
 	_near
@@ -489,7 +489,7 @@ _lambsGroups = _lambsGroups + _airTasked;
 					_CanDoAttack = (((leader _x) distance2D _SelectCA) < GAIA_CHASE_LIMIT) || {[_SelectCA,((_x getVariable  ["GAIA_zone_intend",[]]) select 0)] call GAIA_fnc_inZone};
 				};
 
-				//Aircraft never attack a fight with friendlies close by (GAIA_fnc_friendlyNear, MCC_GAIA_AIR_DANGERCLOSE)
+				//Aircraft never attack a fight where every enemy has friendlies close by (GAIA_fnc_airFightSafe, MCC_GAIA_AIR_DANGERCLOSE)
 				if (_CanDoAttack && {(vehicle leader _x) isKindOf "Air"}) then
 				{
 					_CanDoAttack = !([_SelectCA] call _fnc_airDangerClose);

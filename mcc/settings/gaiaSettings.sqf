@@ -425,9 +425,18 @@
 [
     "MCC_GAIA_AIR_DANGERCLOSE",
     "SLIDER",
-    ["Air Danger Close","GAIA aircraft never attack a spot with friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear, and players can't call air support that close"],
+    ["Air Danger Close","GAIA aircraft don't attack a fight when every enemy seen there has friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear"],
     ["MCC GAIA", "Air Support"],
-    [50, 1000, 250, 0],
+    [50, 1000, 150, 0],
+    true
+] call CBA_fnc_addSetting;
+
+[
+    "MCC_GAIA_AIR_DANGERCLOSE_PLAYER",
+    "SLIDER",
+    ["Player Air Danger Close","Air support a player calls is refused when friendly troops are this close (meters) to the spot he picked. 0 = never refused"],
+    ["MCC GAIA", "Air Support"],
+    [0, 1000, 100, 0],
     true
 ] call CBA_fnc_addSetting;
 

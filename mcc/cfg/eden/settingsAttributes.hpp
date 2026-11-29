@@ -1071,8 +1071,18 @@ class MCC5S_Cat_MCC_GAIA_Air_Support
 		class MCC5S_MCC_GAIA_AIR_DANGERCLOSE
 		{
 			displayName = "Air Danger Close";
-			tooltip = "GAIA aircraft never attack a spot with friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear, and players can't call air support that close\nEmpty = use addon setting. Number 50 to 1000 (addon default: 250).\nCBA setting: MCC_GAIA_AIR_DANGERCLOSE";
+			tooltip = "GAIA aircraft don't attack a fight when every enemy seen there has friendly troops, vehicles or landed helicopters this close (meters). They hold off nearby until it is clear\nEmpty = use addon setting. Number 50 to 1000 (addon default: 150).\nCBA setting: MCC_GAIA_AIR_DANGERCLOSE";
 			property = "MCC5S_MCC_GAIA_AIR_DANGERCLOSE";
+			expression = "";
+			control = "Edit";
+			typeName = "STRING";
+			defaultValue = """""";
+		};
+		class MCC5S_MCC_GAIA_AIR_DANGERCLOSE_PLAYER
+		{
+			displayName = "Player Air Danger Close";
+			tooltip = "Air support a player calls is refused when friendly troops are this close (meters) to the spot he picked. 0 = never refused\nEmpty = use addon setting. Number 0 to 1000 (addon default: 100).\nCBA setting: MCC_GAIA_AIR_DANGERCLOSE_PLAYER";
+			property = "MCC5S_MCC_GAIA_AIR_DANGERCLOSE_PLAYER";
 			expression = "";
 			control = "Edit";
 			typeName = "STRING";

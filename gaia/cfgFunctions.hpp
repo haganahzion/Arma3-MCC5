@@ -193,6 +193,7 @@ class GAIA
         class airHold {};
         class airSafetyTick {};
         class friendlyNear {};
+        class airFightSafe {};
         class airHasAmmo {};
         class airSupport {};
         class artyMayFire {};

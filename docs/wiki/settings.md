@@ -224,6 +224,8 @@ Long class list defaults are not repeated here. Hover over the setting in Eden o
 | Air Support | GAIA's armed helicopters and planes fly support for their side: they take the most dangerous fight in range (armor and outnumbered friendlies first) and attack the enemies their side has spotted there | On | `MCC_GAIA_AIR_SUPPORT` |
 | Helicopter Range | How far (meters) a GAIA helicopter goes to support a fight. Planes go 2.5 times as far. Range 1000 to 10000. | 4000 | `MCC_GAIA_AIR_RANGE` |
 | Return To Base | GAIA aircraft out of ammo, low on fuel or badly damaged fly back to where they started (helicopters land), get rearmed, refuelled and repaired there, then fly support again | On | `MCC_GAIA_AIR_REARM` |
+| Air Danger Close | GAIA aircraft don't attack a fight when every enemy seen there has friendly troops, vehicles or landed helicopters this close (meters). Friendly aircraft flying by don't count. Range 50 to 1000. | 150 | `MCC_GAIA_AIR_DANGERCLOSE` |
+| Player Air Danger Close | Air support a player calls is refused when friendly troops are this close (meters) to the spot he picked. 0 means never refused. Range 0 to 1000. | 100 | `MCC_GAIA_AIR_DANGERCLOSE_PLAYER` |
 | Pilot Callouts | Pilots and gunners of armed aircraft see where friendly squads have spotted enemies: red markers are urgent (armor, AA, troops in a hard fight), yellow ones less urgent. Also in Zeus remote control | On | `MCC_airCallouts` |
 
 ### MCC Resupply

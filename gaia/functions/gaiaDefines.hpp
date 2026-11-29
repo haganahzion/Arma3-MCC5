@@ -258,13 +258,19 @@
 
 //------------------------------ Air danger close (GAIA_fnc_friendlyNear, GAIA_fnc_airHold) ------------------------------
 // Setting fallback: no air attack with friendlies this close to the target (m)
-#define GAIA_AIR_DANGERCLOSE_DEFAULT	250
+#define GAIA_AIR_DANGERCLOSE_DEFAULT	150
+// Setting fallback for a spot a player asked air support on (MCC_GAIA_AIR_DANGERCLOSE_PLAYER, m); 0 = never refused
+#define GAIA_AIR_DANGERCLOSE_PLAYER_DEFAULT	100
+// Known enemies of a fight looked at by GAIA_fnc_airFightSafe (closest to the fight's position first)
+#define GAIA_AIR_SAFE_ENEMIES		6
 // Friendly if the side's friendship is at least this (own side always)
 #define GAIA_FRIENDLY_FRIENDSHIP	0.6
 // Objects looked at around a target
 #define GAIA_FRIENDLY_KINDS			["CAManBase", "LandVehicle", "Air", "Ship", "StaticWeapon"]
-// A crewed aircraft counts when it is landed or lower than this (m above ground): landing or hovering
+// A crewed aircraft counts when it is landed, or lower than this (m above ground) and slower than
+// GAIA_FRIENDLY_AIR_SLOW (km/h): landing or hovering. Aircraft flying by or making an attack run don't count.
 #define GAIA_FRIENDLY_AIR_LOW		30
+#define GAIA_FRIENDLY_AIR_SLOW		40
 // Holding aircraft: wait this far (m) from the target, holding fire unless fired upon
 #define GAIA_AIR_HOLD_OFFSET		800
 #define GAIA_AIR_HOLD_COMBAT		"GREEN"

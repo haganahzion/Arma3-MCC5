@@ -14,7 +14,7 @@ What it shows:
 
 Buttons:
 
-- **Fire support**: pick **Artillery**, **Air** or **Best available**, then click the target on the map. Artillery uses an idle GAIA mortar or artillery group of your side in range. Air sends a GAIA armed aircraft of your side to the spot, or, when only players fly, turns it into an urgent pilot callout. Danger close targets are refused.
+- **Fire support**: pick **Artillery**, **Air** or **Best available**, then click the target on the map. Artillery uses an idle GAIA mortar or artillery group of your side in range. Air sends a GAIA armed aircraft of your side to the spot, or, when only players fly, turns it into an urgent pilot callout. Air support is refused only when friendlies are within **Player Air Danger Close** (100 m) of the spot you click.
 - **Medevac**: click where the wounded are.
 - **Air evac**: click the pickup point (or **Here**) to have your whole squad picked up.
 - **Center on me** and **Close**. Right click or Esc cancels a pick.
