@@ -85,3 +85,12 @@ def test_no_webhook_posts_nothing(monkeypatch, capsys):
 
 def test_bad_arguments():
     assert dp.main(["discord_post.py"]) == 2
+
+
+def test_webhook_with_bom_quotes_and_newline_is_cleaned(monkeypatch):
+    sent = {}
+    monkeypatch.setenv("DISCORD_WEBHOOK", '﻿"https://discord.com/api/webhooks/1/abc"\r\n')
+    monkeypatch.delenv("DISCORD_PING_ROLE", raising=False)
+    monkeypatch.setattr(dp, "post", lambda url, payload: sent.setdefault("url", url) and 204)
+    assert dp.main(["discord_post.py", "5.2.3"]) == 0
+    assert sent["url"] == "https://discord.com/api/webhooks/1/abc"

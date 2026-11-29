@@ -103,7 +103,8 @@ def main(argv):
         print("usage: discord_post.py <version>")
         return 2
     version = argv[1].strip()
-    webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
+    # A secret pasted or piped in may carry a byte order mark, quotes or line breaks
+    webhook = os.environ.get("DISCORD_WEBHOOK", "").strip().strip("﻿\"' \r\n\t")
     if not webhook:
         print("DISCORD_WEBHOOK not set, nothing posted")
         return 0
