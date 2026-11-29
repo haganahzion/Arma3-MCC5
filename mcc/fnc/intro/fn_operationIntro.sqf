@@ -275,7 +275,7 @@ private _fnc_spaced = {
 // Trimmed text, the fallback when empty, cut to a maximum length
 private _fnc_text = {
 	params ["_value", "_fallback", "_max"];
-	private _s = if (_value isEqualType "") then {[_value] call BIS_fnc_trimString} else {""};
+	private _s = if (_value isEqualType "") then {trim _value} else {""};
 	if (_s == "") then {_s = _fallback};
 	if (count _s > _max) then {_s = (_s select [0, _max - 3]) + "..."};
 	_s
@@ -289,7 +289,7 @@ if (_place == "") then {_place = worldName};
 _prefix = [_prefix, FALLBACK_PREFIX, PREFIX_MAX] call _fnc_text;
 _name = [_name, [briefingName, _place, NAME_MAX] call _fnc_text, NAME_MAX] call _fnc_text;
 _enemy = [_enemy, FALLBACK_ENEMY, TEXT_MAX] call _fnc_text;
-_objectives = (_objectives select {_x isEqualType "" && {([_x] call BIS_fnc_trimString) != ""}}) apply {[_x, "", TEXT_MAX] call _fnc_text};
+_objectives = (_objectives select {_x isEqualType "" && {(trim _x) != ""}}) apply {[_x, "", TEXT_MAX] call _fnc_text};
 if !(_music isEqualType "") then {_music = ""};
 
 date params ["_year", "_month", "_day"];
