@@ -139,6 +139,7 @@
 	["MCC5S_MCC_airEvac_heliEast", "MCC_airEvac_heliEast", "editbox"],
 	["MCC5S_MCC_airEvac_heliIndep", "MCC_airEvac_heliIndep", "editbox"],
 	["MCC5S_MCC_medicSystemEnabled", "MCC_medicSystemEnabled", "bool"],
+	["MCC5S_MCC_medicSogAI", "MCC_medicSogAI", "bool"],
 	["MCC5S_MCC_medicComplex", "MCC_medicComplex", "bool"],
 	["MCC5S_MCC_medicOnlyMedicHeals", "MCC_medicOnlyMedicHeals", "bool"],
 	["MCC5S_MCC_medicShowWounded", "MCC_medicShowWounded", "bool"],

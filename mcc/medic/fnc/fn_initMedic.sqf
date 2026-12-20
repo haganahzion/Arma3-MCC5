@@ -6,6 +6,7 @@ params ["_unit"];
 //Change Gear
 MCC_fnc_medicChangeGear = {
 	params ["_unit"];
+	if ([_unit] call MCC_fnc_medicSogAI) exitWith {};
 	if (missionNamespace getVariable ["MCC_medicComplex",false]) then {
 
 		while {({_x == "FirstAidKit"} count items _unit) > 0} do {

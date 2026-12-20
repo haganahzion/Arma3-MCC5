@@ -12,6 +12,14 @@ if !(alive _unit) exitWith {
 //Zeus open
 if (!(missionNamespace getvariable ["MCC_medicSystemEnabled",false]) || isNull _unit || !(local _unit)) exitWith {};
 
+//SOG AI's revive looks after its own squad
+if ([_unit] call MCC_fnc_medicSogAI) exitWith {
+	if (isPlayer _unit && {!isNil "MCC_medicBleedingPPEffectColor"}) then {
+		MCC_medicBleedingPPEffectColor ppEffectEnable false;
+		MCC_medicBleedingPPEffectBlur ppEffectEnable false;
+	};
+};
+
 //Bleeding
 if (missionNamespace getvariable ["MCC_medicBleedingEnabled",false]) then {
 	_bleeding = _unit getVariable ["MCC_medicBleeding",0];
@@ -126,6 +134,7 @@ if ((_bleeding > 0.1 || (_unit getVariable ["MCC_medicUnconscious",false]) || da
 		&& (vehicle _x == _x)
 		&& !(isPlayer _x)
 		&& (isNull (_x getVariable ["MCC_medicSavingUnit",objNull]))
+		&& {!([_x] call MCC_fnc_medicSogAI)}
 	};
 
 	if (count _medics > 0) then {

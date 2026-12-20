@@ -12,6 +12,16 @@ if (count (allMissionObjects "MCC_Module_settingsMedicSystem") == 0) then {
 		    true
 		] call CBA_fnc_addSetting;
 
+		//SOG AI squad medical
+		[
+		    "MCC_medicSogAI",
+		    "CHECKBOX",
+		   	["SOG AI Handles Its Squad","If the SOG AI mod is loaded, its own revive and healing looks after the player's SOG AI squad and the MCC medic system leaves those soldiers alone"],
+		    "MCC Medical System",
+		    true,
+		    true
+		] call CBA_fnc_addSetting;
+
 		//Enable MCC Complex Medic System
 		[
 		    "MCC_medicComplex",

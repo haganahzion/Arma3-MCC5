@@ -3,6 +3,13 @@
 A short summary of what changed in MCC 5. The full list is in `MCC_changelog.txt` (sections R34 and R35) in the mod.
 
 
+## v5.2.5
+
+- SOG AI: with the SOG AI mod loaded, its own revive and healing runs the player's SOG AI squad. The MCC medic system stays off those soldiers: no MCC damage, bleeding or AI medics, and Complex System leaves their first aid kits alone. Other squads still use the MCC medic system, and you can still call medevac for the squad. Turn off the new SOG AI Handles Its Squad setting (MCC Medical System, on by default) to give the squad back to MCC
+- CAS fires much closer to friendlies: danger close is measured from the enemies themselves, not the old middle of the fight, and friendly aircraft flying by no longer count as friendlies on the ground
+- Air Danger Close is 150 m (was 250 m); new Player Air Danger Close (100 m, 0 = off) for air support players call
+- Fixed a medevac or air evac helicopter waiting forever when a medic or crewman died outside
+
 ## v5.2.4
 
 - Squad Terminal: new Screen style setting (off by default). Vietnam era gives it an old 1960s and 70s army console look: olive case, green screen with scan lines, amber lamps and typewriter letters. On a server the server or admin choice is used by everyone

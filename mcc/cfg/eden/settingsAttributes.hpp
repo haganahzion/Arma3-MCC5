@@ -2023,6 +2023,22 @@ class MCC5S_Cat_MCC_Medical_System
 				class V2 {name = "On"; value = 1;};
 			};
 		};
+		class MCC5S_MCC_medicSogAI
+		{
+			displayName = "SOG AI Handles Its Squad";
+			tooltip = "If the SOG AI mod is loaded, its own revive and healing looks after the player's SOG AI squad and the MCC medic system leaves those soldiers alone\n(addon default: On)\nCBA setting: MCC_medicSogAI";
+			property = "MCC5S_MCC_medicSogAI";
+			expression = "";
+			control = "Combo";
+			typeName = "NUMBER";
+			defaultValue = "-1";
+			class Values
+			{
+				class V0 {name = "Use addon setting"; value = -1;};
+				class V1 {name = "Off"; value = 0;};
+				class V2 {name = "On"; value = 1;};
+			};
+		};
 		class MCC5S_MCC_medicComplex
 		{
 			displayName = "Complex System";

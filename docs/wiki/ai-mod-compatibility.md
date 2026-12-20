@@ -55,6 +55,19 @@ Works alongside MCC. ROS medics get the first go at downed men:
 
 Use one revive system at a time: turn the MCC medic system off when you run ROS AI Revive.
 
+## SOG AI
+
+SOG AI (Johnnyboy, Steam Workshop 2812560646) runs the player's AI squad: hand signal commands, leapfrog moves and its own AI revive. MCC finds it when the addon `JBOY_SOGAI_mod` is loaded.
+
+If the MCC medic system is on, it steps aside for the SOG AI squad, so the two revive systems don't fight over the same men. For the player and every soldier in the SOG AI team's group:
+- MCC's damage handling, bleeding and knock-outs are skipped. SOG AI decides who goes down and who gets revived.
+- MCC doesn't send its own AI medics to them, and doesn't pull them away to treat other soldiers.
+- With **Complex System** on, MCC doesn't swap their First Aid Kits and Medikits for MCC items.
+
+Everyone else, other players' squads and AI groups, still uses the MCC medic system. Medevac and air evac still work for the SOG AI squad when you call them.
+
+To give the squad back to the MCC medic system, turn off **SOG AI Handles Its Squad** in **MCC Medical System** (on by default). SOG AI doesn't work with ACE Medical, and neither does the MCC medic system.
+
 ## Auto, On, Off
 
 Two CBA settings in **MCC GAIA > AI Mod Compatibility** let you override detection. They are also in MCC 5 Mission Settings.

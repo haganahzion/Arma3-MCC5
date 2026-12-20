@@ -9,7 +9,7 @@ Mission making the easy way: build and run missions in the Eden editor and Zeus,
 - **Eden:** top menu **MCC 5**: mission settings, Mission Wizard that generates the whole mission in the editor, MCC modules.
 - **Zeus:** every MCC tool in the Modules tab; right-click an AI soldier for *GAIA: Control Group*, *GAIA: Attack/Defend Area* and *Player Control Group*.
 - **GAIA AI:** fast AI commander; uses vehicles, coordinates attacks, calls artillery, CAS and reinforcements.
-- **Optional mods detected automatically:** ACE3, RHS, CUP, LAMBS Danger / Suppression, HBQ Advanced Driving AI.
+- **Optional mods detected automatically:** ACE3, RHS, CUP, LAMBS Danger / Suppression, HBQ Advanced Driving AI, SOG AI (its revive runs its own squad).
 - **Optional limited logistics:** fuel, ammo and repair run out and must be resupplied.
 
 Changelog: [MCC_changelog.txt](MCC_changelog.txt) · **License:** [GPL-3.0](LICENSE.md), like the original MCC Sandbox · **Community rules:** [COMMUNITY_RULES.md](COMMUNITY_RULES.md) · **Discord:** https://discord.gg/bxwX5EkMEf · **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3840123393

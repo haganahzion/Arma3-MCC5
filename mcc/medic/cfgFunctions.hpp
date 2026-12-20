@@ -19,4 +19,5 @@ class medic
 	class AIHeal {description = "Handles AI heal - for internal use, move AI to another unit and heal it";};
 	class initMedicXEH {};
 	class wakeUp {};
+	class medicSogAI {description = "Whether SOG AI looks after this unit's revive and healing";};
 };

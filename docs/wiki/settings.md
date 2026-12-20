@@ -342,6 +342,7 @@ Long class list defaults are not repeated here. Hover over the setting in Eden o
 | Bleeding Time | How long in seconds it will take for unconscious unit to die from bleeding. Range 30 to 1200. | 300 | `MCC_medicBleedingTime` |
 | Bulletproof Vests Effectiveness | Players can take more damage than usual. Range 0 to 5. | 2 | `MCC_medicDamageCoef_index` |
 | Punish Team Kill | Player who died by friendly fire can forgive or punish the killer | Off | `MCC_medicPunishTK` |
+| SOG AI Handles Its Squad | If the SOG AI mod is loaded, its own revive and healing looks after the player's SOG AI squad and the MCC medic system leaves those soldiers alone. See [AI mod compatibility](ai-mod-compatibility.md#sog-ai). | On | `MCC_medicSogAI` |
 
 ### MCC Radio
 

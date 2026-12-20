@@ -9,6 +9,9 @@ _source			= _this select 3;
 
 if (_damage < 0.0001) exitWith {};
 
+//SOG AI's revive looks after its own squad: return nothing so its damage handling decides
+if ([_unit] call MCC_fnc_medicSogAI) exitWith {};
+
 if (!alive vehicle _unit) then {
 	unassignVehicle _unit;
   	_unit action ["eject", vehicle _unit];
